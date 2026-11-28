@@ -66,7 +66,7 @@ B.label("FROM THE SKY?", 1300, 4740, cue("myth", "sky"), size=36)
 B.card("doyle", ["1884", "A. CONAN DOYLE", "SHORT STORY", "MADE UP · FICTION"], 640, 4720, 640, S("doyle"), tilt=2,
        marks=[(3, "FICTION", cue("doyle", "made-up"), cue("doyle", "made-up") + .5, "circle")], size=40)
 B.card("court", ["GIBRALTAR INQUIRY · 1873", "SIGNS OF A FIGHT: NONE", "CRIME: NO PROOF"], 1620, 5000, 820, S("so"), tilt=-1,
-       marks=[(1, "NONE", cue("so", "fight"), cue("so", "fight") + .5, "circle"), (2, "NO PROOF", cue("so", "No crime"), cue("so", "No crime") + .5, "underline")], size=40)
+       marks=[(1, "NONE", cue("so", "fight"), cue("so", "fight") + .5, "circle"), (2, "NO PROOF", cue("so", "verdict"), cue("so", "verdict") + .5, "underline")], size=40)
 B.string("doyle", "court", S("so") + .2)
 B.card("theory", ["MOST LIKELY?", "FEARED: SINKING / EXPLOSION", "ALL INTO THE LIFEBOAT"], 760, 5180, 860, S("turn"), tilt=-2,
        marks=[(1, "SINKING", cue("turn", "sinking"), cue("turn", "sinking") + .4, "underline"), (1, "EXPLOSION", cue("turn", "explode"), cue("turn", "explode") + .5, "underline"),
@@ -92,7 +92,7 @@ EP = BoardEpisode(TL, 175, "THE GHOST SHIP", order=ORDER, board=B,
                   cover=dict(words=["10 PEOPLE.", "NO TRACE."], kicker="Mary Celeste, 1872", hide=["unsolved"]))
 EP.title_spec = (.15, 2.9, "THE GHOST SHIP", "ATLANTIC OCEAN · 1872", 250)
 EP.accent = {"cold": ["nobody"], "stakes": ["Ten people"], "back": ["Mary Celeste"], "clues": ["could still sail"], "but": ["lifeboat gone"],
-             "log": ["nine days"], "cargo": ["Nine empty"], "myth": ["pirates"], "doyle": ["made-up"], "so": ["No crime"],
+             "log": ["nine days"], "cargo": ["Nine empty"], "myth": ["pirates"], "doyle": ["made-up"], "so": ["no clear verdict"],
              "turn": ["sinking explode"], "today": ["never found"], "why": ["ten people"]}
 # ---- cut-aways: archive film, a drawing, the newspaper on a desk, a portrait (Chris 26.11.: "abwechslungsreicher") ----
 VID = os.path.join(HERE, "vid"); CACHE = os.path.join(HERE, "vid", "cache")
@@ -115,11 +115,11 @@ def have(f): return os.path.exists(os.path.join(VID, f)) and os.path.getsize(os.
 sea = "sea.webm" if have("sea.webm") else "storm.webm"
 EP_INS = [
     (0.0, cue("cold", "Sails") - .1, VideoInsert(os.path.join(VID, "storm.webm"), 8, 4, os.path.join(CACHE, "storm8")),
-     None, "A STORM AT SEA (1900) · EDISON MFG. CO. · PUBLIC DOMAIN"),
+     FILM, "A STORM AT SEA (1900) · EDISON MFG. CO. · PUBLIC DOMAIN"),
     (S("clues") - .05, cue("clues", "The ship") - .1, VideoInsert(os.path.join(VID, "storm.webm"), 40, 4, os.path.join(CACHE, "storm40")),
      "THE SAILORS WHO FOUND HER · " + "ILLUSTRATIVE", "A STORM AT SEA (1900) · EDISON MFG. CO. · PUBLIC DOMAIN"),
     (cue("log", "Then") - .1, E("log") + .15, VideoInsert(os.path.join(VID, "bluenose.webm" if have("bluenose.webm") else "storm.webm"),
-     30 if have("bluenose.webm") else 75.5, 3.9, os.path.join(CACHE, "drift" + ("b" if have("bluenose.webm") else "s"))), "9 DAYS · NO ONE AT THE WHEEL",
+     30 if have("bluenose.webm") else 75.5, 3.9, os.path.join(CACHE, "drift" + ("b" if have("bluenose.webm") else "s"))), "9 DAYS · " + FILM.split(" · ")[1],
      "BLUENOSE VS. GERTRUDE L. THEBAUD (1938) · W. R. MACASKILL · PUBLIC DOMAIN" if have("bluenose.webm") else "A STORM AT SEA (1900) · EDISON MFG. CO. · PUBLIC DOMAIN"),
     (T_NP0, T_NP1, NewsInsert(NP), "BOSTON POST · FEB 24, 1873", "BOSTON POST, 24 FEB 1873 (NYT REPRINT) · PUBLIC DOMAIN"),
     (S("turn") - .05, cue("turn", "And he") - .1, None, "THE MOST LIKELY THEORY", "MARY CELESTE, ENGRAVING · UNKNOWN ARTIST · PUBLIC DOMAIN"),
