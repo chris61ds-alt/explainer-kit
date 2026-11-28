@@ -27,7 +27,8 @@ WHITE = (250, 246, 238)
 SHADE = (14, 11, 8)
 import cute
 cute.PAPER = np.zeros_like(cute.PAPER)                 # doku has its own moving film grain; the static paper grain cost ~45 MiB
-TAG_Y, CAP_Y, CAP_W = 236, 1100, 860
+TAG_Y, CAP_Y, CAP_W = 236, 1400, 860         # 28.11.2026: subtitles in their own lower zone (never on top of graphics)
+SUB_ZONE = (1290, 1520)                       # nothing but subtitles may be drawn here (rulecheck 'S zone')
 CARD_W, CARD_H, CARD_Y = 960, 600, 880          # mode 'card': max card size and centre (between tag/counter and subtitles)          # top UI ends ~200, bottom UI starts ~1480 (SAFE_B)
 
 
@@ -73,6 +74,16 @@ def dust(t):
     leak = np.asarray(Image.fromarray((D["leak"] * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255
     leak = leak * (5 + 4 * math.sin(t * .7)) * np.array([1.0, .75, .45], np.float32)
     return sp + leak
+
+_BAND = None
+def sub_band(img):
+    """soft dark band behind the subtitle zone, so words never sit on a busy picture"""
+    global _BAND
+    if _BAND is None:
+        y = np.arange(H, dtype=np.float32); y0, y1 = SUB_ZONE
+        a = np.clip(1 - np.maximum(y0 - y, y - y1) / 90, 0, 1) * .55
+        _BAND = Image.fromarray((np.repeat(a[:, None], W, 1) * 255).astype(np.uint8), "L")
+    img.paste((6, 8, 10), (0, 0, W, H), _BAND)
 
 _GRAIN = None
 GRAIN_SIGMA, GRAIN_STEP = 3.0, 3            # film grain: strength and frames per grain pattern (10 fps)
@@ -225,6 +236,7 @@ class DokuEpisode(Episode):
         return out
 
     def caption(self, img, t):
+        sub_band(img)
         TL = self.TL; key = TL.current(t)
         if not key or key == "end" or TL.T[key].get("mute"): return
         b = TL.T[key]

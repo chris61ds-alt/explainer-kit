@@ -67,9 +67,13 @@ def view(lon, lat, z, layer=LAYER):
     cx, cy = merc(lon, lat, zi); hw, hh = W / 2 / s, H / 2 / s
     x0, y0, x1, y1 = cx - hw, cy - hh, cx + hw, cy + hh
     tx0, ty0, tx1, ty1 = int(x0 // 256), int(y0 // 256), int(x1 // 256), int(y1 // 256)
-    canvas = Image.new("RGB", ((tx1 - tx0 + 1) * 256, (ty1 - ty0 + 1) * 256), (8, 14, 22))
+    canvas = Image.new("RGB", ((tx1 - tx0 + 1) * 256, (ty1 - ty0 + 1) * 256), (14, 27, 56))   # deep-ocean blue: missing open-sea tiles blend in
     need = [(tx, ty) for ty in range(ty0, ty1 + 1) for tx in range(tx0, tx1 + 1)]
     with ThreadPoolExecutor(6) as ex: ims = list(ex.map(lambda p: tile(zi, p[0], p[1], layer), need))
+    got = [np.asarray(im.resize((8, 8)), np.float32).reshape(-1, 3) for im in ims if im is not None]
+    if got and len(got) < len(ims):                                    # open sea has no tiles: fill with the sea colour seen
+        px = np.concatenate(got); sea = px[px.sum(1) < np.percentile(px.sum(1), 40)]
+        canvas.paste(tuple(int(v) for v in np.median(sea, 0)), (0, 0, canvas.width, canvas.height))
     for (tx, ty), im in zip(need, ims):
         if im is not None: canvas.paste(im, ((tx - tx0) * 256, (ty - ty0) * 256))
     ox, oy = x0 - tx0 * 256, y0 - ty0 * 256
@@ -143,13 +147,14 @@ class MapInsert:
             else:
                 d.ellipse([x - r_, y - r_, x + r_, y + r_], outline=col + (255,), width=7)
             if m.get("label"):
-                f = F(MONO, 34); tw = d.textlength(m["label"], font=f); lx = min(W - tw - 70, max(50, x + 30)); ly = y - 30
+                f = F(MONO, 34); tw = d.textlength(m["label"], font=f); lx = min(W - tw - 70, max(50, x + 30)); ly = min(y - 30, 1200)
                 d.rectangle([lx - 14, ly - 8, lx + tw + 14, ly + 44], fill=(14, 14, 14, int(225 * e)))
                 d.text((lx, ly), m["label"], font=f, fill=WHITE + (int(255 * e),))
         for lb in self.labels:                                                # place names (fade with zoom window)
             zmin, zmax = lb.get("z", (0, 30))
             if not (zmin <= z <= zmax) or tl < lb.get("t", 0): continue
             x, y = self.to_screen(lb["lon"], lb["lat"], lon, lat, z); f = F(BLK, lb.get("size", 44))
+            if y > 1240: continue                                             # never into the subtitle zone
             d.text((x + 2, y + 3), lb["text"], font=f, fill=(0, 0, 0, 170), anchor="mm"); d.text((x, y), lb["text"], font=f, fill=WHITE + (235,), anchor="mm")
         img.alpha_composite(ov)
         return np.asarray(img.convert("RGB"), np.float32)
