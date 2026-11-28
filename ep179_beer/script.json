@@ -1,0 +1,38 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "beats": [
+  {
+   "id": "hook",
+   "text": "One question on your first date tells you how the night ends.",
+   "speed": 1.13
+  },
+  {
+   "id": "setup",
+   "text": "The dating site OkCupid crunched its users' answers. The strongest hint? Ask: do you like the taste of beer?"
+  },
+  {
+   "id": "reveal",
+   "text": "Beer fans were sixty percent more likely to be okay with sex on the first night. Men and women.",
+   "key": true
+  },
+  {
+   "id": "long",
+   "text": "Want something long-term? Ask three things. Do you like horror movies? Have you ever travelled solo to another country? Would you quit everything to live on a sailboat?"
+  },
+  {
+   "id": "match",
+   "text": "About a third of long-term couples agreed on all three. Almost four times more than chance. Because"
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "OkCupid (2011), 'The Best Questions For A First Date' (OkTrends). Liking the taste of beer: 60% more likely to be okay with sex with someone just met (both genders); horror movies / travel alone abroad / sailboat: 32% of long-term couples agreed on all three, 3.7x coincidence."
+ ],
+ "kind": "data"
+}
