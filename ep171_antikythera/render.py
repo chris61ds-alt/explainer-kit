@@ -44,7 +44,7 @@ EP.shots = [
     Shot("turn", "portrait", (.50, .35, 1.1), (.50, .32, 1.3), tag="GREECE · 150–100 BC", grade=(1.0, .3, 0),
          credit="ANTIKYTHERA YOUTH, PORTRAIT · NIKOS KITSAKIS · CC BY 4.0"),
     Shot("today", "til3", (.50, .5, 1.1), (.50, .5, 1.25), tag="NATURE · 2006", grade=(.6, .2, 0), credit=TIL),
-    Shot("why", "fragA", (.50, .50, 1.5), (.50, .50, 1.5), tag="NO ALIENS", grade=(1.05, .25, 0), credit=FRAG),
+    Shot("why", "fragA", (.50, .50, 1.5), (.50, .47, 1.66), tag="NO ALIENS", grade=(1.05, .25, 0), credit=FRAG),
 ]
 EP.accent = {"cold": ["bodies"], "stakes": ["lump of corroded bronze"], "back": ["aliens"], "detail": ["X-ray"], "but": ["thirty", "user manual"],
              "so": ["machine", "eclipses"], "turn": ["Greeks"], "today": ["analog computer"], "why": ["Greek genius"]}
