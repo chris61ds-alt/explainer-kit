@@ -1,17 +1,11 @@
-One of the loneliest islands on Earth. Nearly a thousand stone giants. And the islanders say: they walked. 🗿
+Nearly a thousand stone giants on one of the loneliest islands on Earth. And the islanders' legend says: they walked. 🗿
 
-Some weigh more than 70 tons. No wheels, no cranes, no big animals. So how?
-Europeans found them in the 18th century. Some said: aliens. Others said: logs and sledges. But the island had few trees left.
+Some weigh more than 70 tons. No wheels, no cranes, no big animals.
+In 2012, archaeologists rocked a 4-ton replica with three ropes. 18 people walked it 100 metres in under an hour.
 
-The giants were carved in one quarry, Rano Raraku, then moved up to 18 km across the island.
-The statues along the old roads look different: wide, D-shaped bases, and they lean forward.
+Bonus fact: many of the moai that broke along the old roads fell forward or on their backs, exactly where you'd expect a "walking" statue to tip over.
 
-In 2012, archaeologists built a replica, tied three ropes to it and rocked it from side to side. 18 people walked it 100 metres in 40 minutes.
-Today, physics and 3D models back it up: the moai really could walk.
-
-The islanders were right all along. They walked.
-
-Would you have believed the legend? 👇
+What did you believe before this? A) aliens B) logs and sledges C) walking 👇
 
 Not just you (The alien idea is a popular claim with no evidence behind it. Not every expert agrees all moai were moved this way.)
 

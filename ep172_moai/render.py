@@ -1,5 +1,5 @@
 """NOT JUST YOU – No. 172 (MYSTERY, 26.11.2026): the walking moai. Nearly 1,000 moai, largest ~74 t; the Rapa Nui say they
-walked; 2012: 18 people, three ropes, a 3-m replica, 100 m in 40 min; road moai have D-shaped bases and lean forward;
+walked; 2012: 18 people, three ropes, a 3-m ~4.35-t replica, 100 m in under an hour (Nature 2012); road moai have D-shaped bases and lean forward;
 2025 physics/3D study (Lipo & Hunt, J. Archaeol. Sci. 2012/2025; Nature 2012). Solved mystery. Gold element: STONE
 GIANTS 0 → ≈1,000 → 74 TONS → 18 PEOPLE → TRUE. First 3 s: moai face at Rano Raraku, camera pushes in from frame 0,
 tag RAPA NUI · EASTER ISLAND, counter STONE GIANTS 0 → ≈1,000. Includes a real 1872 magazine page (L'Illustration, PD)."""
@@ -37,17 +37,17 @@ EP.shots = [
          credit="MOAI AT RANO RARAKU · AURBINA · PUBLIC DOMAIN"),
     Shot("but", "routledge", (.5, .55, 1.0), (.5, .60, 1.15), tag="THE ROAD MOAI", grade=(.95, .2, .4),
          credit="RANO RARAKU MOAI BODY · KATHERINE ROUTLEDGE · PUBLIC DOMAIN"),
-    Shot("so", "tongariki", (.30, .5, 1.0), (.45, .5, 1.1), tag="2012 · THREE ROPES", grade=(.95, .25, 0),
+    Shot("so", "tongariki", (.30, .5, 1.0), (.45, .5, 1.1), tag="2012 · A 4-TON REPLICA", grade=(.95, .25, 0),
          credit="AHU TONGARIKI · TRAVELINGOTTER · CC BY 2.0"),
-    Shot("turn", "zwegers", (.45, .5, 1.0), (.55, .5, 1.12), tag="18 PEOPLE · 40 MINUTES", grade=(.95, .25, 0),
+    Shot("turn", "zwegers", (.45, .5, 1.0), (.55, .5, 1.12), tag="18 PEOPLE · UNDER 1 HOUR", grade=(.95, .25, 0),
          credit="RANO RARAKU, MOAIS · ARIAN ZWEGERS · CC BY 2.0"),
     Shot("today", "loti", (.5, .45, 1.1), (.5, .42, 1.3), tag="PHYSICS · 3D MODELS", grade=(.95, .25, .3),
          credit="ÎLE DE PÂQUES 1872 · PIERRE LOTI · PUBLIC DOMAIN"),
-    Shot("why", "rano", (.72, .45, 1.2), (.72, .45, 1.2), tag="THE LEGEND WAS RIGHT", grade=(1.05, .25, 0),
+    Shot("why", "rano", (.72, .45, 1.2), (.70, .42, 1.36), tag="LEGEND · OR DESCRIPTION?", grade=(1.05, .25, 0),
          credit="MOAI AT RANO RARAKU · AURBINA · PUBLIC DOMAIN"),
 ]
 EP.accent = {"cold": ["walked"], "stakes": ["seventy tons"], "back": ["aliens", "few trees"], "detail": ["eighteen kilometers"],
-             "but": ["D-shaped", "lean forward"], "so": ["three ropes"], "turn": ["forty minutes"], "today": ["could walk"], "why": ["walked"]}
+             "but": ["D-shaped", "lean forward"], "so": ["three ropes"], "turn": ["under an hour"], "today": ["could walk"], "why": ["description"]}
 
 # ---- cut-aways: flight across the Pacific to Rapa Nui, the quarry route, the road-moai photo + typed card ------------------
 RAPA, RANO, HANGA = (-109.35, -27.12), (-109.2885, -27.1218), (-109.426, -27.149)
@@ -75,21 +75,21 @@ EP.inserts = [(0.0, T_M1, M1, None, MAPCREDIT), (T_R0, T_R1, M2, "FROM THE QUARR
               (T_D0, T_D1, BoardInsert(DK), "1914 · THE ROAD MOAI", "MOAI ON THE OLD ROAD · K. ROUTLEDGE, 1914 · PUBLIC DOMAIN")]
 EP.payoff = (S("why") + .1, 1.22)
 M = Meter([dict(t=T_C0, to=1000, dur=2.0, label="STONE GIANTS", unit="ON ONE SMALL ISLAND", fmt=lambda v: f"≈ {v:,.0f}" if v >= 999 else num(v)),
-           dict(t=cue("stakes", "seventy") - .3, to=74, dur=.9, label="THE HEAVIEST", unit="TONS", fmt=num),
-           dict(t=cue("turn", "Eighteen") - .3, to=18, dur=.7, label="2012 · A REPLICA", unit="PEOPLE · 3 ROPES", fmt=num, stamp="100 M IN 40 MIN"),
-           dict(t=cue("today", "walk") - .2, to=0, dur=.01, tween=False, label="THE LEGEND", unit="THEY WALKED", fmt=lambda v: "TRUE", gold=True)],
-          t_hide=S("why") - .05)
+           dict(t=cue("stakes", "seventy") - .3, to=74, dur=.9, label="THE HEAVIEST STATUES", unit="TONS", fmt=num, **{"from": 0}),
+           dict(t=cue("turn", "Eighteen") - .3, to=18, dur=.7, label="2012 · A 4-TON REPLICA", unit="PEOPLE · 3 ROPES", fmt=num, stamp="100 M · UNDER 1 HOUR"),
+           dict(t=cue("today", "walk") - .2, to=0, dur=.01, tween=False, label="THE BEST EVIDENCE", unit="THEY COULD WALK", fmt=lambda v: "LIKELY", gold=True)],
+          t_hide=S("why") - .05, off=[(E("stakes") + .3, cue("turn", "Eighteen") - .5)])
 EP.counter_list = [(T_C0, 2.0, 1000), (cue("stakes", "seventy") - .3, .9, 74), (cue("turn", "Eighteen") - .3, .7, 18)]
 def overlay(img, d, t):
-    if t < 3.0: title_card(img, t, .25, 2.9, "THEY WALKED", "SOUTH PACIFIC", 250)
+    if t < 3.0: title_card(img, t, .25, 2.9, "HOW DO YOU MOVE 74 TONS?", "EASTER ISLAND", 720, key="74 TONS")
     if not (T_R0 - .2 <= t < T_D1 + .2 or S("today") + .2 <= t < E("today") + .2): M.draw(img, d, t)
     paper_card(img, t, S("today") + .25, E("today") + .3, "JOURNAL OF ARCHAEOLOGICAL SCIENCE · 2013",
                "The 'walking' megalithic statues (moai) of Easter Island", "walking",
                (cue("today", "walk") - .1, cue("today", "walk") + .4), foot="LIPO, HUNT & RAPU HAOA", y=380)
-    compare(img, d, t, S("why") - .05, (("THE MYTH", "ALIENS", WHITE), ("THE LEGEND", "THEY WALKED", GOLD)))
+    compare(img, d, t, S("why") - .05, (("THE MYTH", "ALIENS", WHITE), ("THE LEGEND", "A DESCRIPTION?", GOLD)))
 EP.overlay = overlay
 FX = [(T_C0, tick(.012), -.3), (cue("stakes", "wheels") - .05, tick(.01), -.2), (cue("stakes", "cranes") - .05, tick(.01), 0),
       (cue("stakes", "animals") - .05, tick(.01), .2), (cue("back", "trees") - .05, thud(.2), 0), (cue("so", "rocked") - .05, whoosh(.35, .012), 0), (T_C0 + 2.0, thud(.25), 0), (cue("back", "aliens") - .2, whoosh(.6, .018), 0),
-      (cue("turn", "forty") + .3, thud(.22), 0), (cue("today", "walk") - .2, pop(.12), .2),
+      (cue("turn", "hour") + .3, thud(.22), 0), (cue("today", "walk") - .2, pop(.12), .2),
       (S("why") - .05, boom(.35), 0)] + EP.cut_fx(.06) + EP.shot_fx(whoosh(.25, .015)) + insert_fx(EP.inserts)
 if __name__ == "__main__": EP.run(FX)

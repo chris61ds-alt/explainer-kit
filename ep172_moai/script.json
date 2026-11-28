@@ -8,11 +8,11 @@
  "beats": [
   {
    "id": "cold",
-   "text": "One of the loneliest islands on Earth. Nearly a thousand stone giants. And the islanders say: they walked."
+   "text": "One of the loneliest islands on Earth. Nearly a thousand stone giants. And the islanders' legend says: they walked."
   },
   {
    "id": "stakes",
-   "text": "Some weigh more than seventy tons. No wheels. No cranes. No big animals. So how?",
+   "text": "Some weigh more than seventy tons. No wheels, no cranes, no big animals. So how would you move one?",
    "key": true
   },
   {
@@ -29,20 +29,20 @@
   },
   {
    "id": "so",
-   "text": "So in twenty twelve, archaeologists built a replica, tied three ropes to it, and rocked it from side to side."
+   "text": "So in twenty twelve, archaeologists built a four-ton replica, tied three ropes to it, and rocked it from side to side."
   },
   {
    "id": "turn",
-   "text": "Eighteen people walked it a hundred meters in forty minutes."
+   "text": "Eighteen people walked it a hundred meters in under an hour."
   },
   {
    "id": "today",
-   "text": "Today, physics and 3D models back it up. The moai really could walk.",
+   "text": "Today, physics and 3D models back the idea. Not every expert agrees, but the moai could walk.",
    "key": true
   },
   {
    "id": "why",
-   "text": "The islanders were right all along. They walked."
+   "text": "They walked, the legend said. Maybe it was never a myth. Maybe it was a description."
   },
   {
    "id": "end",
