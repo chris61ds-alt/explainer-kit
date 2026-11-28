@@ -151,6 +151,11 @@ def dusk(img, t):
         img.paste(Image.new("RGB", img.size, (6, 5, 12)), (0, 0), Image.new("L", img.size, a))
 
 def overlay(img, d, t):
+    if S("so") - .05 <= t < E("so") + .2:                          # Vox V5: one real document (the source paper's title)
+        paper_card(img, t, S("so"), E("so") + .2, "NBER · WILLIAM NORDHAUS · 1996",
+                   "Do Real-Output and Real-Wage Measures Capture Reality? The History of Lighting Suggests Not", "The History of Lighting",
+                   (cue("so", "sunset") - .3, cue("so", "sunset") + .3), foot="THE STUDY BEHIND THE NUMBERS", y=380)
+        return
     price_line(img, d, t); work_counter(img, d, t)
 EP.overlay = overlay
 EP.under = dusk
