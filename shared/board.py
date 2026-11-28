@@ -219,7 +219,7 @@ def title_card(img, t, t0, t1, title, sub="", y=300, key=None):
         if len(lines) <= 3 or size <= 96: break
         size -= 10
     fs = F(doku.MONO, 36); lh = int(size * 1.02)
-    yy = max(y, 220)
+    yy = max(y, doku.TAG_Y + 84)                      # the kicker never collides with the top-left tag
     if yy + len(lines) * lh > 1200: yy = 1200 - len(lines) * lh
     if sub:
         text_shadow(img, (W / 2, yy), sub.upper(), fs, mix((8, 10, 12), (235, 225, 205), k), anchor="ma", blur=8, strength=int(200 * k))
