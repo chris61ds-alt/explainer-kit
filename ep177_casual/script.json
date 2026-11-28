@@ -1,0 +1,41 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Who's really on dating apps just for sex? You might think: everyone.",
+   "speed": 1.15
+  },
+  {
+   "id": "study",
+   "text": "The dating site OkCupid let its users tick what they were looking for. Co-founder Christian Rudder crunched the numbers. One option: casual sex."
+  },
+  {
+   "id": "men",
+   "text": "Straight men: six point one percent. About one in sixteen."
+  },
+  {
+   "id": "others",
+   "text": "Gay men and lesbians: almost seven percent."
+  },
+  {
+   "id": "women",
+   "text": "And straight women? Zero point eight percent. One in a hundred and twenty-five.",
+   "key": true
+  },
+  {
+   "id": "point",
+   "text": "So: one in sixteen men. One in a hundred and twenty-five women. At least, that's what they were willing to tick."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Christian Rudder (2014), Dataclysm (via TIME, '9 Ugly Truths'): explicitly seeking casual sex on OkCupid: 6.1% straight men, 6.9% gay men, 6.9% lesbians, 0.8% straight women."
+ ],
+ "kind": "data"
+}

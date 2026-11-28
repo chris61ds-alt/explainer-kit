@@ -1,0 +1,55 @@
+{
+ "episode": "ep177_casual",
+ "tts": "cached",
+ "asr_voice": [
+  "study: 2/24 | The dating site Ocupid let its users tick what they were looking for. Co-founder Christian Rutter crunched the numbers. One option, casual sex.",
+  "men: 1/10 | straight men, 6.1% about 1 in 16.",
+  "women: 2/14 | and straight women? 0.8%. 1 in 125.",
+  "point: 1/22 | So, 1 in 16 men. 1 in 125 women. At least, that's what they were willing to tick."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 33.47,
+  "size_MiB": 3.5,
+  "black_intervals": [],
+  "loudness_LUFS": -14.1,
+  "true_peak_dBTP": -2.3,
+  "sha256": "d3f701a68388acb5df78a881ab57e80222cf976e1b8cb6645c44c0e02f122ef6",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "6/89 = 6.7%",
+ "asr_final_issues": [
+  "study: 2/24 | The dating site Ocupid let its users tick what they were looking for. Co-founder Christian Rutter crunched the numbers. One option, casual sex.",
+  "men: 1/10 | Straight men, 6.1 percent, about 1 in 16.",
+  "women: 2/14 | and straight women? 0.8%, 1 in 125.",
+  "point: 1/22 | So, 1 in 16 men. 1 in 125 women. At least, that's what they were willing to tick."
+ ],
+ "duration_s": 33.48,
+ "longest_calm_s": 2.64,
+ "rules_detail": [
+  "ok   E kind · kind = 'data' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: Who's really on dating apps just for sex? You might think: e",
+  "ok   7 pause after key · women: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 33.5 s (allowed 30–60 s for data)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 22.05",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 9.3 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'"
+ ],
+ "rules": "PASS",
+ "cover": "ep177_casual_cover.png",
+ "caption": "ok"
+}
