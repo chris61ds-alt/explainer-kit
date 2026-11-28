@@ -99,10 +99,13 @@ def bed(TL_, M, n, prog):
     breath = .75 + .25 * np.sin(2 * np.pi * t / (bar * 2))
     drone = (np.sin(2 * np.pi * root * t) * .5 + lp(_saw(root, n, .002) + _saw(root * 1.5, n, -.003) * .6, 260) * .35) * breath
     mus += np.stack([drone, np.roll(drone, int(.013 * SR))], 1) * .5
-    # pad: chord every 2 bars, dark, crossfaded
+    # pad: chord every 2 bars, dark, crossfaded. 28.11.2026 (Vox: music marks the chapters): every act ("But", "Then")
+    # shifts the progression and adds a soft bell motif, so the viewer HEARS the new chapter
+    acts = sorted(M.get("acts", ()))
     seg = int(2 * bar * SR); i = 0
     for s in range(0, n, seg):
-        ch = prog[i % len(prog)]; m = min(n - s, seg + int(.6 * SR)); x = np.zeros(m)
+        act = sum(1 for a in acts if a * SR <= s)
+        ch = prog[(i + 2 * act) % len(prog)]; m = min(n - s, seg + int(.6 * SR)); x = np.zeros(m)
         for k, f in enumerate(ch):
             while f > 440: f /= 2
             x += _saw(f, m, .004 * (k - 1)) + _saw(f, m, -.004 * (k - 1))
@@ -122,12 +125,19 @@ def bed(TL_, M, n, prog):
         put(thump(.20), tb); put(thump(.13), tb + beat * .45)
         if near: put(thump(.16), tb + 2 * beat); put(thump(.11), tb + 2 * beat + beat * .45)
         tb += bar if not near else bar / 1
-    # riser + hit into every reveal
+    # riser + hit into every reveal; the bed DROPS OUT for 0.45 s right before it (Vox: silence makes the line land)
     for r in reveals:
-        x = riser(1.6, .10); put(x, r - 1.6); put(hit(.30), r)
+        x = riser(1.15, .10); put(x, r - 1.6); put(hit(.30), r)
+    for a in acts:                                                       # bell motif: root, fifth, octave
+        for j, iv in enumerate((0, 7, 12)):
+            m = int(1.6 * SR); tt = np.arange(m) / SR; f = root * 8 * 2 ** (iv / 12)
+            put((np.sin(2 * np.pi * f * tt) + .3 * np.sin(2 * np.pi * 2.76 * f * tt)) * np.exp(-tt * 3.2) * .05, a + j * beat * .5, pan=(j - 1) * .4)
     # gentle high air (tension) all the time
     air = bp(_n(n, 11), 3000, 9000) * .006 * breath
     mus[:, 0] += air; mus[:, 1] += np.roll(air, 900)
-    # fade in/out
+    # fade in/out + the pre-reveal drop
     f = np.minimum(1, t / .4) * np.minimum(1, np.maximum(0, total + .2 - t) / 1.0)
+    for r in reveals:
+        dip = np.clip(np.abs(t - (r - .22)) / .23, 0, 1) ** 2               # 0 at r-0.22, back to 1 at r-0.45 and r
+        f = f * np.where((t > r - .45) & (t < r), .12 + .88 * dip, 1.0)
     return mus * f[:, None] * GAIN

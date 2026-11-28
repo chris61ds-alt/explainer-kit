@@ -854,6 +854,7 @@ class Episode:
             import sound5
             o = [k for k in self.order if k != "end"]
             MUSIC.update(reveals=self.reveals(), cuts=[self.TL.S(k) for k in o[1:]],
+                         acts=[self.TL.S(k) for k in ("but", "turn") if k in self.TL.T],        # doku bed: new motif per act (28.11.2026)
                          intro_end=self.TL.S(o[1]) if o[0] in ("guess", "claim") else 0.0, outro=self.TL.S(o[-1]) if len(o) > 2 else None)
             extra = sound5.counter_runs(self.counters(), 220.0 * 2 ** (MUSIC["root"] / 12))
         cute.run(self.TL, self.draw, list(fx) + self.v2_fx() + extra)

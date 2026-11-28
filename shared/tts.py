@@ -15,7 +15,8 @@ EXT = s["voice"][4:] if s["voice"].startswith("ext:") else None
 POCKET = s["voice"][7:] if s["voice"].startswith("pocket:") else None
 if POCKET:
     from pocket_tts import TTSModel
-    PM = TTSModel.load_model(); PSTATE = PM.get_state_for_audio_prompt(POCKET)
+    PLANG = {"de": "german", "fr": "french", "es": "spanish", "it": "italian", "nl": "dutch", "pt": "portuguese"}.get(s.get("lang", "en")[:2])
+    PM = TTSModel.load_model(language=PLANG) if PLANG else TTSModel.load_model(); PSTATE = PM.get_state_for_audio_prompt(POCKET)
 if not EXT and not POCKET:
     from kokoro_onnx import Kokoro
     K = os.path.expanduser("~/kokoro/"); k = Kokoro(K + "kokoro-v1.0.onnx", K + "voices-v1.0.bin")

@@ -155,9 +155,9 @@ class Board:
         for key in self.order:
             it = self.items[key]
             if t < it.t - .02: continue
-            k = ease((t - it.t) / .28); z = 1 + .12 * (1 - k)
+            k = ease((gfx_t(t) - it.t) / .28); z = 1 + .12 * (1 - k)               # items pop in at 12 fps (Vox)
             im = it.im
-            if it.mk and t >= it.mk[0][2]: im = self._marked(it, t)
+            if it.mk and t >= it.mk[0][2]: im = self._marked(it, gfx_t(t))
             sw, sh = int(im.width * s * z), int(im.height * s * z)
             if sw < 2 or sh < 2: continue
             vx, vy = to_v(it.x, it.y)
@@ -232,7 +232,7 @@ class BoardEpisode(DokuEpisode):
     def draw(self, img, d, t):
         fr = int(round(t * FPS))
         frame = self.board.render(t)
-        a = np.asarray(frame, np.float32) * doku.vignette() + doku.grain(fr)
+        a = np.asarray(frame, np.float32) * doku.vignette() + doku.grain(fr) + doku.dust(t)
         img.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
         if self.under: self.under(img, t)
         d = ImageDraw.Draw(img)
@@ -333,7 +333,7 @@ def _draw_with_inserts(self, img, d, t):
         a = f if base is None else base * (1 - w_in) + f * w_in
     else:
         a = base
-    a = a * doku.vignette() + doku.grain(fr)
+    a = a * doku.vignette() + doku.grain(fr) + doku.dust(t)
     img.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
     if self.under: self.under(img, t)
     d = ImageDraw.Draw(img)
@@ -348,7 +348,7 @@ def _draw_with_inserts(self, img, d, t):
                 dist = math.hypot(it.x - cx, it.y - cy)
                 if dist < vw * .9 and (best is None or dist < best[0]): best = (dist, it.credit)
         if best: credit(img, d, best[1])
-    if self.overlay: self.overlay(img, d, t)
+    if self.overlay: self.overlay(img, d, doku.gfx_t(t))
     self.caption(img, t)
 
 BoardEpisode.inserts = ()

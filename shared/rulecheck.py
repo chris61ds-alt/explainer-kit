@@ -4,7 +4,7 @@ import os, re, sys, json, subprocess
 import numpy as np
 
 LEN = {"standard": (24, 32), "stand": (24, 32), "cliche": (24, 32), "map": (24, 32), "riddle": (24, 34), "pour": (24, 34), "race": (24, 40), "story": (40, 75), "doku": (28, 75), "mystery": (28, 75), "board": (45, 120), "top3": (45, 120), "data": (30, 60)}   # data: remakes of the data reels in the new narration (27.11.2026)                     # doku: Chris 26.11.2026 "zügiger"
-DARK_OK = {"race", "doku", "mystery", "board", "top3"}             # race: provisional (25.11.2026) · doku: dark archive look, Chris OK 26.11.2026
+DARK_OK = {"race", "doku", "mystery", "board", "top3", "data"}   # data: remakes keep their original look             # race: provisional (25.11.2026) · doku: dark archive look, Chris OK 26.11.2026
 BAND = (470, 1180)
 
 
@@ -50,8 +50,12 @@ def check(ep, mp4, TL):
         name = s["voice"][7:]
         r("18 voice credit", f"Voice: Kyutai Pocket TTS ({name}), CC BY 4.0" in cap, f"caption ends with 'Voice: Kyutai Pocket TTS ({name}), CC BY 4.0'")
     if kind in ("mystery", "board"):                                             # mystery format (Chris 26.11.2026)
-        r("M myth named", re.search(r"\bSome (say|said|think|thought)\b", " ".join(b["text"] for b in s["beats"])), "the myth is named as a claim ('Some said: ...'), never as fact")
+        r("M myth named", re.search(r"\b(Some (say|said|think|thought)|Manche (sagen|sagten|glauben|glaubten|meinen|meinten))\b", " ".join(b["text"] for b in s["beats"])), "the myth is named as a claim ('Some said: ...'), never as fact")
         r("M loop closed", s["beats"][-2]["id"] == "why", "the why beat closes the loop opened in cold")
+    if kind in ("doku", "mystery", "board", "top3"):                             # Vox standards 4 + 5 (28.11.2026)
+        keys = [b for b in s["beats"] if b.get("key")]
+        r("V4 no answer early", not keys or len(keys) < 2 or TL.T[keys[-1]["id"]]["start"] >= 10.0, "the payoff line (last key beat) never starts in the first 10 s")
+        r("V5 real document", "paper_card(" in src or "BoardInsert(" in src or "NewsInsert(" in src, "at least one real document: newspaper clipping, book/study title card or quote card")
     if kind == "board":                                                          # Chris 26.11.2026: "nicht nur Karten"
         r("B cut-aways", "EP.inserts" in src and src.count("Insert(") >= 3, "board mixes in film / pictures / drawings / newspapers (EP.inserts, ≥ 3 kinds or clips)")
     if kind in ("doku", "mystery", "board", "top3"):                             # doku look (26.11.2026)
@@ -61,7 +65,7 @@ def check(ep, mp4, TL):
         r("19 cold open first", ids[:1] == ["cold"], "first beat id 'cold' (the climax, not a question)")
         r("20 stakes in 10 s", "stakes" in TL.T and TL.T["stakes"]["start"] < 10, "beat 'stakes' starts within 10 s")
         txt = " ".join(b["text"] for b in s["beats"])
-        r("22 but / so", re.search(r"\bBut\b", txt) and re.search(r"\bSo\b", txt), "at least one 'But' and one 'So'")
+        r("22 but / so", re.search(r"\b(But|Doch|Aber)\b", txt) and re.search(r"\b(So|also|Also|Deshalb|Darum)\b", txt), "at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)")
         pl = s.get("plant", ""); early = " ".join(b["text"] for b in s["beats"][:2]).lower()
         r("23 plant & payoff", pl and pl.lower() in early and pl.lower() in beats.get("why", {}).get("text", "").lower(), f"plant {pl!r} in the first two beats and in 'why'")
     return out

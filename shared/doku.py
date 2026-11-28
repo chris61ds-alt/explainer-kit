@@ -49,6 +49,31 @@ def vignette():
         _VIG = np.clip(1.08 - .55 * r ** 2.2, .25, 1)[..., None].astype(np.float32)
     return _VIG
 
+GFX_FPS = 12                                  # 28.11.2026 (Vox): graphics (tags, meters, cards, stamps) step at 12 fps
+def gfx_t(t):
+    """time quantised to GFX_FPS – the slightly choppy 'hand-made' motion of explainer graphics; pictures stay at 30 fps"""
+    return math.floor(t * GFX_FPS + 1e-6) / GFX_FPS
+
+_DUST = None
+def dust(t):
+    """motion background (28.11.2026, Vox): drifting soft specks + a slowly breathing warm light leak, added under the
+    graphics so a picture never looks frozen. Subtle on purpose (amplitude ~6/255)."""
+    global _DUST
+    if _DUST is None:
+        g = np.random.default_rng(11)
+        _DUST = dict(p=g.random((34, 2)) * [W, H], v=(g.random((34, 2)) - .5) * [14, 22], r=2 + g.random(34) * 5, a=.4 + g.random(34) * .6,
+                     ph=g.random(34) * 6.28)
+        Y, X = np.ogrid[:H // 8, :W // 8]
+        _DUST["leak"] = np.exp(-(((X - W / 16) / (W / 10)) ** 2 + ((Y - H / 40) / (H / 9)) ** 2)).astype(np.float32)
+    D = _DUST; small = Image.new("L", (W // 2, H // 2), 0); dr = ImageDraw.Draw(small)
+    for (x, y), (vx, vy), r, a, ph in zip(D["p"], D["v"], D["r"], D["a"], D["ph"]):
+        px = (x + vx * t) % W / 2; py = (y + vy * t) % H / 2; al = a * (.6 + .4 * math.sin(t * 1.3 + ph))
+        dr.ellipse([px - r, py - r, px + r, py + r], fill=int(255 * al))
+    sp = np.asarray(small.filter(ImageFilter.GaussianBlur(2.2)).resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255 * 7
+    leak = np.asarray(Image.fromarray((D["leak"] * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255
+    leak = leak * (5 + 4 * math.sin(t * .7)) * np.array([1.0, .75, .45], np.float32)
+    return sp + leak
+
 _GRAIN = None
 GRAIN_SIGMA, GRAIN_STEP = 3.0, 3            # film grain: strength and frames per grain pattern (10 fps)
 def grain(fr):
@@ -251,21 +276,21 @@ class DokuEpisode(Episode):
             a = a * (1 - w_in) + f * w_in
             if not (ins[0] <= t < ins[1]): ins = None
         z = self.pulse_zoom(t)
-        a = a * vignette() + grain(fr)
+        a = a * vignette() + grain(fr) + dust(t)
         img.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
         if z > 1.002:
             cw, ch = W / z, H / z
             img.paste(img.crop((int((W - cw) / 2), int((H - ch) / 2), int((W + cw) / 2), int((H - ch) / 2 + ch))).resize((W, H), Image.BILINEAR))
         if self.under: self.under(img, t)
         self.camera(img, t)
-        d = ImageDraw.Draw(img)
+        d = ImageDraw.Draw(img); tg = gfx_t(t)                       # graphics at 12 fps (Vox), subtitles stay smooth
         if ins:
-            if ins[3]: tag(img, d, ins[3], (t - ins[0]) / .3)
+            if ins[3]: tag(img, d, ins[3], (tg - ins[0]) / .3)
             if ins[4]: credit(img, d, ins[4])
         else:
-            tag(img, d, s.tag, (t - t0) / .3 if i else 1)
-            credit(img, d, s.credit or self.credit_of(s.img), clamp((t - t0) / .3) if i else 1)
-        if self.overlay: self.overlay(img, d, t)
+            tag(img, d, s.tag, (tg - t0) / .3 if i else 1)
+            credit(img, d, s.credit or self.credit_of(s.img), clamp((tg - t0) / .3) if i else 1)
+        if self.overlay: self.overlay(img, d, tg)
         self.caption(img, t)
 
     def credit_of(self, name):

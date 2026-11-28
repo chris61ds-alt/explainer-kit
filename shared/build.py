@@ -42,7 +42,8 @@ def _clean(x):
     return x.replace("-", " ")
 A.norm = lambda x: _n(_clean(x))
 issues = []
-for b in json.load(open("vo/meta.json")):
+ASR_ON = json.load(open("script.json")).get("lang", "en-us").startswith("en")     # Whisper model is English-only (28.11.2026: German test)
+for b in (json.load(open("vo/meta.json")) if ASR_ON else []):
     hyp = A.transcribe(f"vo/{b['id']}.wav"); r_, h_ = A.norm(b["text"]), A.norm(hyp); e = A.wer(r_, h_)
     if e: issues.append((b["id"], e, len(r_), hyp.strip()))
 rep["asr_voice"] = [f"{i}: {e}/{n} | {hyp}" for i, e, n, hyp in issues]
@@ -63,7 +64,7 @@ sys.argv = [sys.argv[0], "x.png"]; mod = importlib.util.module_from_spec(spec); 
 TL = mod.TL; final = []
 with tempfile.TemporaryDirectory() as td:
     for k, b in TL.T.items():
-        if b.get("mute") or not b["text"]: continue
+        if b.get("mute") or not b["text"] or not ASR_ON: continue
         w = os.path.join(td, k + ".wav")
         sh(f"ffmpeg -y -loglevel error -ss {max(0, b['start'] - .08):.2f} -t {b['dur'] + .3:.2f} -i {mp4} -ac 1 -ar 16000 {w}")
         hyp = A.transcribe(w); r_, h_ = A.norm(b["text"]), A.norm(hyp); e = A.wer(r_, h_)
