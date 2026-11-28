@@ -45,7 +45,7 @@ DB.photo("blv", "boulevard", 1300, 2000, 1560, -1, tilt=-1.2, sepia=.2,
 DB.items["blv"].pin = False
 c_full = fit(DB, ["blv"], 0); bx = DB.items["blv"]
 man_x, man_y = bx.x - bx.w / 2 + .20 * bx.w, bx.y - bx.h / 2 + .77 * bx.h          # board px of the man (approx.)
-DB.cam = [c_full, (cue("back", "vanished") - T_B0, *c_full[1:]), (cue("back", "one man") - T_B0 + .2, man_x + 60, man_y + 170, 700),
+DB.cam = [c_full, (cue("back", "vanished") - T_B0, c_full[1], c_full[2] - 40, c_full[3] * .93), (cue("back", "one man") - T_B0 + .2, man_x + 60, man_y + 170, 700),
           (T_B1 - T_B0, man_x + 50, man_y + 190, 620)]          # man sits at ~y 700, above the subtitles
 assert not check_frame(DB, 0, ["blv"]), "daguerreotype not fully visible"
 EP.inserts = [
