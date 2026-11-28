@@ -85,12 +85,14 @@ B.cam = [(0, 900, 760, 1380), (cue("cold", "drifts") - .2, 1150, 720, 1500), (S(
          (S("today") + .1, 1500, 5200, 1400), (E("today") + .3, 1450, 5150, 1250),
          (S("why") + .1, 1300, 4500, 2200), (S("why") + 1.6, 1200, 2700, 3040), (TL.total, 1200, 2700, 3100)]
 B.cam = [(t, x, y - 100, w * .74) if w < 2000 else (t, x, y, w) for t, x, y, w in B.cam]   # closer: cards readable, items above the subtitles
+B.cam[1] = fit(B, ["ship", "found"], cue("cold", "drifts") - .2, pad=40)          # review 28.11.: the FOUND ADRIFT card was cut at the right edge
+B.cam[2] = fit(B, ["found", "aboard"], S("stakes") - .2, pad=40)
 
 EP = BoardEpisode(TL, 175, "THE GHOST SHIP", order=ORDER, board=B,
                   sources=("Britannica · Smithsonian Magazine · Boston Post 1873", ""),
                   music=dict(bpm=66, root=2, prog="minor", audio="doku"),
                   cover=dict(words=["10 PEOPLE.", "NO TRACE."], kicker="Mary Celeste, 1872", hide=["unsolved"]))
-EP.title_spec = (.15, 2.9, "THE GHOST SHIP", "ATLANTIC OCEAN · 1872", 250)
+EP.title_spec = (.15, 2.9, "WHERE DID 10 PEOPLE GO?", "ATLANTIC OCEAN · 1872", 720, "10 PEOPLE")
 EP.accent = {"cold": ["nobody"], "stakes": ["Ten people"], "back": ["Mary Celeste"], "clues": ["could still sail"], "but": ["lifeboat gone"],
              "log": ["nine days"], "cargo": ["Nine empty"], "myth": ["pirates"], "doyle": ["made-up"], "so": ["no clear verdict"],
              "turn": ["sinking explode"], "today": ["never found"], "why": ["ten people"]}
