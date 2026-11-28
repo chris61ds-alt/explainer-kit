@@ -1,0 +1,50 @@
+{
+ "episode": "ep178_first_date",
+ "tts": "cached",
+ "asr_voice": [
+  "hook: 1/14 | Here are three first-day tips for you all backed by research. Save this. (buzzer buzzes)",
+  "tip1: 1/21 | Tip 1. Ask follow-up questions. In a speed dating study, people who ask more follow-ups got more second dates."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 40.73,
+  "size_MiB": 8.0,
+  "black_intervals": [],
+  "loudness_LUFS": -14.4,
+  "true_peak_dBTP": -2.3,
+  "sha256": "bd0e90611b7df6970d6561593e65f3a8f00cfcb7cc4747ab159e4d10e459d046",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "1/105 = 1.0%",
+ "asr_final_issues": [
+  "hook: 1/14 | Here are three first-day tips for you all backed by research. Save this!"
+ ],
+ "duration_s": 40.73,
+ "longest_calm_s": 2.8,
+ "rules_detail": [
+  "ok   E kind · kind = 'data' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: Here are three first-date tips for you, all backed by resear",
+  "ok   7 pause after key · tip3: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 40.7 s (allowed 30–60 s for data)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 37.31",
+  "ok   13 nothing stands still · longest still stretch 0.9 s at 2.3 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'"
+ ],
+ "rules": "PASS",
+ "cover": "ep178_first_date_cover.png",
+ "caption": "ok"
+}
