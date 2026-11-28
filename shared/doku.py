@@ -338,13 +338,14 @@ class Meter:
     """the continuous gold element: one big number that changes over the story.
     segs: list of dict(t=start, to=value, dur=count time, label='TAG TEXT', unit='UNDER THE NUMBER', fmt=fn(v)->str,
           stamp='BOX TEXT after the count', gold=True when the value is the punchline). From the first seg until t_hide."""
-    def __init__(self, segs, t_hide, y=330):
-        self.segs, self.t_hide, self.y = segs, t_hide, y
+    def __init__(self, segs, t_hide, y=330, off=()):
+        # off: [(t0, t1)] windows where the meter is hidden (a stat leaves once its sentence is over)
+        self.segs, self.t_hide, self.y, self.off = segs, t_hide, y, list(off)
 
     def value(self, t):
         prev = self.segs[0].get("from", 0); cur = None
         for s in self.segs:
-            if t >= s["t"]: cur = s; v0 = prev
+            if t >= s["t"]: cur = s; v0 = s.get("from", prev)
             prev = s["to"]
         if cur is None: return None, None
         k = ease_io(clamp((t - cur["t"]) / max(.01, cur.get("dur", .6))))
@@ -360,7 +361,11 @@ class Meter:
     def draw(self, img, d, t):
         s0 = self.segs[0]
         if t < s0["t"] - .2 or t >= self.t_hide: return
+        if any(o0 <= t < o1 for o0, o1 in self.off): return
         a = min(clamp((t - s0["t"] + .2) / .3), clamp((self.t_hide - t) / .25))
+        for o0, o1 in self.off:  # fade out into / back in from an off window
+            if t < o0: a = min(a, clamp((o0 - t) / .25))
+            elif t >= o1: a = min(a, clamp((t - o1) / .25))
         cur, v = self.value(max(t, s0["t"]))
         done = t >= cur["t"] + cur.get("dur", .6)
         tag(img, d, cur["label"], a, y=self.y)

@@ -68,6 +68,38 @@ def check(ep, mp4, TL):
         r("22 but / so", re.search(r"\b(But|Doch|Aber)\b", txt) and re.search(r"\b(So|also|Also|Deshalb|Darum)\b", txt), "at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)")
         pl = s.get("plant", ""); early = " ".join(b["text"] for b in s["beats"][:2]).lower()
         r("23 plant & payoff", pl and pl.lower() in early and pl.lower() in beats.get("why", {}).get("text", "").lower(), f"plant {pl!r} in the first two beats and in 'why'")
+    # ---- expert review 28.11.2026 (story · visual · growth · fact-check, two rounds; Chris OK) -------------------------
+    # strict (FAIL) from No. 183 on; older episodes get the same checks as warnings so remakes can be brought up to date
+    no = int(re.match(r"ep(\d+)", os.path.basename(ep.rstrip("/"))).group(1)) if re.match(r"ep(\d+)", os.path.basename(ep.rstrip("/"))) else 0
+    strict = no >= 183
+    def x(n, ok, msg): out.append((n, bool(ok) or not strict, msg if ok or strict else "WARN · " + msg))
+    spoken = [b for b in s["beats"] if b["id"] != "end"]; said = " ".join(b["text"] for b in spoken)
+    NUMW = r"\b(\d|hundred|thousand|million|billion|percent|per cent|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|eleven|twelve|thirteen|fifteen|eighteen|nineteen|half|third|quarter)"
+    claimed = {c.get("beat") for c in s.get("claims", []) if c.get("src") and c.get("url")}
+    loose = [b["id"] for b in spoken if re.search(NUMW, b["text"], re.I) and b["id"] not in claimed]
+    x("X1 claims ledger", not loose, "every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)" + (f" · missing: {', '.join(loose)}" if loose else ""))
+    if re.search(r"\b(claims?|not every expert|disputed|contested|not peer|self-reported|developing)\b", cap, re.I):
+        x("X2 spoken hedge", re.search(r"\b(claims?|may|might|maybe|probably|likely|not every|for now|if it holds|most experts|reportedly|suggests?|at least|vielleicht|wahrscheinlich|behauptet)\b", said, re.I),
+          "the caption has a caveat, so the voice says one too (max ~6 words)")
+    STOP = set("the a an and or but so of to in on at for with from by is are was were be it its this that they them their there what who how why not no just one".split())
+    cw = lambda t: {w for w in re.findall(r"[a-zäöüß']+", t.lower()) if len(w) > 3 and w not in STOP}
+    why, cold = cw(beats.get("why", {}).get("text", "")), cw(beats.get("cold", beats.get("hook", {})).get("text", "")) | cw(beats.get("today", {}).get("text", ""))
+    why -= {w for w in cw(s.get("plant", ""))}
+    ov = len(why & cold) / max(1, len(why))
+    x("X3 why adds a turn", ov <= .4, f"why repeats {ov:.0%} of cold/today (≤ 40 %): end on a new insight or irony, not a summary")
+    tt = re.findall(r'title_card\(img, t, [^,]+, [^,]+, "([^"]+)"', src)
+    pay = cw(" ".join(beats.get(k, {}).get("text", "") for k in ("so", "turn") if k in beats)) - cw(beats.get("cold", beats.get("hook", {})).get("text", ""))
+    hit = [w for w in cw(" ".join(tt)) if w in pay]
+    x("X3 no payoff on the title", not hit, "frame-0 title asks, it never answers" + (f" · title gives away: {', '.join(hit)}" if hit else ""))
+    nb = len(spoken); cap_b = max(6, int(np.ceil(9 * TL.total / 60)))
+    x("X4 beats", nb <= cap_b, f"{nb} spoken beats for {TL.total:.0f} s (≤ {cap_b}: ≤ 9 per 60 s)")
+    x("X5 caption question", re.search(r"\bA\)[^\n]*\bB\)", cap), "caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script")
+    if kind in ("doku", "mystery", "board", "top3"):
+        x("X6 doku says you", re.search(r"\b(you|your|du|dich|dein|ihr)\b", beats.get("stakes", {}).get("text", ""), re.I), "the stakes beat speaks to the viewer ('you')")
+    if re.search(r"\b(Claude|Anthropic)\b", said):
+        x("X7 COI disclosure", "Disclosure" in cap and "SCRIPT WRITTEN WITH CLAUDE" in src and "CLAIM" in src,
+          "story about Claude/Anthropic: disclosure in caption + on screen (credit line), CLAIM stamp, one independent source")
+    x("X8 licence", "NO KNOWN RESTRICTIONS" not in src.upper(), "only PD / CC0 / CC BY (not 'no known restrictions')")
     return out
 
 

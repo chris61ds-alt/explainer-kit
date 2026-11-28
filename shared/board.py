@@ -206,17 +206,30 @@ class Board:
         return out
 
 
-def title_card(img, t, t0, t1, title, sub="", y=300):
-    """opening headline in a serif, white on a dark band (Dyatlov opener)"""
+def title_card(img, t, t0, t1, title, sub="", y=300, key=None):
+    """frame-0 hook (expert review 11/2026): Roboto Black ~150 px caps, no serif plaque, no black bar. The key word
+    (default: last line) in gold, a soft shadow keeps it legible on any picture. `sub` becomes a mono kicker above.
+    y = top of the block; the block always stays above the subtitle zone."""
     if not (t0 <= t < t1): return
-    k = ease(clamp((t - t0) / .3)) * clamp((t1 - t) / .3)
-    d = ImageDraw.Draw(img); ft, fs = F(doku.SERIF, 64), F(doku.SERIF, 40)
-    lines = wrap(d, title, ft, 920); hh = len(lines) * 78 + (sub and 70 or 0) + 50
-    ov = Image.new("L", (W, hh), int(170 * k)); img.paste(Image.new("RGB", (W, hh), (8, 10, 12)), (0, y - 25), ov)
-    yy = y
-    for ln in lines:
-        d.text((W / 2, yy), ln, font=ft, fill=mix((8, 10, 12), (245, 240, 230), k), anchor="ma"); yy += 78
-    if sub: d.text((W / 2, yy + 10), sub, font=fs, fill=mix((8, 10, 12), (200, 190, 170), k), anchor="ma")
+    k = ease(clamp((t - t0) / .25)) * clamp((t1 - t) / .3)
+    d = ImageDraw.Draw(img); txt = title.upper()
+    size = 150
+    while True:
+        ft = F(doku.BLK, size); lines = wrap(d, txt, ft, 940)
+        if len(lines) <= 3 or size <= 96: break
+        size -= 10
+    fs = F(doku.MONO, 36); lh = int(size * 1.02)
+    yy = max(y, 220)
+    if yy + len(lines) * lh > 1200: yy = 1200 - len(lines) * lh
+    if sub:
+        text_shadow(img, (W / 2, yy), sub.upper(), fs, mix((8, 10, 12), (235, 225, 205), k), anchor="ma", blur=8, strength=int(200 * k))
+        yy += 70
+    keyw = key.upper() if key else None
+    for i, ln in enumerate(lines):
+        hot = (keyw in ln) if keyw else (i == len(lines) - 1 and len(lines) > 1)
+        col = doku.GOLD if hot else (245, 240, 230)
+        text_shadow(img, (W / 2, yy), ln, ft, mix((8, 10, 12), col, k), anchor="ma", blur=16, strength=int(235 * k))
+        yy += lh
 
 
 class BoardEpisode(DokuEpisode):
