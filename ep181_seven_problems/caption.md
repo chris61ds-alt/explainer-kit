@@ -1,4 +1,4 @@
-Paris, May 24, 2000. Mathematicians post seven problems. One million dollars each. 🧮
+Mathematicians post seven problems. One million dollars each (Paris, 2000). 🧮
 
 The catch: the best minds on Earth had already failed at every single one.
 Is a famous guess about prime numbers true? Can every answer that is quick to check also be found quickly? Can flowing water suddenly blow up to infinite speed?

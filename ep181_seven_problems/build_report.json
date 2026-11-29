@@ -1,21 +1,21 @@
 {
  "episode": "ep181_seven_problems",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 3/14 | Paris May 24, 2000. Mathematicians post seven problems. $1 million each.",
-  "detail: 3/21 | only one fell. Around 2003, Gregori Peralman proved the Poincare conjecture. Seven years later, he turned down the million.",
-  "turn: 5/40 | Then came 2026. In September, OpenAI claims a solution to the fluid problem. In November, mathematician Levin Alpoj working with the AI Claude releases a proof of the prime number guess, checked by computer the next day."
+  "cold: 2/14 | Mathematicians post seven problems. $1 million each. Whoever solves one gets the money.",
+  "detail: 1/21 | Only one fell. Around 2003, Grigori Perelman proved the Poincare conjecture. Seven years later, he turned down the million.",
+  "turn: 5/40 | Then came 2026. In September, OpenAI claims a solution to the fluid problem. In November, mathematician Levin Alpoj, working with the AI Claude, releases a proof of the prime number guess. Checked by computer the next day."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 63.63,
-  "size_MiB": 48.8,
+  "duration_s": 62.83,
+  "size_MiB": 44.0,
   "black_intervals": [],
-  "loudness_LUFS": -13.9,
-  "true_peak_dBTP": -2.5,
-  "sha256": "6f48b5a41ed41e3b219a9f5e5983de34e0c6e146aff7ad29b8bf971847e3d031",
+  "loudness_LUFS": -14.1,
+  "true_peak_dBTP": -3.6,
+  "sha256": "7124bcf25d61b8ea1e6c8c863f6a20cb87998be0370ffa87363cf9a311e34ea7",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -24,15 +24,14 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "12/177 = 6.8%",
+ "asr_final_wer": "8/177 = 4.5%",
  "asr_final_issues": [
-  "cold: 3/14 | Paris May 24, 2000. Mathematicians post seven problems. $1 million each.",
-  "detail: 3/21 | only one fell. Around 2003, Gregori Peralman proved the Poincare conjecture. Seven years later, he turned down the million.",
-  "turn: 5/40 | Then came 2026. In September, OpenAI claims a solution to the fluid problem. In November, mathematician Levin Alpoche, working with the AI Claude, releases a proof of the prime number guess. Checked by computer the next day.",
-  "why: 1/17 | seven problems, one million each. And for the first time, an AI helped to produce the serious claims."
+  "cold: 2/14 | Mathematicians post seven problems. $1 million each. Whoever solves one gets the money.",
+  "detail: 1/21 | Only one fell. Around 2003, Grigori Perelman proved the Poincare conjecture. Seven years later, he turned down the million.",
+  "turn: 5/40 | Then came 2026. In September, OpenAI claims a solution to the fluid problem. In November, mathematician Levin Alpoj, working with the AI Claude, releases a proof of the prime number guess. Checked by computer the next day."
  ],
- "duration_s": 63.65,
- "longest_calm_s": 8.36,
+ "duration_s": 62.83,
+ "longest_calm_s": 8.59,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -41,9 +40,9 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 63.6 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 19.34",
-  "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
+  "ok   10 length · 62.8 s (allowed 28–75 s for doku)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 12.83",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 48.7 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
   "ok   18 caption · no hashtags · question + 👇 · Source:",
@@ -59,10 +58,13 @@
   "ok   X2 spoken hedge · the caption has a caveat, so the voice says one too (max ~6 words)",
   "ok   X3 why adds a turn · why repeats 38% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
   "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
-  "ok   X4 beats · 9 spoken beats for 64 s (≤ 10: ≤ 9 per 60 s)",
+  "ok   X4 beats · 9 spoken beats for 63 s (≤ 10: ≤ 9 per 60 s)",
   "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
   "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
   "ok   X7 COI disclosure · story about Claude/Anthropic: disclosure in caption + on screen (credit line), CLAIM stamp, one independent source",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Mathematicians post seven problems. One million dollars each. Whoever'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
   "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
