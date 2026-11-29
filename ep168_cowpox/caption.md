@@ -1,4 +1,4 @@
-England, 1796. A doctor takes pus from a milkmaid's hand and scratches it into the arm of an 8-year-old boy. 💉
+A doctor takes pus from a milkmaid's hand and scratches it into the arm of an 8-year-old boy. England, 1796. 💉
 
 Weeks later, he infects the same boy with smallpox. On purpose.
 Smallpox killed about three in ten people who caught it. Many survivors were scarred, or blind.
