@@ -1,22 +1,22 @@
 {
  "episode": "ep170_merer",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 2/21 | 2013. In Caves by the Red Sea, archaeologists find something they never expected. Papyrus. Rolled up and covered in writing.",
-  "detail: 2/21 | The diaries' author was mirror, an inspector. He led about 40 boatmen, and he wrote down their days one by one.",
-  "but: 3/17 | But what he wrote is no mystery. Loadstone at Tura. Sale the Nile. Unload at Giza. [BUZZER]",
+  "cold: 4/17 | Papyrus rolls, buried by the Red Sea for 4,500 years, covered in writing.",
+  "detail: 3/21 | The diaries author was mirror and inspector. He led about 40 boatmen, and he wrote down their days one by one.",
+  "but: 3/17 | But what he wrote is no mystery. Loadstone at Tura. Sale the Nile. Unload at Giza.",
   "today: 4/17 | It's the oldest inscribed papyrus ever found in Egypt. Over 4,500 years old."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 53.3,
-  "size_MiB": 35.6,
+  "duration_s": 49.13,
+  "size_MiB": 27.1,
   "black_intervals": [],
   "loudness_LUFS": -14.0,
-  "true_peak_dBTP": -3.7,
-  "sha256": "ca10fb70db80f6efc33fea42f5b2bf494f156069bb52712c70c3340277f10482",
+  "true_peak_dBTP": -2.5,
+  "sha256": "60befb607b4971e8db717a5c2c29954a250851529cec7af66cbd1ad0bb8891c8",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -25,15 +25,15 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "11/138 = 8.0%",
+ "asr_final_wer": "12/134 = 9.0%",
  "asr_final_issues": [
-  "cold: 2/21 | 2013. In Caves by the Red Sea, archaeologists find something they never expected. Papyrus. Rolled up and covered in writing.",
-  "detail: 2/21 | The diaries' author was mirror, an inspector. He led about 40 boatmen, and he wrote down their days one by one.",
-  "but: 3/17 | But what he wrote is \"No mystery.\" \"Loadstone at Tura.\" \"Sail the Nile.\" \"Unload a giza.\"",
-  "today: 4/17 | It's the oldest inscribed papyrus ever found in Egypt. Over 4,500 years old."
+  "cold: 4/17 | Papyrus rolls, buried by the Red Sea for 4,500 years, covered in writing.",
+  "detail: 1/21 | The diary's author was \"Mirror\" an inspector. He led about 40 boatmen, and he wrote down their days one by one.",
+  "but: 3/17 | But what he wrote is \"No mystery.\" Loadstone at Tura. Sale the Nile. Unload at Giza.",
+  "today: 4/17 | It's the oldest inscribed papyrus ever found in Egypt. Over 4,500 years old,"
  ],
- "duration_s": 53.3,
- "longest_calm_s": 5.9,
+ "duration_s": 49.14,
+ "longest_calm_s": 4.35,
  "rules_detail": [
   "ok   E kind · kind = 'mystery' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -42,9 +42,9 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 53.3 s (allowed 28–75 s for mystery)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 12.96",
-  "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
+  "ok   10 length · 49.1 s (allowed 28–75 s for mystery)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 39.29",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 29.2 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
   "ok   18 caption · no hashtags · question + 👇 · Source:",
@@ -62,9 +62,12 @@
   "ok   X2 spoken hedge · the caption has a caveat, so the voice says one too (max ~6 words)",
   "ok   X3 why adds a turn · why repeats 0% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
   "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
-  "ok   X4 beats · WARN · 9 spoken beats for 53 s (≤ 8: ≤ 9 per 60 s)",
+  "ok   X4 beats · WARN · 9 spoken beats for 49 s (≤ 8: ≤ 9 per 60 s)",
   "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
   "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Papyrus rolls buried by the Red Sea for four'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
   "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",

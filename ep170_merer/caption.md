@@ -1,4 +1,4 @@
-2013. In caves by the Red Sea, archaeologists find something they never expected: papyrus, rolled up and covered in writing. 📜
+Papyrus rolls, buried by the Red Sea for 4,500 years, covered in writing. Found in 2013. 📜
 
 It's a diary, written by a man who helped build the Great Pyramid.
 
