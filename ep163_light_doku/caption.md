@@ -1,4 +1,4 @@
-The year is 1800. Night falls, and Mary wants her room as bright as yours, for just one hour. 🕯️
+Mary wants her room as bright as yours, for just one hour. The year is 1800. 🕯️
 
 That one hour of light will cost her almost six hours of work.
 Her light comes from tallow candles, made of animal fat. To make a room as bright as yours, she would need about 80 of them, burning all at once.

@@ -1,19 +1,19 @@
 {
  "episode": "ep163_light_doku",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 3/20 | The year is 1800, night falls, and Mary wants her room as bright as yours for just one hour."
+  "cold: 3/19 | Mary wants her room as bright as yours for just one hour. The year is 1800. Night falls."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 42.77,
-  "size_MiB": 30.2,
+  "duration_s": 43.5,
+  "size_MiB": 30.5,
   "black_intervals": [],
-  "loudness_LUFS": -14.2,
-  "true_peak_dBTP": -1.8,
-  "sha256": "5a0092bee4620044ecde4e7b1c4c466092f29dc095f5daa7c305a78971eb7a62",
+  "loudness_LUFS": -14.4,
+  "true_peak_dBTP": -3.3,
+  "sha256": "574a787f53e0d99df14444f23140b3c24152b7e7ee244956dc6d818644ce050b",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -22,12 +22,12 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "3/127 = 2.4%",
+ "asr_final_wer": "3/126 = 2.4%",
  "asr_final_issues": [
-  "cold: 3/20 | The year is 1800, night falls, and Mary wants her room as bright as yours for just one hour."
+  "cold: 3/19 | Mary wants her room as bright as yours for just one hour. The year is 1800. Night falls."
  ],
- "duration_s": 42.75,
- "longest_calm_s": 5.67,
+ "duration_s": 43.51,
+ "longest_calm_s": 5.76,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -36,8 +36,8 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 42.8 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 3.24",
+  "ok   10 length · 43.5 s (allowed 28–75 s for doku)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 6.71",
   "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
@@ -49,7 +49,15 @@
   "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
   "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
-  "ok   23 plant & payoff · plant 'six hours' in the first two beats and in 'why'"
+  "ok   23 plant & payoff · plant 'six hours' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: cold, detail, but, today, why",
+  "ok   X3 why adds a turn · WARN · why repeats 100% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · WARN · 9 spoken beats for 44 s (≤ 7: ≤ 9 per 60 s)",
+  "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
  "cover": "ep163_light_doku_cover.png",

@@ -99,6 +99,11 @@ def check(ep, mp4, TL):
     if re.search(r"\b(Claude|Anthropic)\b", said):
         x("X7 COI disclosure", "Disclosure" in cap and "SCRIPT WRITTEN WITH CLAUDE" in src and "CLAIM" in src,
           "story about Claude/Anthropic: disclosure in caption + on screen (credit line), CLAIM stamp, one independent source")
+    # X9 (Chris 29.11.2026): never open on a date. The first spoken sentence is the strangest fact; the date lives in the kicker.
+    first = re.split(r"(?<=[.!?:])\s", (s["beats"][0]["text"] if s["beats"] else "").strip())[0]
+    DATE = r"(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|sixteen|seventeen|eighteen|nineteen|twenty|two thousand|\d{3,4}|januar|februar|märz|mai|juni|juli|oktober|dezember|achtzehn|neunzehn|siebzehn|zweitausend)"
+    bad = re.match(r"^(the year is |it's |it is |in |im jahr |es ist )?" + DATE + r"\b", first, re.I) or re.match(r"^[A-ZÄÖÜ][\w'-]+( [A-Z][\w'-]+)?, " + DATE + r"\b", first, re.I)
+    out.append(("X9 no date first", not bad, f"the first sentence starts with a date: {first[:40]!r} (date → kicker on screen)" if bad else "first sentence is the hook, not a date"))
     x("X8 licence", "NO KNOWN RESTRICTIONS" not in src.upper(), "only PD / CC0 / CC BY (not 'no known restrictions')")
     return out
 
