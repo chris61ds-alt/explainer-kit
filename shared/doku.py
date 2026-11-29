@@ -474,7 +474,7 @@ def trace(img, ep, t, t0, t1, u, v, ru, rv, col=RED, width=9, draw_s=.7, label=N
     if not (t0 <= t < t1): return
     k = ease(clamp((t - t0) / draw_s)); a = clamp((t1 - t) / .25)
     n = 72; m = max(2, int(n * k) + 1)
-    pts = [ep.screen_xy(t, u + ru * math.cos(-math.pi / 2 + 2 * math.pi * k * j / (m - 1) + .15 * math.sin(j)), v + rv * math.sin(-math.pi / 2 + 2 * math.pi * k * j / (m - 1))) for j in range(m)]
+    pts = [ep.screen_xy(t, u + ru * math.cos(-math.pi / 2 + 2 * math.pi * k * j / (m - 1)), v + rv * math.sin(-math.pi / 2 + 2 * math.pi * k * j / (m - 1))) for j in range(m)]
     lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
     ld.line(pts, fill=col + (int(110 * a),), width=width + 10, joint="curve")
     lay = lay.filter(ImageFilter.GaussianBlur(6)); ld = ImageDraw.Draw(lay)

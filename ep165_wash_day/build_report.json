@@ -1,21 +1,20 @@
 {
  "episode": "ep165_wash_day",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 3/20 | Monday 1900. Anna gets up before dawn. Today is wash day and it will take her the whole day.",
   "back: 1/24 | She hauls it from the pump, heats it on the stove, scrubs every shirt on a washboard, boils it, rings it, hangs it out.",
-  "detail: 1/18 | In one year, she walks about 150 miles just carrying water. That's 36 tons. (buzzing)"
+  "detail: 1/18 | In one year, she walks about 150 miles, just carrying water. That's 36 tons. (buzzer buzzes)"
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 54.0,
-  "size_MiB": 31.7,
+  "duration_s": 51.3,
+  "size_MiB": 29.8,
   "black_intervals": [],
   "loudness_LUFS": -14.3,
-  "true_peak_dBTP": -2.7,
-  "sha256": "5481c43677d2d3edd97cd7556bfac38ff147030e9aea138fa4f7c4d2077a415f",
+  "true_peak_dBTP": -2.8,
+  "sha256": "e5baafda84cd94463f98d908fe63836a86d2d010cc2ba1e5a6ea4dd32ff57954",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -24,14 +23,14 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "5/140 = 3.6%",
+ "asr_final_wer": "4/133 = 3.0%",
  "asr_final_issues": [
-  "cold: 3/20 | Monday 1900 Anna gets up before dawn. Today is wash day and it will take her the whole day.",
+  "cold: 2/13 | One load of laundry. On Washday, it takes Anna the whole day.",
   "back: 1/24 | She hauls it from the pump, heats it on the stove, scrubs every shirt on a washboard, boils it, rings it, hangs it out.",
-  "detail: 1/18 | In one year, she walks about 150 miles just carrying water. That's 36 tons."
+  "detail: 1/18 | In one year, she walks about 150 miles, just carrying water. That's 36 tons."
  ],
- "duration_s": 54.0,
- "longest_calm_s": 3.9,
+ "duration_s": 51.29,
+ "longest_calm_s": 3.93,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -40,8 +39,8 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 54.0 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 12.93",
+  "ok   10 length · 51.3 s (allowed 28–75 s for doku)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 36.02",
   "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
@@ -53,7 +52,17 @@
   "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
   "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
-  "ok   23 plant & payoff · plant 'whole day' in the first two beats and in 'why'"
+  "ok   23 plant & payoff · plant 'whole day' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: stakes, detail, why",
+  "ok   X3 why adds a turn · why repeats 17% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · WARN · 9 spoken beats for 51 s (≤ 8: ≤ 9 per 60 s)",
+  "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'One load of laundry. On wash day it takes'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
  "cover": "ep165_wash_day_cover.png",

@@ -1,4 +1,4 @@
-Monday, 1900. Anna gets up before dawn. Today is wash day, and it will take her the whole day. 🧺
+One load of laundry. On wash day in 1900, it takes Anna the whole day. 🧺
 
 One load of laundry needs about 50 gallons of water. Every drop, carried in by hand.
 She hauls it from the pump, heats it on the stove, scrubs every shirt on a washboard, boils it, wrings it, hangs it out.

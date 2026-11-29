@@ -24,7 +24,7 @@ EP = DokuEpisode(TL, 165, "WASH DAY", order=ORDER, img_dir=IMG, credits=os.path.
 FILM = "LAVEUSES SUR LA RIVIÈRE · LUMIÈRE, 1897 · PUBLIC DOMAIN"
 EP.shots = [
     Shot("cold", "veranda", (.5, .55, 1.0), (.5, .55, 1.0), start=0, tag=""),                              # under the film
-    Shot("cold", "veranda", (.5, .50, 1.05), (.5, .55, 1.2), start=cue("cold", "Today") - .2, tag="MONDAY · 1900", grade=(.95, .2, .3)),
+    Shot("cold", "veranda", (.5, .50, 1.05), (.5, .55, 1.2), start=cue("cold", "On") - .2, tag="MONDAY · 1900", grade=(.95, .2, .3)),
     Shot("stakes", "veranda", (.5, .55, 1.2), (.48, .62, 1.5), tag="QUEENSLAND · c. 1903", grade=(.95, .2, .3)),
     Shot("back", "millet", (.45, .5, 1.0), (.50, .48, 1.15), tag="HAUL", grade=(1.0, .25, 0)),
     Shot("back", "soapad", (.20, .55, 1.0), (.30, .55, 1.08), start=cue("back", "Heats") - .1, tag="HEAT · SCRUB", grade=(.9, .2, 0)),
@@ -49,7 +49,7 @@ c0 = fit(AD, ["ad"], 0)
 AD.cam = [fit(AD, ["ad"], 0, pad=140), fit(AD, ["ad"], T_W1 - T_W0, pad=40)]                 # slow push, ad always complete
 assert not check_frame(AD, 0, ["ad"]), "washer ad not fully visible"
 EP.inserts = [
-    (0.0, cue("cold", "Today") - .1, VideoInsert(os.path.join(VID, "laveuses.mp4"), 4, 5, os.path.join(VID, "cache", "lav0c"), sepia=.5, crop="476:350:84:5"),
+    (0.0, cue("cold", "On") - .1, VideoInsert(os.path.join(VID, "laveuses.mp4"), 4, 5, os.path.join(VID, "cache", "lav0c"), sepia=.5, crop="476:350:84:5"),
      None, FILM),
     (cue("back", "Scrubs") - .1, cue("back", "Boils") - .1, VideoInsert(os.path.join(VID, "laveuses.mp4"), 20, 3, os.path.join(VID, "cache", "lav20c"),
      sepia=.5, z=(1.0, 1.1), crop="476:350:84:5"), "SCRUB · ILLUSTRATIVE · 1897", FILM),
