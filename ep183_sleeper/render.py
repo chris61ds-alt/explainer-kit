@@ -28,8 +28,10 @@ EP.shots = [
     Shot("stakes", "karolina", (.45, .48, 1.15), (.40, .46, 1.45), tag="KAROLINA OLSSON · 1861–1950", grade=(.95, .2, .1), credit=DN),
     Shot("back", "monsteras", (.45, .55, 1.1), (.55, .52, 1.3), tag="MÖNSTERÅS · NEAR OKNÖ", grade=(.95, .25, .4),
          credit="MÖNSTERÅS, 1905 · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
-    Shot("back", "oskarshamn", (.50, .50, 1.1), (.55, .45, 1.3), start=cue("back", "Doctors") - .2, tag="1892 · OSKARSHAMN HOSPITAL", grade=(.95, .25, .4),
-         credit="KÖPMANGATAN, OSKARSHAMN · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
+    Shot("back", "witches", (.5, .45, 1.55), (.5, .40, 1.7), start=cue("back", "witchcraft") - .3, tag="A CURSE?", mode="card", grade=(.95, .25, .5),
+         credit="BLOCKES-BERGES VERRICHTUNG · J. PRAETORIUS, 1668 · PUBLIC DOMAIN"),
+    Shot("back", "electro", (.36, .55, 1.15), (.38, .58, 1.35), start=cue("back", "Doctors") - .2, tag="1892 · ELECTRIC TREATMENT", grade=(.95, .25, .4),
+         credit="MAGNETO-ELECTRIC MACHINE, 19TH C. · SIMON SPEED · PUBLIC DOMAIN · ILLUSTRATIVE"),
     Shot("but", "karolina", (.42, .48, 1.2), (.46, .46, 1.5), tag="APRIL 1908 · AWAKE", grade=(.95, .2, .1), credit=DN),
     Shot("news", "oskarshamn", (.45, .5, 1.15), (.55, .48, 1.32), tag="1908 · THE PRESS ARRIVES", grade=(.95, .25, .4),
          credit="KÖPMANGATAN, OSKARSHAMN · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
@@ -77,7 +79,7 @@ def overlay(img, d, t):
     compare(img, d, t, S("why") - .05, (("THE LEGEND", "32 YEARS ASLEEP", WHITE), ("THE DOUBT", "HIDING?", GOLD)))
 EP.overlay = overlay
 FX = [(0.05, whoosh(.4, .014), 0), (cue("cold", "nineteen") - .05, thud(.22), 0), (cue("stakes", "Thirty-two") - .1, tick(.012), -.3), (cue("cold", "toothache") - .05, thud(.18), 0), (cue("stakes", "opened") - .2, whoosh(.5, .016), 0),
-      (cue("back", "witchcraft") - .1, whoosh(.5, .018), 0), (cue("back", "Nothing") - .05, thud(.25), 0),
+      (cue("back", "witchcraft") - .1, whoosh(.5, .018), 0), (cue("back", "electric") - .05, tick(.01), .1), (cue("back", "Nothing") - .05, thud(.25), 0),
       (cue("but", "awake") - .05, pop(.12), 0), (cue("but", "twenty-five") - .05, tick(.01), .2),
       (cue("turn", "hiding") - .05, thud(.22), 0), (cue("news", "Reporters") - .05, whoosh(.35, .014), 0), (S("why") - .05, boom(.35), 0)] + EP.cut_fx(.06) + EP.shot_fx(whoosh(.25, .015)) + insert_fx(EP.inserts)
 if __name__ == "__main__": EP.run(FX)

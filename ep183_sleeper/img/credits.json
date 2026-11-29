@@ -42,5 +42,38 @@
   "artist": "Unknown authorUnknown author",
   "date": "1905",
   "desc": "Panorama over Mönsterås and the railway station, Mönsterås-Åseda Järnväg, Sweden"
+ },
+ "fishhut": {
+  "title": "File:Fishing hut, jetties and boats in Loddebo.jpg",
+  "w": 4853,
+  "h": 3110,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Fishing_hut%2C_jetties_and_boats_in_Loddebo.jpg/1920px-Fishing_hut%2C_jetties_and_boats_in_Loddebo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Fishing_hut,_jetties_and_boats_in_Loddebo.jpg",
+  "license": "CC0",
+  "artist": "W.carter",
+  "date": "2018-08-12 16:33:23",
+  "desc": "Fishing hut, jetties and boats in Loddebo by Brofjorden, Lysekil Municipality, Sweden."
+ },
+ "electro": {
+  "title": "File:MagnetoElectricMedicalMachine.JPG",
+  "w": 2672,
+  "h": 1944,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/MagnetoElectricMedicalMachine.JPG/1920px-MagnetoElectricMedicalMachine.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:MagnetoElectricMedicalMachine.JPG",
+  "license": "Public domain",
+  "artist": "Simon Speed",
+  "date": "2010-09-14",
+  "desc": "A 19th century machine for giving electric shocks to produce supposed medical benefits."
+ },
+ "witches": {
+  "title": "File:Praetorius Blocksberg.jpg",
+  "w": 1576,
+  "h": 2071,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Praetorius_Blocksberg.jpg/1280px-Praetorius_Blocksberg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Praetorius_Blocksberg.jpg",
+  "license": "Public domain",
+  "artist": "Johannes Praetorius",
+  "date": "1668",
+  "desc": "Witches' Sabbath - Johannes Praetorius: Blockes-Berges Verrichtung, Leipzig u.a. 1668 (VD17 3:015601X)"
  }
 }

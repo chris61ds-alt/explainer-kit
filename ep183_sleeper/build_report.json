@@ -1,6 +1,6 @@
 {
  "episode": "ep183_sleeper",
- "tts": "new",
+ "tts": "cached",
  "asr_voice": [
   "cold: 10/19 | This girl went to bed with a toothache in 1876. She got up in 1908.",
   "stakes: 5/21 | 32 years of sleep. Imagine you close your eyes at 14 and open them at 46. Her name, Karolina Olson.",
@@ -12,11 +12,11 @@
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
   "duration_s": 59.7,
-  "size_MiB": 27.0,
+  "size_MiB": 29.3,
   "black_intervals": [],
   "loudness_LUFS": -13.9,
   "true_peak_dBTP": -3.5,
-  "sha256": "156dfd2d1f4c239e15b7d46c179df6a9a44fe32c06f94e23f91b9eb0fb480d74",
+  "sha256": "208ca817d7ad9ec6d3cc7b9cbe818ece4610c63366d9407e3a6d20b15d3c1aed",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -30,7 +30,7 @@
   "cold: 10/19 | This girl went to bed with a toothache in 1876. She got up in 1908.",
   "stakes: 3/21 | 32 years asleep. Imagine you close your eyes at 14 and open them at 46. Her name, Karolina Olson.",
   "but: 5/40 | But in April 1908, the maid found her awake and crying. She didn't know her brothers, yet she could still read and write. Doctors in Stockholm found her mind intact. At 46, she looked about 25.",
-  "why: 2/19 | 32 years of sleep or 32 years hiding. Either way, she lived another 42 and never explained."
+  "why: 2/19 | 32 years of sleep, or 32 years hiding. Either way, she lived another 42 and never explained."
  ],
  "duration_s": 59.71,
  "longest_calm_s": 4.49,
