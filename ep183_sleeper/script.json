@@ -1,0 +1,84 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "mystery",
+ "plant": "asleep",
+ "sources": [
+  "Karolina Olsson (1861–1950), Oknö near Mönsterås, Sweden: head wound 18 Feb 1876, went to bed with a toothache 22 Feb 1876 aged 14, 'woke' 3 Apr 1908 after 32 years; fed two glasses of milk a day; 1892 Oskarshamn hospital, electric treatment, no change; did not recognise her brothers, could still read and write; Stockholm tests: mind intact, at 46 looked about 25; Dr Frödeström (1910/1912) suggested she had woken at times and feigned illness; others conjectured her mother helped; died 1950 aged 88. Wikipedia 'Karolina Olsson' (sources: Holmstedt et al., Soverskan på Oknö, 1963; Svenska Dagbladet 31 May 2012); Nouvelle Iconographie de la Salpêtrière 25 (1912)."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "Feb 1876, aged 14, toothache, 32 years",
+   "src": "Wikipedia: Karolina Olsson (Holmstedt et al. 1963)",
+   "url": "https://en.wikipedia.org/wiki/Karolina_Olsson",
+   "accessed": "2026-11-29"
+  },
+  {
+   "beat": "stakes",
+   "say": "woke at 46",
+   "src": "Wikipedia: Karolina Olsson",
+   "url": "https://en.wikipedia.org/wiki/Karolina_Olsson",
+   "accessed": "2026-11-29"
+  },
+  {
+   "beat": "back",
+   "say": "two glasses of milk a day; 1892 electric treatment, Oskarshamn",
+   "src": "Wikipedia: Karolina Olsson",
+   "url": "https://en.wikipedia.org/wiki/Karolina_Olsson",
+   "accessed": "2026-11-29"
+  },
+  {
+   "beat": "but",
+   "say": "April 1908; mind intact; at 46 looked about 25",
+   "src": "Wikipedia: Karolina Olsson",
+   "url": "https://en.wikipedia.org/wiki/Karolina_Olsson",
+   "accessed": "2026-11-29"
+  },
+  {
+   "beat": "why",
+   "say": "32 years; lived 42 more (died 1950)",
+   "src": "Wikipedia: Karolina Olsson",
+   "url": "https://en.wikipedia.org/wiki/Karolina_Olsson",
+   "accessed": "2026-11-29"
+  }
+ ],
+ "beats": [
+  {
+   "id": "cold",
+   "text": "February, eighteen seventy-six. A fourteen-year-old Swedish girl goes to bed with a toothache. She falls asleep, and she stays asleep for thirty-two years."
+  },
+  {
+   "id": "stakes",
+   "text": "Imagine you closed your eyes as a teenager, and opened them at forty-six. Her name was Karolina Olsson."
+  },
+  {
+   "id": "back",
+   "text": "Her family were poor fishermen. Some said: witchcraft. Her mother fed her two glasses of milk a day, for decades. Doctors even tried electric treatment. Nothing."
+  },
+  {
+   "id": "but",
+   "key": true,
+   "text": "But in April nineteen-oh-eight, the maid found her awake and crying. She didn't know her brothers, yet she could still read and write. Doctors in Stockholm found her mind intact. At forty-six, she looked about twenty-five."
+  },
+  {
+   "id": "turn",
+   "key": true,
+   "text": "So a psychiatrist dug deeper. He suspected she may have woken now and then, and was hiding. Others guessed her mother helped."
+  },
+  {
+   "id": "today",
+   "text": "Today, nobody knows for sure."
+  },
+  {
+   "id": "why",
+   "text": "Thirty-two years asleep, or thirty-two years hiding. Either way, she lived another forty-two, and never explained."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ]
+}

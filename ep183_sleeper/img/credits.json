@@ -1,0 +1,46 @@
+{
+ "plate": {
+  "title": "File:Nouvelle iconographie de la Salpêtrière - Tome 25 - Planche 37 - Dormeuse d'Okno.jpg",
+  "w": 1458,
+  "h": 1052,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Nouvelle_iconographie_de_la_Salp%C3%AAtri%C3%A8re_-_Tome_25_-_Planche_37_-_Dormeuse_d%27Okno.jpg/1280px-Nouvelle_iconographie_de_la_Salp%C3%AAtri%C3%A8re_-_Tome_25_-_Planche_37_-_Dormeuse_d%27Okno.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Nouvelle_iconographie_de_la_Salp%C3%AAtri%C3%A8re_-_Tome_25_-_Planche_37_-_Dormeuse_d%27Okno.jpg",
+  "license": "Licence Ouverte",
+  "artist": "Unknown authorUnknown author",
+  "date": "1912",
+  "desc": "Karolina Olsson, who was in coma between 1876 and 1908, one of the longest periods ever. Nouvelle iconographie de la Sal"
+ },
+ "karolina": {
+  "title": "File:Karolina Olsson.jpg",
+  "w": 439,
+  "h": 283,
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Karolina_Olsson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:Karolina_Olsson.jpg",
+  "license": "Public domain",
+  "artist": "Dagens Nyheter",
+  "date": "1908-06-14",
+  "desc": "Karolina Olsson, who was in coma between 1876 and 1908, one of the longest periods ever."
+ },
+ "oskarshamn": {
+  "title": "File:Kopmangatan Oskarshamn.jpg",
+  "w": 915,
+  "h": 692,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Kopmangatan_Oskarshamn.jpg/500px-Kopmangatan_Oskarshamn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Kopmangatan_Oskarshamn.jpg",
+  "license": "Public domain",
+  "artist": "Fotograf okänd",
+  "date": "circa 1900date QS:P,+1900-00-00T00:00:00",
+  "desc": "Köpmangatan i Oskarshamn omkring förra sekelskiftet."
+ },
+ "monsteras": {
+  "title": "File:Mönsterås Sweden 1905.jpg",
+  "w": 550,
+  "h": 310,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/M%C3%B6nster%C3%A5s_Sweden_1905.jpg/500px-M%C3%B6nster%C3%A5s_Sweden_1905.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:M%C3%B6nster%C3%A5s_Sweden_1905.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1905",
+  "desc": "Panorama over Mönsterås and the railway station, Mönsterås-Åseda Järnväg, Sweden"
+ }
+}

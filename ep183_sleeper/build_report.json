@@ -1,0 +1,72 @@
+{
+ "episode": "ep183_sleeper",
+ "tts": "cached",
+ "asr_voice": [
+  "cold: 5/27 | February 1876. A 14-year-old Swedish girl goes to bed with a toothache. She falls asleep and she stays asleep for 32 years.",
+  "stakes: 3/19 | Imagine you close your eyes as a teenager and open them at 46. Her name was Karolina Olson.",
+  "but: 5/40 | But in April 1908, the maid found her awake and crying. She didn't know her brothers, yet she could still read and write. Doctors in Stockholm found her mind intact. At 46, she looked about 25. [BUZZER]",
+  "why: 2/19 | 32 years of sleep or 32 years hiding. Either way, she lived another 42 and never explained."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 54.83,
+  "size_MiB": 26.0,
+  "black_intervals": [],
+  "loudness_LUFS": -14.0,
+  "true_peak_dBTP": -2.5,
+  "sha256": "9c2d1b4189a0ffeca218de5d3696d6f1cb06b0bdbc22a65dbc6e06d2367197d2",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "15/158 = 9.5%",
+ "asr_final_issues": [
+  "cold: 5/27 | February 1876 A 14-year-old Swedish girl goes to bed with a toothache. She falls asleep and she stays asleep for 32 years.",
+  "stakes: 3/19 | Imagine you close your eyes as a teenager and open them at 46. Her name was Karolina Olson.",
+  "but: 5/40 | But in April 1908, the maid found her awake and crying. She didn't know her brothers, yet she could still read and write. Doctors in Stockholm found her mind intact. At 46, she looked about 25.",
+  "why: 2/19 | 32 years of sleep or 32 years hiding. Either way, she lived another 42 and never explained."
+ ],
+ "duration_s": 54.82,
+ "longest_calm_s": 4.4,
+ "rules_detail": [
+  "ok   E kind · kind = 'mystery' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: ",
+  "ok   7 pause after key · but: 0.85 s (≥ 0.8)",
+  "ok   7 pause after key · turn: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 54.8 s (allowed 28–75 s for mystery)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 18.42",
+  "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   M myth named · the myth is named as a claim ('Some said: ...'), never as fact",
+  "ok   M loop closed · the why beat closes the loop opened in cold",
+  "ok   V4 no answer early · the payoff line (last key beat) never starts in the first 10 s",
+  "ok   V5 real document · at least one real document: newspaper clipping, book/study title card or quote card",
+  "ok   D credits · every picture has a credit line (title · artist · licence)",
+  "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
+  "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
+  "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
+  "ok   23 plant & payoff · plant 'asleep' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X3 why adds a turn · why repeats 22% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 7 spoken beats for 55 s (≤ 9: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · the stakes beat speaks to the viewer ('you')",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep183_sleeper_cover.png",
+ "caption": "ok"
+}
