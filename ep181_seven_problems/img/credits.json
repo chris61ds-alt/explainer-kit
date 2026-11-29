@@ -1,0 +1,65 @@
+{
+ "college": {
+  "title": "File:Coll\u00e8ge de France (vue de la fa\u00e7ade) - btv1b53053469t.jpg",
+  "w": 8487,
+  "h": 6105,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Coll%C3%A8ge_de_France_%28vue_de_la_fa%C3%A7ade%29_-_btv1b53053469t.jpg/1920px-Coll%C3%A8ge_de_France_%28vue_de_la_fa%C3%A7ade%29_-_btv1b53053469t.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Coll%C3%A8ge_de_France_(vue_de_la_fa%C3%A7ade)_-_btv1b53053469t.jpg",
+  "license": "Public domain",
+  "artist": "Agence Rol. Agence photographique (commanditaire)",
+  "date": "1921date QS:P571,+1921-00-00T00:00:00Z/9",
+  "desc": "Sujet : Coll\u00e8ge de France R\u00e9f\u00e9rence bibliographique : Rol, 63245 Appartient \u00e0 l\u2019ensemble documentaire : Pho20Rol Image d"
+ },
+ "riemann": {
+  "title": "File:Portrait of Bernhard Riemann (1826-1866), Mathematician (2551069295).jpg",
+  "w": 2574,
+  "h": 3262,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Portrait_of_Bernhard_Riemann_%281826-1866%29%2C_Mathematician_%282551069295%29.jpg/1920px-Portrait_of_Bernhard_Riemann_%281826-1866%29%2C_Mathematician_%282551069295%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Bernhard_Riemann_(1826-1866),_Mathematician_(2551069295).jpg",
+  "license": "No restrictions",
+  "artist": "Smithsonian Institution from United States",
+  "date": "2008-05-20 19:10",
+  "desc": "Creator/Photographer: Unidentified photographer Medium: Medium unknown Dimensions: 15.5 cm x 14 cm Date: 1863 Collection"
+ },
+ "poincare": {
+  "title": "File:Portrait of Henri Poincar\u00e9 (1854-1912), Mathematician (2551042945).jpg",
+  "w": 2683,
+  "h": 3348,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Portrait_of_Henri_Poincar%C3%A9_%281854-1912%29%2C_Mathematician_%282551042945%29.jpg/1920px-Portrait_of_Henri_Poincar%C3%A9_%281854-1912%29%2C_Mathematician_%282551042945%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Henri_Poincar%C3%A9_(1854-1912),_Mathematician_(2551042945).jpg",
+  "license": "No restrictions",
+  "artist": "Smithsonian Institution from United States",
+  "date": "2008-05-20 19:10",
+  "desc": "Creator/Photographer: Unidentified photographer Medium: Medium unknown Dimensions: 21.3 cm x 17.1 cm Date: prior to1912 "
+ },
+ "hilbert": {
+  "title": "File:David Hilbert, c. 1900.png",
+  "w": 373,
+  "h": 493,
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d4/David_Hilbert%2C_c._1900.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:David_Hilbert,_c._1900.png",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "circa 1900date QS:P,+1900-00-00T00:00:00",
+  "desc": "David Hilbert"
+ },
+ "hilbertpage": {
+  "title": "File:Hilbert's Twelfth Problem First Page.jpg",
+  "w": 800,
+  "h": 1294,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Hilbert%27s_Twelfth_Problem_First_Page.jpg/500px-Hilbert%27s_Twelfth_Problem_First_Page.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Hilbert%27s_Twelfth_Problem_First_Page.jpg",
+  "license": "Public domain",
+  "artist": "",
+  "date": "",
+  "desc": ""
+ },
+ "board": {
+  "title": "File:chalkboard.jpg",
+  "license": "own work",
+  "artist": "Not just you",
+  "page": "",
+  "w": 1600,
+  "h": 2400
+ }
+}

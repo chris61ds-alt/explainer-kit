@@ -1,0 +1,59 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "doku",
+ "plant": "seven problems",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Paris, May twenty-fourth, two thousand. Mathematicians post seven problems. One million dollars each."
+  },
+  {
+   "id": "stakes",
+   "text": "The catch: the best minds on Earth had already failed at every single one.",
+   "key": true
+  },
+  {
+   "id": "back",
+   "text": "Is a famous guess about prime numbers true? Can every answer that is quick to check also be found quickly? Can flowing water suddenly blow up to infinite speed?"
+  },
+  {
+   "id": "detail",
+   "text": "Only one fell. Around two thousand three, Grigori Perelman proved the Poincaré conjecture. Seven years later, he turned down the million."
+  },
+  {
+   "id": "but",
+   "text": "But after that, for more than twenty years: nothing."
+  },
+  {
+   "id": "so",
+   "text": "So the list became a legend. Problems that might outlast us all."
+  },
+  {
+   "id": "turn",
+   "text": "Then came twenty twenty-six. In September, OpenAI claims a solution to the fluid problem. In November, mathematician Levent Alpöge, working with the AI Claude, releases a proof of the prime number guess. Checked by computer the next day."
+  },
+  {
+   "id": "today",
+   "text": "Officially, both are still claims, so the score stays one out of seven. The rules say: publish, then wait two years.",
+   "key": true
+  },
+  {
+   "id": "why",
+   "text": "Seven problems, one million each. And for the first time, an AI helped produce the serious claims."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Clay Mathematics Institute: seven Millennium Prize Problems announced 24 May 2000 at the Collège de France, Paris, $1 million each; prize considered only after publication in a qualifying outlet, at least two years and general acceptance.",
+  "Poincaré conjecture: proved by Grigori Perelman (papers 2002–2003); prize awarded March 2010, declined.",
+  "Navier–Stokes: OpenAI announcement 8 Sept 2026 (forced blow-up, Lean formalisation); Clay: problem 'apparently settled', evaluation 'deliberately unhurried'; credit dispute with Alpöge & Buckmaster; many experts see the external force as a loophole.",
+  "Riemann hypothesis: Levent Alpöge (Anthropic) released a Lean proof (~17 million lines) on 20 Nov 2026, found with Claude; Lean FRO + Mathlib Initiative certified it on 21 Nov 2026. Not yet published in a journal; Clay has not assessed it. (Disclosure: this reel's voice-over script was written with Claude.)",
+  "Pictures: Wikimedia Commons (public domain / no known restrictions). Map: Sentinel-2 cloudless 2016 by EOX (CC BY 4.0). Film: Edison 1900 (public domain)."
+ ]
+}
