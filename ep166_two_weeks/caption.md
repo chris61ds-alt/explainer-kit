@@ -1,4 +1,4 @@
-London, 1763. The person you love lives in Edinburgh, and you want to see them. 💌
+The person you love lives in Edinburgh. You live in London, it's 1763, and you want to see them. 💌
 
 The coach takes two weeks, and it only leaves once a month.
 Four hundred miles of muddy roads, horses changed again and again, and every night you stop at an inn.

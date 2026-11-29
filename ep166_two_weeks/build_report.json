@@ -1,21 +1,20 @@
 {
  "episode": "ep166_two_weeks",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 5/17 | London, 1763. The person you love lives in Edinburgh, and you want to see them.",
-  "detail: 5/26 | In 1784, John Palmer had an idea, put the mail on fast coaches, fresh horses every few miles, and a guard with a gun. [buzzer]",
-  "but: 6/17 | But by 1830, male coaches ran day and night. London to Edinburgh in under two days."
+  "detail: 5/26 | In 1784, John Palmer had an idea, put the mail on fast coaches, fresh horses every few miles, and a guard with a gun.",
+  "but: 5/17 | But by 1830, mail coaches ran day and night. London to Edinburgh in under two days."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 46.7,
-  "size_MiB": 31.0,
+  "duration_s": 46.67,
+  "size_MiB": 30.8,
   "black_intervals": [],
-  "loudness_LUFS": -14.2,
-  "true_peak_dBTP": -2.6,
-  "sha256": "c97bb80fd44e36f9bc9d0bdca2e06e25aa5003be88ad1c326e8d6f94a4d75ee8",
+  "loudness_LUFS": -14.3,
+  "true_peak_dBTP": -3.0,
+  "sha256": "d423637fdbcde9b21ec8b128ec1239099d5026a121cf0dc360ce389511e84486",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -24,14 +23,14 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "16/134 = 11.9%",
+ "asr_final_wer": "12/134 = 9.0%",
  "asr_final_issues": [
-  "cold: 5/17 | London, 1763. The person you love lives in Edinburgh, and you want to see them.",
   "detail: 5/26 | In 1784, John Palmer had an idea, put the mail on fast coaches, fresh horses every few miles, and a guard with a gun.",
-  "but: 6/17 | But by 1830, male coaches ran day and night, London to Edinburgh in under two days."
+  "but: 5/17 | But by 1830, mail coaches ran day and night. London to Edinburgh in under two days.",
+  "so: 2/10 | So in 70 years, two weeks' strength to two days."
  ],
- "duration_s": 46.71,
- "longest_calm_s": 5.66,
+ "duration_s": 46.66,
+ "longest_calm_s": 5.76,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -41,8 +40,8 @@
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
   "ok   10 length · 46.7 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 8.81",
-  "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 13.91",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 25.2 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
   "ok   18 caption · no hashtags · question + 👇 · Source:",
@@ -53,7 +52,17 @@
   "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
   "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
-  "ok   23 plant & payoff · plant 'two weeks' in the first two beats and in 'why'"
+  "ok   23 plant & payoff · plant 'two weeks' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: back, detail, but, so",
+  "ok   X3 why adds a turn · why repeats 33% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · WARN · frame-0 title asks, it never answers · title gives away: weeks",
+  "ok   X4 beats · WARN · 9 spoken beats for 47 s (≤ 7: ≤ 9 per 60 s)",
+  "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'The person you love lives in Edinburgh. You live'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
  "cover": "ep166_two_weeks_cover.png",

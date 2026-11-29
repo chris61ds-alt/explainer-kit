@@ -1,6 +1,6 @@
 """Automatic rule check (25.11.2026, after Chris noticed rules being forgotten). Checks the ⚙ rules of REGELN.md on the
 finished episode. Used by build.py; standalone: python3 shared/rulecheck.py epXX_name"""
-import os, re, sys, json, subprocess
+import json, os, re, sys, json, subprocess
 import numpy as np
 
 LEN = {"standard": (24, 32), "stand": (24, 32), "cliche": (24, 32), "map": (24, 32), "riddle": (24, 34), "pour": (24, 34), "race": (24, 40), "story": (40, 75), "doku": (28, 75), "mystery": (28, 75), "board": (45, 120), "top3": (45, 120), "data": (30, 60)}   # data: remakes of the data reels in the new narration (27.11.2026)                     # doku: Chris 26.11.2026 "zügiger"
@@ -104,6 +104,22 @@ def check(ep, mp4, TL):
     DATE = r"(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|sixteen|seventeen|eighteen|nineteen|twenty|two thousand|\d{3,4}|januar|februar|märz|mai|juni|juli|oktober|dezember|achtzehn|neunzehn|siebzehn|zweitausend)"
     bad = re.match(r"^(the year is |it's |it is |in |im jahr |es ist )?" + DATE + r"\b", first, re.I) or re.match(r"^[A-ZÄÖÜ][\w'-]+( [A-Z][\w'-]+)?, " + DATE + r"\b", first, re.I)
     out.append(("X9 no date first", not bad, f"the first sentence starts with a date: {first[:40]!r} (date → kicker on screen)" if bad else "first sentence is the hook, not a date"))
+    # X10 (Chris 29.11.2026: "der Check müsste prüfen, ob der Anfang spannend ist"). A script can't measure suspense, so two
+    # parts: (a) mechanical red flags on the first ~3 s (≈ 9 spoken words), (b) hook_review.json: a fresh reviewer scores the
+    # opening 1–5 on curiosity gap · concrete image · stakes · surprise · clarity; ≥ 4 needed (strict from No. 184).
+    w9 = " ".join(re.findall(r"[\w'’-]+[?!.]?", (s["beats"][0]["text"] if s["beats"] else ""))[:9])
+    SETUP = r"^(the year is|once upon|imagine|let's|let me|in this (video|reel)|today we|have you ever wondered|did you know|this is the story|meet )"
+    HOOK = r"(\d|\?|\byou(r)?\b|\b(never|nobody|no one|nothing|yet|empty|dead|died|bodies|blood|gone|vanish\w*|lost|secret|wrong|impossible|million|billion|terrified|alone|forbidden|pus|stays? asleep|toothache|but|only|every|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|thirty|forty|fifty|hundred|thousand)\b)"
+    flags = []
+    if re.search(SETUP, w9, re.I): flags.append("starts with a set-up phrase")
+    if not re.search(HOOK, w9, re.I): flags.append("no number, 'you', question or tension word in the first ~3 s")
+    if len(first.split()) > 18: flags.append(f"first sentence has {len(first.split())} words (≤ 18)")
+    out.append(("X10a hook red flags", not flags, "; ".join(flags) + f" · {w9!r}" if flags else f"first 3 s: {w9!r}"))
+    hr = os.path.join(ep, "hook_review.json")
+    rv = json.load(open(hr)) if os.path.exists(hr) else {}
+    okr = rv.get("score", 0) >= 4 and rv.get("hook", "") == (s["beats"][0]["text"] if s["beats"] else "")
+    out.append(("X10b hook review", okr or no < 184, (f"reviewer {rv.get('score')}/5: {rv.get('why', '')[:80]}" if rv else "hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)")
+                + ("" if okr or not rv else " · score < 4 or hook text changed since review")))
     x("X8 licence", "NO KNOWN RESTRICTIONS" not in src.upper(), "only PD / CC0 / CC BY (not 'no known restrictions')")
     return out
 
