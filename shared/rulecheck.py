@@ -125,6 +125,16 @@ def check(ep, mp4, TL):
     okr = rv.get("score", 0) >= 4 and rv.get("hook", "") == (s["beats"][0]["text"] if s["beats"] else "")
     out.append(("X10b hook review", okr or no < 184, (f"reviewer {rv.get('score')}/5: {rv.get('why', '')[:80]}" if rv else "hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)")
                 + ("" if okr or not rv else " · score < 4 or hook text changed since review")))
+    # V6/V7 (Chris 29.11.2026: "mehr Abwechslung, gerne Zeichnungen, Jahre und Mengen visuell zeigen, mehr Details")
+    if kind in ("doku", "mystery", "board", "top3"):
+        media = {"photo": "Shot(" in src, "map": "MapInsert(" in src, "film": "VideoInsert(" in src,
+                 "document": "paper_card(" in src or "BoardInsert(" in src or "NewsInsert(" in src, "drawing": "@sketch" in src or "drawing" in src.lower(),
+                 "graphic": any(k in src for k in ("year_strip(", "glass_grid(", "Meter(", "compare(", "number_line", "MapInsert(cam"))}
+        have = [k for k, v in media.items() if v]
+        x("V6 variety", len(have) >= 5 and media["drawing"], f"{len(have)}/6 kinds ({', '.join(have)}); needs ≥ 5 incl. a drawing (Shot img 'name@sketch')")
+        viz = sum(src.count(k) for k in ("year_strip(", "glass_grid(", "Meter(", "compare("))
+        x("V7 numbers shown", viz >= 3 and ("year_strip(" in src or "glass_grid(" in src),
+          f"{viz} number visuals; years / spans / amounts as pictures (year_strip, glass_grid …), not only spoken")
     x("X8 licence", "NO KNOWN RESTRICTIONS" not in src.upper(), "only PD / CC0 / CC BY (not 'no known restrictions')")
     return out
 

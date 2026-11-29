@@ -144,7 +144,11 @@ class DokuEpisode(Episode):
 
     # ---- pictures ------------------------------------------------------------------------------------
     def pic(self, name):
-        if name not in self._img: self._img[name] = Image.open(os.path.join(self.dir, name + ".jpg")).convert("RGB")
+        if name not in self._img:
+            base, _, fx = name.partition("@")
+            im = Image.open(os.path.join(self.dir, base + ".jpg")).convert("RGB")
+            if fx == "sketch": im = sketch(im)
+            self._img[name] = im
         return self._img[name]
 
     def shot_times(self):
@@ -483,4 +487,82 @@ def trace(img, ep, t, t0, t1, u, v, ru, rv, col=RED, width=9, draw_s=.7, label=N
         x, y = pts[0]; f = F(MONO, 34); tw = ld.textlength(label, font=f)
         x = min(max(x - tw / 2, 60), 940 - tw - 20); y = max(y - 70, 200)
         ld.rectangle([x - 12, y - 8, x + tw + 12, y + 44], fill=col + (int(235 * a),)); ld.text((x, y), label, font=f, fill=(255, 255, 255, int(255 * a)))
+    img.paste(lay, (0, 0), lay)
+
+
+# ---- variety kit (Chris 29.11.2026: "mehr Abwechslung, gerne Zeichnungen, Jahre und Milchgläser visuell zeigen") ---------
+def sketch(im, paper=(236, 226, 204), ink=(58, 44, 32)):
+    """a PD photo turned into a pencil/ink drawing (colour-dodge sketch + paper tone) – use as Shot img "name@sketch"."""
+    g = np.asarray(im.convert("L").filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2)), np.float32)
+    bl = np.asarray(Image.fromarray((255 - g).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(2, im.width / 260))), np.float32)
+    dodge = np.clip(g * 255 / np.maximum(1, 255 - bl), 0, 255)
+    lines = np.clip((dodge - 120) / 135, 0, 1) ** 1.6                       # 1 = paper, 0 = ink
+    rng = np.random.default_rng(3); fib = rng.normal(0, .035, g.shape).astype(np.float32)
+    lines = np.clip(lines + fib, 0, 1)[..., None]
+    out = np.array(ink, np.float32) * (1 - lines) + np.array(paper, np.float32) * lines
+    return Image.fromarray(out.astype(np.uint8))
+
+
+def year_strip(img, t, t0, t1, y0, y1, label="", y=760, tween=1.6, marks=()):
+    """a ruler of years that runs from y0 to y1 (tween seconds), playhead + big year above it; marks = [(year, text)] shown
+    when the playhead passes them. Lives in y-560..y+120, above the subtitle zone."""
+    if not (t0 <= t < t1): return
+    a = clamp((t - t0) / .25) * clamp((t1 - t) / .25); k = ease_io(clamp((t - t0 - .3) / tween))
+    yr = y0 + (y1 - y0) * k
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rectangle([40, y - 330, W - 40, y + 130], fill=(8, 10, 12, int(170 * a)))
+    x0, x1 = 100, 900; span = max(1, y1 - y0)
+    d.line([(x0, y), (x1, y)], fill=WHITE + (int(220 * a),), width=4)
+    step = 1 if span <= 40 else 5
+    for yy in range(int(y0), int(y1) + 1, step):
+        x = x0 + (yy - y0) / span * (x1 - x0); big = yy % 10 == 0 or yy in (y0, y1)
+        d.line([(x, y - (26 if big else 12)), (x, y)], fill=WHITE + (int(200 * a),), width=3 if big else 2)
+    xp = x0 + (yr - y0) / span * (x1 - x0)
+    d.rectangle([x0, y - 6, xp, y + 6], fill=GOLD + (int(255 * a),))
+    d.polygon([(xp - 16, y + 34), (xp + 16, y + 34), (xp, y + 10)], fill=GOLD + (int(255 * a),))
+    fm = F(MONO, 34)
+    for yy, x in ((y0, x0), (y1, x1)):
+        d.text((x, y + 48), str(int(yy)), font=fm, fill=WHITE + (int(200 * a),), anchor="ma")
+    for yy, txt in marks:
+        if yr >= yy:
+            x = x0 + (yy - y0) / span * (x1 - x0)
+            d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(210, 58, 42, int(255 * a)))
+            d.text((min(max(x, 200), 880), y - 70), txt, font=F(MONO, 30), fill=(255, 255, 255, int(230 * a)), anchor="ma")
+    d.text((W / 2, y - 300), str(int(round(yr))), font=F(BLK, 170), fill=WHITE + (int(255 * a),), anchor="ma")
+    if label: d.text((W / 2, y - 110), label.upper(), font=F(MONO, 34), fill=GOLD + (int(255 * a),), anchor="ma")
+    img.paste(lay, (0, 0), lay)
+
+
+def _glass(d, x, y, w, h, fill, a):
+    """a drawn milk glass: tapered outline, milk level"""
+    top, bot = w, w * .74; c = x + w / 2
+    poly = [(c - top / 2, y), (c + top / 2, y), (c + bot / 2, y + h), (c - bot / 2, y + h)]
+    if fill > 0:
+        ym = y + h * (1 - .82 * fill); tw = bot + (top - bot) * (1 - (ym - y) / h)
+        d.polygon([(c - tw / 2, ym), (c + tw / 2, ym), (c + bot / 2, y + h), (c - bot / 2, y + h)], fill=(246, 242, 232, int(255 * a)))
+    d.line(poly + [poly[0]], fill=(250, 246, 238, int(230 * a)), width=max(1, int(w / 14)))
+
+
+def glass_grid(img, t, stages, t1, box=(90, 300, 990, 1180)):
+    """quantities as milk glasses (Chris 29.11.2026). stages = [(t, n, label)]: from each t, n glasses are drawn (filling in
+    quickly); n up to ~2,000 is drawn glass by glass, above that one glass = n/1,500 and the label says so."""
+    cur = None
+    for st in stages:
+        if t >= st[0]: cur = st
+    if cur is None or t >= t1: return
+    ts, n, label = cur; a = clamp((t - stages[0][0]) / .25) * clamp((t1 - t) / .25)
+    x0, y0, x1, y1 = box; W_, H_ = x1 - x0, y1 - y0 - 140
+    shown = min(n, 1500); per = n / shown
+    cols = max(1, int(math.ceil(math.sqrt(shown * W_ / H_ / .8)))); rows = int(math.ceil(shown / cols))
+    cw = W_ / cols; ch = min(H_ / rows, cw / .8); gw, gh = cw * .7, ch * .8
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rectangle([x0 - 30, y0 - 30, x1 + 30, y1 + 10], fill=(8, 10, 12, int(185 * a)))
+    k = clamp((t - ts) / .9); m = int(shown * ease(k)) if n > 2 else shown
+    oy = y0 + 175 + (H_ - 35 - rows * ch) / 2
+    for i in range(m):
+        r_, c_ = divmod(i, cols)
+        _glass(d, x0 + c_ * cw + (cw - gw) / 2, oy + r_ * ch + (ch - gh) / 2, gw, gh, 1.0 if n > 2 else clamp((t - ts) / .6), a)
+    d.text((W / 2, y0), f"{n:,}", font=F(BLK, 110), fill=WHITE + (int(255 * a),), anchor="ma")
+    sub = label.upper() + (f"  ·  1 GLASS = {per:,.0f}" if per > 1.01 else "")
+    d.text((W / 2, y0 + 112), sub, font=F(MONO, 32), fill=GOLD + (int(255 * a),), anchor="ma")
     img.paste(lay, (0, 0), lay)

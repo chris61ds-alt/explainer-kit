@@ -30,6 +30,8 @@ EP.shots = [
          credit="MÖNSTERÅS, 1905 · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
     Shot("back", "witches", (.5, .45, 1.55), (.5, .40, 1.7), start=cue("back", "witchcraft") - .3, tag="A CURSE?", mode="card", grade=(.95, .25, .5),
          credit="BLOCKES-BERGES VERRICHTUNG · J. PRAETORIUS, 1668 · PUBLIC DOMAIN"),
+    Shot("back", "plate@sketch", (.5, .42, 1.05), (.52, .40, 1.18), start=cue("back", "mother") - .2, tag="FED BY HER MOTHER", grade=(1.0, .1, 0),
+         credit="DRAWING AFTER: LA DORMEUSE D'OKNÖ, 1912 · PUBLIC DOMAIN"),
     Shot("back", "electro", (.36, .55, 1.15), (.38, .58, 1.35), start=cue("back", "Doctors") - .2, tag="1892 · ELECTRIC TREATMENT", grade=(.95, .25, .4),
          credit="MAGNETO-ELECTRIC MACHINE, 19TH C. · SIMON SPEED · PUBLIC DOMAIN · ILLUSTRATIVE"),
     Shot("but", "karolina", (.42, .48, 1.2), (.46, .46, 1.5), tag="APRIL 1908 · AWAKE", grade=(.95, .2, .1), credit=DN),
@@ -60,20 +62,22 @@ T_V0, T_V1 = cue("but", "Doctors") - .15, cue("but", "intact") - .2
 EP.inserts = [(T_MA, T_MB, M1, "A FISHING FAMILY", MAPCREDIT),
               (T_F0, T_F1, VideoInsert(os.path.join(VID, "parislepontneuf.mp4"), 6, T_F1 - T_F0 + .4, os.path.join(VID, "cache", "pont"), sepia=.5),
                "THE WORLD SHE MISSED · FILM 1897", "PARIS, LE PONT-NEUF · LUMIÈRE, 1897 · PUBLIC DOMAIN"),
-              (T_C0, T_C1, BoardInsert(DK), "THE CASE", None),
               (T_V0, T_V1, VideoInsert(os.path.join(VID, "fastmail.mp4"), 22.5, T_V1 - T_V0 + .4, os.path.join(VID, "cache", "fm"), sepia=.4, crop="464:352:8:4"),
                "1908 · TO STOCKHOLM · ILLUSTRATIVE", "FAST MAIL, NORTHERN PACIFIC R.R. · EDISON, 1897 · PUBLIC DOMAIN")]
 EP.payoff = (S("why") + .1, 1.22)
 EP.hook_caption = dict(beat="cold", y=1190, size=100)
-M = Meter([dict(t=cue("stakes", "Thirty-two") - .1, to=32, dur=1.0, label="YEARS ASLEEP", unit="1876 → 1908", fmt=num, **{"from": 0}),
-           dict(t=cue("stakes", "forty-six") - .25, to=46, dur=.8, label="WHEN SHE WOKE", unit="YEARS OLD", fmt=num, **{"from": 14}),
+M = Meter([dict(t=cue("stakes", "forty-six") - .25, to=46, dur=.8, label="WHEN SHE WOKE", unit="YEARS OLD", fmt=num, **{"from": 14}),
            dict(t=cue("but", "twenty-five") - .25, to=25, dur=.6, label="AT 46 SHE LOOKED", unit="ABOUT 25", fmt=num, **{"from": 46})],
           t_hide=E("but") + .2,
-          off=[(cue("stakes", "Imagine") + .2, cue("stakes", "forty-six") - .4), (E("stakes") + .2, cue("but", "twenty-five") - .4)])
-EP.counter_list = [(cue("stakes", "Thirty-two") - .1, 1.0, 32), (cue("stakes", "forty-six") - .25, .8, 46), (cue("but", "twenty-five") - .25, .6, 25)]
+          off=[(E("stakes") + .2, cue("but", "twenty-five") - .4)])
+EP.counter_list = [(cue("stakes", "forty-six") - .25, .8, 46), (cue("but", "twenty-five") - .25, .6, 25)]
 def overlay(img, d, t):
     trace(img, EP, t, 0.0, E("cold") + .1, .555, .395, .08, .135, label="1876")
-    if not (T_C0 - .2 <= t < T_C1 + .2 or T_V0 - .2 <= t < T_V1 + .2): M.draw(img, d, t)
+    T_Y0 = cue("stakes", "Thirty-two") - .15
+    year_strip(img, t, T_Y0, cue("stakes", "Imagine") - .1, 1876, 1908, "YEARS ASLEEP", tween=1.3)
+    glass_grid(img, t, [(cue("back", "milk") - .5, 2, "glasses of milk a day"), (cue("back", "decades") - .4, 730, "one year"),
+                        (cue("back", "decades") + .6, 23360, "32 years")], cue("back", "Doctors") - .25, box=(140, 700, 940, 1230))
+    if not (T_V0 - .2 <= t < T_V1 + .2 or t < cue("stakes", "Imagine")): M.draw(img, d, t)
     paper_card(img, t, S("turn") + .2, E("turn") + .3, "NOUVELLE ICONOGRAPHIE DE LA SALPÊTRIÈRE · 1912",
                "La Dormeuse d'Oknö", "Dormeuse", (cue("turn", "hiding") - .3, cue("turn", "hiding") + .2), foot="DR FRÖDESTRÖM", y=380)
     compare(img, d, t, S("why") - .05, (("THE LEGEND", "32 YEARS ASLEEP", WHITE), ("THE DOUBT", "HIDING?", GOLD)))
