@@ -1,22 +1,20 @@
 {
  "episode": "ep169_love_match",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 5/18 | London, 1743. A wedding is being arranged. The bride and groom barely look at each other.",
-  "back: 1/23 | in Hogarth's famous painting and Earl points at his family tree. A rich merchant brings the money. Love isn't part of the deal.",
-  "but: 1/13 | But about 200 years ago, a radical idea spread. Mary for Love.",
-  "today: 1/12 | Today, about 8 and 10 people say they're looking for a soulmate."
+  "back: 1/23 | In Hogarth's famous painting and Earl points at his family tree, a rich merchant brings the money. Love isn't part of the deal.",
+  "but: 1/13 | But about 200 years ago, a radical idea spread, Mary for Love."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 48.83,
-  "size_MiB": 27.5,
+  "duration_s": 46.07,
+  "size_MiB": 26.4,
   "black_intervals": [],
   "loudness_LUFS": -14.3,
-  "true_peak_dBTP": -2.4,
-  "sha256": "8961d0154fcadb4c0b3607a7ca534ec6e6a446cb321112c0700e145d5c6c2714",
+  "true_peak_dBTP": -3.5,
+  "sha256": "357a1afa9fe81fc2b5228e31f6d0c699709f21665b250d0da793a294cb0b6641",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -25,15 +23,13 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "8/120 = 6.7%",
+ "asr_final_wer": "2/117 = 1.7%",
  "asr_final_issues": [
-  "cold: 5/18 | London, 1743. A wedding is being arranged. The bride and groom barely look at each other.",
-  "but: 1/13 | But about 200 years ago, a radical idea spread. Mary for Love.",
-  "turn: 1/8 | then came dating, divorce, and finally the ass.",
-  "today: 1/12 | Today, about 8 and 10 people say they're looking for a soulmate."
+  "back: 1/23 | In Hogarth's famous painting and Earl points at his family tree, a rich merchant brings the money. Love isn't part of the deal.",
+  "but: 1/13 | But about 200 years ago, a radical idea spread. Mary for Love."
  ],
- "duration_s": 48.84,
- "longest_calm_s": 5.41,
+ "duration_s": 46.07,
+ "longest_calm_s": 5.74,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -42,9 +38,9 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 48.8 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 6.01",
-  "ok   13 nothing stands still · longest still stretch 0.2 s at 47.3 s (≤ 1.5 s)",
+  "ok   10 length · 46.1 s (allowed 28–75 s for doku)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 9.98",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 14.6 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
   "ok   18 caption · no hashtags · question + 👇 · Source:",
@@ -55,7 +51,17 @@
   "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
   "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
-  "ok   23 plant & payoff · plant 'parents' in the first two beats and in 'why'"
+  "ok   23 plant & payoff · plant 'parents' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: but",
+  "ok   X3 why adds a turn · why repeats 0% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · WARN · 9 spoken beats for 46 s (≤ 7: ≤ 9 per 60 s)",
+  "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Two strangers are about to marry. The bride and'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
  "cover": "ep169_love_match_cover.png",

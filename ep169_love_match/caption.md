@@ -1,4 +1,4 @@
-London, 1743. A wedding is being arranged, and the bride and groom barely look at each other. 💍
+Two strangers are about to marry, and the bride and groom barely look at each other. London, 1743. 💍
 
 Because they didn't choose. Their parents did.
 In Hogarth's famous painting, an earl points at his family tree and a rich merchant brings the money. Love isn't part of the deal.
