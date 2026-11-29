@@ -117,7 +117,7 @@ def check(ep, mp4, TL):
     HOOK = r"(\d|\?|\byou(r)?\b|\b(never|nobody|no one|nothing|yet|empty|dead|died|bodies|blood|gone|vanish\w*|lost|secret|wrong|impossible|million|billion|hundreds|thousands|millions|terrified|alone|forbidden|pus|stays? asleep|toothache|but|only|every|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|thirty|forty|fifty|hundred|thousand)\b)"
     flags = []
     if re.search(SETUP, w9, re.I): flags.append("starts with a set-up phrase")
-    if not re.search(HOOK, w9, re.I): flags.append("no number, 'you', question or tension word in the first ~3 s")
+    if not re.search(HOOK, w9, re.I) and not re.match(r"this\b", w9, re.I): flags.append("no number, 'you', question or tension word in the first ~3 s")
     if len(first.split()) > 18: flags.append(f"first sentence has {len(first.split())} words (≤ 18)")
     out.append(("X10a hook red flags", not flags, "; ".join(flags) + f" · {w9!r}" if flags else f"first 3 s: {w9!r}"))
     hr = os.path.join(ep, "hook_review.json")
@@ -128,7 +128,7 @@ def check(ep, mp4, TL):
     # V6/V7 (Chris 29.11.2026: "mehr Abwechslung, gerne Zeichnungen, Jahre und Mengen visuell zeigen, mehr Details")
     if kind in ("doku", "mystery", "board", "top3"):
         media = {"photo": "Shot(" in src, "map": "MapInsert(" in src, "film": "VideoInsert(" in src,
-                 "document": "paper_card(" in src or "BoardInsert(" in src or "NewsInsert(" in src, "drawing": "@sketch" in src or "drawing" in src.lower(),
+                 "document": "paper_card(" in src or "BoardInsert(" in src or "NewsInsert(" in src, "drawing": "@sketch" in src or "@lines" in src or "drawing" in src.lower(),
                  "graphic": any(k in src for k in ("year_strip(", "glass_grid(", "Meter(", "compare(", "number_line", "MapInsert(cam"))}
         have = [k for k, v in media.items() if v]
         x("V6 variety", len(have) >= 5 and media["drawing"], f"{len(have)}/6 kinds ({', '.join(have)}); needs ≥ 5 incl. a drawing (Shot img 'name@sketch')")

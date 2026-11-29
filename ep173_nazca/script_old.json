@@ -1,0 +1,53 @@
+{
+ "voice": "af_heart:0.5+af_bella:0.5",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "mystery",
+ "plant": "the desert",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "In the desert of Peru, there are giant drawings that are hard to see from the ground.",
+   "speed": 1.05
+  },
+  {
+   "id": "stakes",
+   "text": "Some lines run for kilometers, and they're about two thousand years old.",
+   "key": true
+  },
+  {
+   "id": "back",
+   "text": "Who were they for? Some said: runways for aliens."
+  },
+  {
+   "id": "but",
+   "text": "But in twenty twenty-four, an AI helped find three hundred and three new figures, in just six months."
+  },
+  {
+   "id": "so",
+   "text": "So we now know almost twice as many figures, including an orca holding a knife."
+  },
+  {
+   "id": "turn",
+   "text": "The small ones sit right beside old footpaths. The giant ones, beside ceremonial lines."
+  },
+  {
+   "id": "today",
+   "text": "Maybe messages for travelers, maybe rituals. Nobody knows for sure.",
+   "key": true
+  },
+  {
+   "id": "why",
+   "text": "Two thousand years later, the desert is still keeping its secret."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Nazca geoglyphs, roughly 200 BCE–500 CE; several-kilometer-long lines; 303 new figurative geoglyphs found in six months of field survey with AI, nearly doubling the known figurative geoglyphs; relief-type figures on average 43 m from ancient trails, line-type figures 34 m from the linear/trapezoidal network, likely community rituals. Sakai et al. (2024), PNAS 121(40), e2407652121; Gizmodo; Live Science (orca with a knife).",
+  "Purpose: the authors propose different purposes (information for individuals/small groups vs. community ritual); earlier hypotheses: astronomy/calendar, fertility rituals (National Geographic). Not settled. 'Alien runways' = ancient-astronaut claim, no evidence."
+ ]
+}

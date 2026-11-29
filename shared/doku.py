@@ -148,6 +148,7 @@ class DokuEpisode(Episode):
             base, _, fx = name.partition("@")
             im = Image.open(os.path.join(self.dir, base + ".jpg")).convert("RGB")
             if fx == "sketch": im = sketch(im)
+            elif fx == "lines": im = line_drawing(im)
             self._img[name] = im
         return self._img[name]
 
@@ -490,10 +491,12 @@ def trace(img, ep, t, t0, t1, u, v, ru, rv, col=RED, width=9, draw_s=.7, label=N
     img.paste(lay, (0, 0), lay)
 
 
+# glass_grid(icon='dot', new_from=k): any count as dots, the new ones (index ≥ k) in gold
 # ---- variety kit (Chris 29.11.2026: "mehr Abwechslung, gerne Zeichnungen, Jahre und Milchgläser visuell zeigen") ---------
 def sketch(im, paper=(236, 226, 204), ink=(58, 44, 32)):
     """a PD photo turned into a pencil/ink drawing (colour-dodge sketch + paper tone) – use as Shot img "name@sketch"."""
-    g = np.asarray(im.convert("L").filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2)), np.float32)
+    from PIL import ImageOps
+    g = np.asarray(ImageOps.autocontrast(im.convert("L"), cutoff=1).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2)), np.float32)
     bl = np.asarray(Image.fromarray((255 - g).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(2, im.width / 260))), np.float32)
     dodge = np.clip(g * 255 / np.maximum(1, 255 - bl), 0, 255)
     lines = np.clip((dodge - 120) / 135, 0, 1) ** 1.6                       # 1 = paper, 0 = ink
@@ -543,7 +546,7 @@ def _glass(d, x, y, w, h, fill, a):
     d.line(poly + [poly[0]], fill=(250, 246, 238, int(230 * a)), width=max(1, int(w / 14)))
 
 
-def glass_grid(img, t, stages, t1, box=(90, 300, 990, 1180)):
+def glass_grid(img, t, stages, t1, box=(90, 300, 990, 1180), icon="glass", new_from=None):
     """quantities as milk glasses (Chris 29.11.2026). stages = [(t, n, label)]: from each t, n glasses are drawn (filling in
     quickly); n up to ~2,000 is drawn glass by glass, above that one glass = n/1,500 and the label says so."""
     cur = None
@@ -561,8 +564,26 @@ def glass_grid(img, t, stages, t1, box=(90, 300, 990, 1180)):
     oy = y0 + 175 + (H_ - 35 - rows * ch) / 2
     for i in range(m):
         r_, c_ = divmod(i, cols)
-        _glass(d, x0 + c_ * cw + (cw - gw) / 2, oy + r_ * ch + (ch - gh) / 2, gw, gh, 1.0 if n > 2 else clamp((t - ts) / .6), a)
+        gx, gy = x0 + c_ * cw + (cw - gw) / 2, oy + r_ * ch + (ch - gh) / 2
+        if icon == "glass": _glass(d, gx, gy, gw, gh, 1.0 if n > 2 else clamp((t - ts) / .6), a)
+        else:                                                    # "dot": one item each; items from new_from on in gold
+            col = GOLD if new_from is not None and i * per >= new_from else WHITE
+            rr = min(gw, gh) * .42; cx_, cy_ = gx + gw / 2, gy + gh / 2
+            d.ellipse([cx_ - rr, cy_ - rr, cx_ + rr, cy_ + rr], fill=col + (int(235 * a),))
     d.text((W / 2, y0), f"{n:,}", font=F(BLK, 110), fill=WHITE + (int(255 * a),), anchor="ma")
     sub = label.upper() + (f"  ·  1 GLASS = {per:,.0f}" if per > 1.01 else "")
     d.text((W / 2, y0 + 112), sub, font=F(MONO, 32), fill=GOLD + (int(255 * a),), anchor="ma")
     img.paste(lay, (0, 0), lay)
+
+
+def line_drawing(im, paper=(236, 226, 204), ink=(58, 44, 32)):
+    """aerial geoglyphs / bright strokes on a dark ground → an archaeologist's ink drawing: only the strokes that are brighter
+    than their surroundings become ink, the rest is paper (use as Shot img "name@lines")."""
+    g = np.asarray(im.convert("L").filter(ImageFilter.MedianFilter(3)), np.float32)
+    r = max(4, im.width / 120)
+    loc = np.asarray(Image.fromarray(g.astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), np.float32)
+    hp = g - loc; sd = hp.std() + 1e-3
+    ink_a = np.clip((hp / sd - .9) / 1.4, 0, 1)
+    ink_a = np.asarray(Image.fromarray((ink_a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8)), np.float32)[..., None] / 255
+    out = np.array(paper, np.float32) * (1 - ink_a) + np.array(ink, np.float32) * ink_a
+    return Image.fromarray(out.astype(np.uint8))

@@ -1,0 +1,54 @@
+{
+ "humming": {
+  "title": "File:Nazca Lines Hummingbird (cropped).jpg",
+  "license": "CC BY 3.0",
+  "artist": "Unukorno"
+ },
+ "astro": {
+  "title": "File:Nazca Lines Astronaut (cropped).jpg",
+  "license": "CC BY 3.0",
+  "artist": "Unukorno"
+ },
+ "overview": {
+  "title": "File:Nazca Desert & Ancient Geoglyphs, Peru (33785458554).jpg",
+  "license": "CC BY 2.0",
+  "artist": "O.V.E.R.V.I.E.W."
+ },
+ "aster": {
+  "title": "File:Nasca Lines, Peru (ASTER).jpg",
+  "license": "Public domain",
+  "artist": "NASA/METI/AIST/Japan Space Systems"
+ },
+ "spider": {
+  "title": "File:Peru - Nasca lines, spider - panoramio.jpg",
+  "license": "CC BY 3.0",
+  "artist": "Frans-Banja Mulder"
+ },
+ "condor": {
+  "title": "File:The Condor (226411781).jpeg",
+  "license": "CC0",
+  "artist": "Roger Canals"
+ },
+ "bowl": {
+  "title": "File:Bowl MET DP227403.jpg",
+  "w": 4000,
+  "h": 3000,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Bowl_MET_DP227403.jpg/1920px-Bowl_MET_DP227403.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Bowl_MET_DP227403.jpg",
+  "license": "CC0",
+  "artist": "",
+  "date": "2nd–4th century",
+  "desc": "Nasca; Bowl; Ceramics-Containers"
+ },
+ "bowl2": {
+  "title": "File:Painted Bowl MET 1970.245.21.jpg",
+  "w": 864,
+  "h": 681,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Painted_Bowl_MET_1970.245.21.jpg/500px-Painted_Bowl_MET_1970.245.21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Painted_Bowl_MET_1970.245.21.jpg",
+  "license": "CC0",
+  "artist": "",
+  "date": "1st–6th century",
+  "desc": "Nasca; Bowl; Ceramics-Containers"
+ }
+}
