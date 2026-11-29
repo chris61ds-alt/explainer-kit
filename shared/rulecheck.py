@@ -50,7 +50,12 @@ def check(ep, mp4, TL):
         name = s["voice"][7:]
         r("18 voice credit", f"Voice: Kyutai Pocket TTS ({name}), CC BY 4.0" in cap, f"caption ends with 'Voice: Kyutai Pocket TTS ({name}), CC BY 4.0'")
     if kind in ("mystery", "board"):                                             # mystery format (Chris 26.11.2026)
-        r("M myth named", re.search(r"\b(Some (say|said|think|thought)|Manche (sagen|sagten|glauben|glaubten|meinen|meinten))\b", " ".join(b["text"] for b in s["beats"])), "the myth is named as a claim ('Some said: ...'), never as fact")
+        # Chris 29.11.2026: "Some said: aliens." is too thin. The myth is told as a REACTION: who believed it, how strongly, what it
+        # set off (parents sure of a curse, a bestseller, newspapers, crowds). Still a claim, never stated as fact.
+        allt = " ".join(b["text"] for b in s["beats"])
+        thin = re.search(r"\b(Some|Others|Manche|Andere) (say|said|think|thought|sagen|sagten|glaubten|meinten)\s*:\s*[\w' -]{1,30}[.!]", allt)
+        told = re.search(r"\b(believed|were sure|was sure|convinced|claimed|claims|bestseller|newspapers|papers|headlines|crowds|rumou?rs?|guessed|swore|feared|glaubten|überzeugt|behaupteten|Zeitungen|Bestseller)\b", allt, re.I)
+        r("M myth told", told and not thin, "the myth as a reaction (who believed it, how strongly, what it set off) – not 'Some said: X.'" + (f" · thin: {thin.group(0)!r}" if thin else ""))
         r("M loop closed", s["beats"][-2]["id"] == "why", "the why beat closes the loop opened in cold")
     if kind in ("doku", "mystery", "board", "top3"):                             # Vox standards 4 + 5 (28.11.2026)
         keys = [b for b in s["beats"] if b.get("key")]
