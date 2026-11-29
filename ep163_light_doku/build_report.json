@@ -2,18 +2,18 @@
  "episode": "ep163_light_doku",
  "tts": "new",
  "asr_voice": [
-  "cold: 3/19 | Mary wants her room as bright as yours for just one hour. The year is 1800. Night falls."
+  "cold: 3/17 | Mary wants just one hour of light as bright as your room. The year is 1800."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 43.5,
-  "size_MiB": 30.5,
+  "duration_s": 42.43,
+  "size_MiB": 30.4,
   "black_intervals": [],
-  "loudness_LUFS": -14.4,
-  "true_peak_dBTP": -3.3,
-  "sha256": "574a787f53e0d99df14444f23140b3c24152b7e7ee244956dc6d818644ce050b",
+  "loudness_LUFS": -14.5,
+  "true_peak_dBTP": -3.5,
+  "sha256": "2c211876767a1c0b79bf732b1106ee4dedd52f4733524dc285a9f2eb22b70642",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -22,12 +22,12 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "3/126 = 2.4%",
+ "asr_final_wer": "3/124 = 2.4%",
  "asr_final_issues": [
-  "cold: 3/19 | Mary wants her room as bright as yours for just one hour. The year is 1800. Night falls."
+  "cold: 3/17 | Mary wants just one hour of light as bright as your room. The year is 1800."
  ],
- "duration_s": 43.51,
- "longest_calm_s": 5.76,
+ "duration_s": 42.45,
+ "longest_calm_s": 5.83,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -36,8 +36,8 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 43.5 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 6.71",
+  "ok   10 length · 42.4 s (allowed 28–75 s for doku)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 4.94",
   "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
@@ -53,10 +53,12 @@
   "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: cold, detail, but, today, why",
   "ok   X3 why adds a turn · WARN · why repeats 100% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
   "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
-  "ok   X4 beats · WARN · 9 spoken beats for 44 s (≤ 7: ≤ 9 per 60 s)",
+  "ok   X4 beats · WARN · 9 spoken beats for 42 s (≤ 7: ≤ 9 per 60 s)",
   "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
   "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
   "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Mary wants just one hour of light as bright'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
   "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",

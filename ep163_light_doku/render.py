@@ -53,7 +53,7 @@ EP.shots = [
          credit="WOMAN BY CANDLELIGHT · P. C. VAN SLINGELANDT · PUBLIC DOMAIN"),
 ]
 # the 'turn' gas shot starts the beat; the oil-lamp and bulb pictures cut in on their words
-EP.accent = {"cold": ["eighteen hundred", "one hour"], "stakes": ["six hours"], "back": ["animal fat"], "detail": ["eighty", "All at once"],
+EP.accent = {"cold": ["one hour", "eighteen hundred"], "stakes": ["six hours"], "back": ["animal fat"], "detail": ["eighty", "All at once"],
              "but": ["five hundred years"], "so": ["sunset"], "turn": ["gas kerosene light bulb"],
              "today": ["half second"], "why": ["Six hours", "Half second"]}
 EP.payoff = (S("why") + .1, 1.22)
