@@ -1,0 +1,9 @@
+{
+ "sources": [
+  "Riemann (1859), 'Ueber die Anzahl der Primzahlen unter einer gegebenen Gr\u00f6sse', Monatsberichte der Berliner Akademie (8 pages): conjecture that all nontrivial zeros of the zeta function lie on the line Re(s) = 1/2.",
+  "Anthropic (10 Aug 2026), 'Learning more about Claude's mathematical capabilities': proportion of zeros proved to lie on the critical line raised from 41.6 % to 67.2 %, formalised in Lean.",
+  "Levent Alp\u00f6ge (Anthropic) released a Lean proof of the Riemann hypothesis (~17 million lines) on 20 Nov 2026, found with Claude; Lean FRO + Mathlib Initiative joint statement 21 Nov 2026: statement and proof certified correct. Not yet published in a journal; Clay rules: publication + 2 years + general acceptance. A machine-checked proof does not by itself explain the ideas (matweb.cz overview, 23 Nov 2026).",
+  "Encryption (RSA etc.) relies on the difficulty of factoring, which a proof of RH does not change; many results were proved conditionally on RH (Quanta Magazine).",
+  "Disclosure: this reel's script was written with Claude, the AI named in the story. Picture: Riemann 1863, Smithsonian Institution (no known restrictions)."
+ ]
+}
