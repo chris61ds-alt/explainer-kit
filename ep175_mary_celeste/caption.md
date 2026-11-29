@@ -1,4 +1,4 @@
-December 4, 1872. A ship drifts across the Atlantic, sails partly set, and nobody is on board. 🚢
+A ship drifts across the Atlantic with nobody on board, sails partly set. December 1872. 🚢
 
 Ten people gone: Captain Benjamin Briggs, his wife Sarah, their 2-year-old daughter Sophia and seven crew.
 The ship could still sail. Six months of food. Their things still there.
