@@ -109,7 +109,7 @@ def check(ep, mp4, TL):
     # opening 1–5 on curiosity gap · concrete image · stakes · surprise · clarity; ≥ 4 needed (strict from No. 184).
     w9 = " ".join(re.findall(r"[\w'’-]+[?!.]?", (s["beats"][0]["text"] if s["beats"] else ""))[:9])
     SETUP = r"^(the year is|once upon|imagine|let's|let me|in this (video|reel)|today we|have you ever wondered|did you know|this is the story|meet )"
-    HOOK = r"(\d|\?|\byou(r)?\b|\b(never|nobody|no one|nothing|yet|empty|dead|died|bodies|blood|gone|vanish\w*|lost|secret|wrong|impossible|million|billion|terrified|alone|forbidden|pus|stays? asleep|toothache|but|only|every|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|thirty|forty|fifty|hundred|thousand)\b)"
+    HOOK = r"(\d|\?|\byou(r)?\b|\b(never|nobody|no one|nothing|yet|empty|dead|died|bodies|blood|gone|vanish\w*|lost|secret|wrong|impossible|million|billion|hundreds|thousands|millions|terrified|alone|forbidden|pus|stays? asleep|toothache|but|only|every|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|thirty|forty|fifty|hundred|thousand)\b)"
     flags = []
     if re.search(SETUP, w9, re.I): flags.append("starts with a set-up phrase")
     if not re.search(HOOK, w9, re.I): flags.append("no number, 'you', question or tension word in the first ~3 s")

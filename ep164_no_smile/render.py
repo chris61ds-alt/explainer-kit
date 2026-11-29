@@ -53,7 +53,7 @@ EP.inserts = [
                                       sepia=.5), None, "PARIS, LE PONT-NEUF · LUMIÈRE, 1897 · PUBLIC DOMAIN"),
     (T_B0, T_B1, BoardInsert(DB), "ONE MAN STOOD STILL", DAG),
 ]
-EP.accent = {"cold": ["people everywhere"], "stakes": ["empty"], "back": ["one man", "stood still"], "detail": ["froze", "blur"],
+EP.accent = {"cold": ["Hundreds of people"], "stakes": ["empty"], "back": ["one man", "stood still"], "detail": ["froze", "blur"],
              "but": ["few seconds"], "so": ["prunes"], "turn": ["one dollar", "smile"], "today": ["hundredth second"], "why": ["empty", "blink"]}
 EP.payoff = (S("why") + .1, 1.18)
 

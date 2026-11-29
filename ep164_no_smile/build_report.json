@@ -1,22 +1,20 @@
 {
  "episode": "ep164_no_smile",
- "tts": "new",
+ "tts": "cached",
  "asr_voice": [
-  "back: 1/22 | The picture needed minutes of light. Everything that moved simply vanished. Except one man. He stood still to get his boot shined.",
-  "detail: 1/24 | That's how you got into a photo. You froze. Studios even put iron stands behind your head. Link and your face became a blur.",
   "but: 6/11 | But by the 1850s it took just a few seconds.",
-  "turn: 4/19 | Then, in 1900, Kodak's brownie camera cost $1. Suddenly, everyone took snapshots, and the smile moved in. [buzzer]"
+  "turn: 4/19 | Then, in 1900, Kodak's brownie camera cost $1. Suddenly, everyone took snapshots, and the smile moved in."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 53.53,
-  "size_MiB": 32.3,
+  "duration_s": 55.43,
+  "size_MiB": 33.7,
   "black_intervals": [],
-  "loudness_LUFS": -14.0,
-  "true_peak_dBTP": -3.9,
-  "sha256": "f0420dfa03af78ac500390cc80a1ca05b94f3a1b4e59348fdd2d52ba2ae519ae",
+  "loudness_LUFS": -14.1,
+  "true_peak_dBTP": -3.8,
+  "sha256": "85f82c2ee61ffb3bd26844a979c1068200ee6dfdd9b63f802bcf83b029574fbe",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -25,14 +23,13 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "11/150 = 7.3%",
+ "asr_final_wer": "10/155 = 6.5%",
  "asr_final_issues": [
-  "detail: 1/24 | That's how you got into a photo. You froze. Studios even put iron stands behind your head. Link and your face became a blur.",
-  "but: 6/11 | But by the 1850s, it took just a few seconds.",
-  "turn: 4/19 | Then, in 1900, Kodak's brownie camera cost $1. Suddenly, everyone took snapshots. And the smile moved in."
+  "but: 6/11 | but by the 1850s it took just a few seconds.",
+  "turn: 4/19 | Then, in 1900, Kodak's brownie camera cost $1. Suddenly, everyone took snapshots, and the smile moved in."
  ],
- "duration_s": 53.55,
- "longest_calm_s": 4.25,
+ "duration_s": 55.42,
+ "longest_calm_s": 5.82,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -41,8 +38,8 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 53.5 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 19.82",
+  "ok   10 length · 55.4 s (allowed 28–75 s for doku)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 19.72",
   "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
@@ -55,13 +52,15 @@
   "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
   "ok   23 plant & payoff · plant 'empty' in the first two beats and in 'why'",
-  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: but, turn, today",
+  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: cold, but, turn, today",
   "ok   X3 why adds a turn · why repeats 0% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
   "ok   X3 no payoff on the title · WARN · frame-0 title asks, it never answers · title gives away: still",
-  "ok   X4 beats · 9 spoken beats for 54 s (≤ 9: ≤ 9 per 60 s)",
+  "ok   X4 beats · 9 spoken beats for 55 s (≤ 9: ≤ 9 per 60 s)",
   "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
   "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
   "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Hundreds of people pass along a busy Paris boulevard.'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
   "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
