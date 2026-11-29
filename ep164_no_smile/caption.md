@@ -1,4 +1,4 @@
-Paris, 1838. A busy boulevard: carriages, horses, people everywhere. But in the very first photo of it, the street is empty. 📷
+A busy Paris boulevard: carriages, horses, people everywhere. But in the very first photo of it (1838), the street is empty. 📷
 
 The picture needed minutes of light. Everything that moved simply vanished. Except one man, standing still to get his boots shined.
 
