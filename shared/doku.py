@@ -188,6 +188,18 @@ class DokuEpisode(Episode):
             a = a * .55 + np.roll(a, dx, axis=1) * .25 + np.roll(a, -dx // 2, axis=1) * .2
         return a
 
+    def screen_xy(self, t, u, v):
+        """image point (u, v in 0..1 of the CURRENT shot's picture) → screen px, following the Ken Burns move and the payoff
+        pulse zoom (29.11.2026: traces that stick to a detail, like the ahq2020 'this shadow' reel)"""
+        i, t0, t1 = self.shot_at(t); s = self.shots[i]
+        im = self.pic(s.img); iw, ih = im.size; e = ease_io(min(max((t - t0) / max(.5, t1 - t0), 0), 1))
+        fx, fy, z = (lerp(p, q, e) for p, q in zip(s.a, s.b))
+        sc = max(W / iw, H / ih) * z; cw, ch = W / sc, H / sc
+        cx = min(max(fx * iw, cw / 2), iw - cw / 2); cy = min(max(fy * ih, ch / 2), ih - ch / 2)
+        x, y = (u * iw - (cx - cw / 2)) * sc, (v * ih - (cy - ch / 2)) * sc
+        zp = self.pulse_zoom(t)
+        return W / 2 + (x - W / 2) * zp, H / 2 + (y - H / 2) * zp
+
     def render_card(self, s, im, z, t):
         """mode 'card' (26.11.2026, after the 'Fehler in der Matrix' reel): the WHOLE picture as a card in the middle, behind it
         the same picture enlarged, blurred and darkened. For small or wide archive pictures that would get mushy when cropped.
@@ -260,6 +272,13 @@ class DokuEpisode(Episode):
             cur.append(w_)
         lines.append(cur)
         lh = f.size * 1.12; y = CAP_Y - (len(lines) - 1) * lh / 2
+        hk = getattr(self, "hook_caption", None)                    # 29.11.2026: the opening line big in the middle (ahq2020 style)
+        if hk and key == hk.get("beat", "cold") and t < hk.get("until", 99):
+            f = F(BLK, hk.get("size", 104)); lines, cur = [], []
+            for w_ in pg:
+                if cur and d.textlength(" ".join(cur + [w_]), font=f) > CAP_W: lines.append(cur); cur = []
+                cur.append(w_)
+            lines.append(cur); lh = f.size * 1.08; y = hk.get("y", 1080) - (len(lines) - 1) * lh / 2
         c = i0
         for ln in lines:
             x = W / 2 - d.textlength(" ".join(ln), font=f) / 2
@@ -445,3 +464,23 @@ def paper_card(img, t, t0, t1, head, title, mark, mark_t, foot="", y=430, w=900,
     img.paste(Image.new("RGB", card.size, (0, 0, 0)), (x + 10, yc + 22), sh)
     alpha = card.split()[3].point(lambda v: int(v * k))
     img.paste(card.convert("RGB"), (x, yc), alpha)
+
+
+RED = (210, 58, 42)
+def trace(img, ep, t, t0, t1, u, v, ru, rv, col=RED, width=9, draw_s=.7, label=None):
+    """29.11.2026 (after the ahq2020 reel): an ellipse that DRAWS itself around a detail of the picture from t0 (draw_s seconds,
+    hand-made 12-fps feel comes from gfx_t in the caller) and sticks to it while the camera moves; fades out at t1.
+    (u, v) centre and (ru, rv) radii in picture coordinates 0..1 of the shot that is on screen at t."""
+    if not (t0 <= t < t1): return
+    k = ease(clamp((t - t0) / draw_s)); a = clamp((t1 - t) / .25)
+    n = 72; m = max(2, int(n * k) + 1)
+    pts = [ep.screen_xy(t, u + ru * math.cos(-math.pi / 2 + 2 * math.pi * k * j / (m - 1) + .15 * math.sin(j)), v + rv * math.sin(-math.pi / 2 + 2 * math.pi * k * j / (m - 1))) for j in range(m)]
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+    ld.line(pts, fill=col + (int(110 * a),), width=width + 10, joint="curve")
+    lay = lay.filter(ImageFilter.GaussianBlur(6)); ld = ImageDraw.Draw(lay)
+    ld.line(pts, fill=col + (int(255 * a),), width=width, joint="curve")
+    if label and k >= 1:
+        x, y = pts[0]; f = F(MONO, 34); tw = ld.textlength(label, font=f)
+        x = min(max(x - tw / 2, 60), 940 - tw - 20); y = max(y - 70, 200)
+        ld.rectangle([x - 12, y - 8, x + tw + 12, y + 44], fill=col + (int(235 * a),)); ld.text((x, y), label, font=f, fill=(255, 255, 255, int(255 * a)))
+    img.paste(lay, (0, 0), lay)

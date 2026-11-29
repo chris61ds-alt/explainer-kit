@@ -1,4 +1,4 @@
-February 1876. A 14-year-old Swedish girl goes to bed with a toothache. She falls asleep, and stays asleep for 32 years. 😴
+A 14-year-old Swedish girl goes to bed with a toothache. She falls asleep, and stays asleep for 32 years (1876). 😴
 
 Karolina Olsson's family were poor fishermen on Oknö. Her mother fed her two glasses of milk a day, for decades. In April 1908 the maid found her awake. She didn't know her brothers, but she could still read and write. At 46, doctors said she looked about 25.
 
