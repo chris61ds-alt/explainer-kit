@@ -1,21 +1,21 @@
 {
  "episode": "ep167_ice_ship",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 6/18 | May 1833. A ship leaves Boston for India. Its cargo, 180 tons of ice.",
-  "back: 1/21 | The man behind it, Frederick Tudor. Years earlier, people had laughed at him. A Boston paper joked about a slippery speculation.",
-  "why: 1/17 | 180 tons, four months at sea for a cold drink. You just open the door. (buzzer buzzes)"
+  "cold: 2/14 | A ship leaves Boston for India. It's cargo, 180 tons of ice.",
+  "back: 2/21 | The man behind it, Frederick Tutor. Years earlier, people had laughed at him. A Boston paper joked about a slippery speculation.",
+  "why: 1/17 | 180 tons, four months at sea for a cold drink. You just open the door."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 51.77,
-  "size_MiB": 28.3,
+  "duration_s": 48.77,
+  "size_MiB": 26.7,
   "black_intervals": [],
   "loudness_LUFS": -14.1,
-  "true_peak_dBTP": -2.5,
-  "sha256": "5daf9bf9dd47388c55b7e2f71aa4b5e44d0b4bf845c78fa9fb180cef5673b3d5",
+  "true_peak_dBTP": -2.4,
+  "sha256": "dc9749fa74049acbab4c59c94f8f2b7ace2615477e23efaa131126d04e47c26d",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -24,14 +24,15 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "9/141 = 6.4%",
+ "asr_final_wer": "6/137 = 4.4%",
  "asr_final_issues": [
-  "cold: 7/18 | May 1833 A ship leaves Boston for India. It's cargo, 180 tons of ice.",
-  "back: 1/21 | The man behind it, Frederick Tudor. Years earlier, people had laughed at him. A Boston paper joked about a slippery speculation.",
+  "cold: 2/14 | A ship leaves Boston for India. It's cargo, 180 tons of ice.",
+  "back: 2/21 | The man behind it, Frederick Tutor. Years earlier, people had laughed at him. A Boston paper joked about a slippery speculation.",
+  "but: 1/15 | But when the ship reached Calcutta, more than half was still frozen. 100 tons.",
   "why: 1/17 | 180 tons, four months at sea for a cold drink. You just open the door."
  ],
- "duration_s": 51.77,
- "longest_calm_s": 5.52,
+ "duration_s": 48.77,
+ "longest_calm_s": 5.24,
  "rules_detail": [
   "ok   E kind · kind = 'doku' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -40,9 +41,9 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 51.8 s (allowed 28–75 s for doku)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 17.63",
-  "ok   13 nothing stands still · longest still stretch 0.1 s at 24.8 s (≤ 1.5 s)",
+  "ok   10 length · 48.8 s (allowed 28–75 s for doku)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 17.94",
+  "ok   13 nothing stands still · longest still stretch 1.2 s at 46.5 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
   "ok   18 caption · no hashtags · question + 👇 · Source:",
@@ -53,7 +54,17 @@
   "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
   "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
-  "ok   23 plant & payoff · plant 'one hundred eighty tons' in the first two beats and in 'why'"
+  "ok   23 plant & payoff · plant 'one hundred eighty tons' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: cold, but, why",
+  "ok   X3 why adds a turn · why repeats 0% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · WARN · 9 spoken beats for 49 s (≤ 8: ≤ 9 per 60 s)",
+  "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'A ship leaves Boston for India. Its cargo one'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
  "cover": "ep167_ice_ship_cover.png",

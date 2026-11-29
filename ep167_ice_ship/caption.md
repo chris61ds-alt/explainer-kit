@@ -1,4 +1,4 @@
-May 1833. A ship leaves Boston for India. Its cargo: 180 tons of ice. 🧊
+A ship leaves Boston for India. Its cargo: 180 tons of ice (1833). 🧊
 
 Four months at sea, straight across the equator.
 The man behind it was Frederic Tudor. Years earlier, people had laughed at him. A Boston paper joked about a "slippery speculation".
