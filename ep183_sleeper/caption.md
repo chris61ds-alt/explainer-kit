@@ -1,8 +1,8 @@
-A 14-year-old Swedish girl goes to bed with a toothache. She falls asleep, and stays asleep for 32 years (1876). 😴
+This girl went to bed with a toothache in 1876. She got up in 1908. 😴
 
 Karolina Olsson's family were poor fishermen on Oknö. Her mother fed her two glasses of milk a day, for decades. In April 1908 the maid found her awake. She didn't know her brothers, but she could still read and write. At 46, doctors said she looked about 25.
 
-Bonus fact: after she "woke", reporters from Europe and the US came to Oknö, and the family went into hiding.
+Bonus fact: her mother, who fed her for decades, died in 1904. Four years before Karolina "woke". After that, a maid cared for her.
 
 What do you think it was? A) a real 32-year sleep B) she was hiding C) something doctors still can't name 👇
 

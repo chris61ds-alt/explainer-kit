@@ -13,9 +13,9 @@ from board import Board, BoardInsert, VideoInsert, desk, fit, check_frame, inser
 from maps import MapInsert, CREDIT as MAPCREDIT
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, "img"); VID = os.path.join(HERE, "vid")
-TL = Timeline(HERE, lead=.05, gaps={"cold": .2, "stakes": .85, "back": .3, "but": .85, "turn": .85, "today": .3, "why": .25}, pace="loose")
+TL = Timeline(HERE, lead=.05, gaps={"cold": .2, "stakes": .85, "back": .3, "but": .85, "news": .3, "turn": .85, "today": .3, "why": .25}, pace="loose")
 S, E, cue = TL.S, TL.E, TL.cue
-ORDER = ["cold", "stakes", "back", "but", "turn", "today", "why", "end"]
+ORDER = ["cold", "stakes", "back", "but", "news", "turn", "today", "why", "end"]
 num = lambda v: f"{v:,.0f}"
 DN = "KAROLINA OLSSON · DAGENS NYHETER, 1908 · PUBLIC DOMAIN"
 PL = "LA DORMEUSE D'OKNÖ · NOUVELLE ICONOGRAPHIE DE LA SALPÊTRIÈRE, 1912 · PUBLIC DOMAIN"
@@ -24,25 +24,27 @@ EP = DokuEpisode(TL, 183, "THE SLEEPER", order=ORDER, img_dir=IMG, credits=os.pa
                  music=dict(bpm=60, root=2, prog="minor", audio="doku"),
                  cover=dict(words=["SHE SLEPT", "FOR 32 YEARS", "OR DID SHE?"], kicker="Sweden, 1876."))
 EP.shots = [
-    Shot("cold", "plate", (.45, .50, 1.25), (.50, .48, 1.5), start=0, tag="", grade=(.95, .25, .2), credit=PL),
+    Shot("cold", "plate", (.555, .48, 1.15), (.555, .46, 1.3), start=0, tag="SWEDEN · 1876", grade=(.95, .25, .2), credit=PL),
     Shot("stakes", "karolina", (.45, .48, 1.15), (.40, .46, 1.45), tag="KAROLINA OLSSON · 1861–1950", grade=(.95, .2, .1), credit=DN),
     Shot("back", "monsteras", (.45, .55, 1.1), (.55, .52, 1.3), tag="MÖNSTERÅS · NEAR OKNÖ", grade=(.95, .25, .4),
          credit="MÖNSTERÅS, 1905 · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
     Shot("back", "oskarshamn", (.50, .50, 1.1), (.55, .45, 1.3), start=cue("back", "Doctors") - .2, tag="1892 · OSKARSHAMN HOSPITAL", grade=(.95, .25, .4),
          credit="KÖPMANGATAN, OSKARSHAMN · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
     Shot("but", "karolina", (.42, .48, 1.2), (.46, .46, 1.5), tag="APRIL 1908 · AWAKE", grade=(.95, .2, .1), credit=DN),
+    Shot("news", "oskarshamn", (.45, .5, 1.15), (.55, .48, 1.32), tag="1908 · THE PRESS ARRIVES", grade=(.95, .25, .4),
+         credit="KÖPMANGATAN, OSKARSHAMN · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
     Shot("turn", "plate", (.55, .45, 1.3), (.48, .48, 1.6), tag="DR FRÖDESTRÖM · 1912", grade=(.95, .25, .3), credit=PL),
     Shot("today", "karolina", (.50, .50, 1.1), (.50, .48, 1.25), tag="UNSOLVED", grade=(.95, .2, .1), credit=DN),
     Shot("why", "plate", (.45, .50, 1.35), (.42, .47, 1.62), tag="ASLEEP · OR HIDING?", grade=(1.05, .25, .2), credit=PL),
 ]
-EP.accent = {"cold": ["thirty-two years"], "stakes": ["forty-six"], "back": ["witchcraft", "milk"], "but": ["read and write", "twenty-five"],
-             "turn": ["hiding"], "today": ["for sure"], "why": ["never explained"]}
+EP.accent = {"cold": ["toothache"], "stakes": ["asleep", "forty-six"], "back": ["witchcraft", "milk"], "but": ["read and write", "twenty-five"],
+             "news": ["went into hiding"], "turn": ["hiding"], "today": ["for sure"], "why": ["never explained"]}
 
 # ---- cut-aways: flight onto the Swedish coast, the world she missed (films 1897), a typed case card, the 1912 paper ----
 OKNO = (16.49, 57.02)
-T_M1 = cue("cold", "fourteen") - .15
-M1 = MapInsert(cam=[(0, 12.0, 58.5, 5.2), (T_M1, OKNO[0], OKNO[1], 10.6)],
-               marks=[dict(lon=OKNO[0], lat=OKNO[1], t=max(3.0, T_M1 - 1.0), label="OKNÖ · SWEDEN")],
+T_MA, T_MB = S("back") - .05, cue("back", "parents") - .15
+M1 = MapInsert(cam=[(0, 15.2, 57.6, 7.2), (T_MB - T_MA, OKNO[0], OKNO[1], 10.6)],
+               marks=[dict(lon=OKNO[0], lat=OKNO[1], t=.4, label="OKNÖ · SWEDEN")],
                grade=(1.0, .15, .1))
 T_F0, T_F1 = cue("stakes", "opened") - .15, cue("stakes", "name") - .2
 T_C0, T_C1 = cue("back", "mother") - .15, cue("back", "Doctors") - .25
@@ -53,28 +55,29 @@ for it in DK.items.values(): it.pin = False
 DK.cam = [fit(DK, ["case"], 0, pad=120), fit(DK, ["case"], T_C1 - T_C0, pad=60)]
 for tt in (0, T_C1 - T_C0): assert not check_frame(DK, tt, ["case"]), "desk items not fully visible"
 T_V0, T_V1 = cue("but", "Doctors") - .15, cue("but", "intact") - .2
-EP.inserts = [(0.0, T_M1, M1, None, MAPCREDIT),
+EP.inserts = [(T_MA, T_MB, M1, "A FISHING FAMILY", MAPCREDIT),
               (T_F0, T_F1, VideoInsert(os.path.join(VID, "parislepontneuf.mp4"), 6, T_F1 - T_F0 + .4, os.path.join(VID, "cache", "pont"), sepia=.5),
                "THE WORLD SHE MISSED · FILM 1897", "PARIS, LE PONT-NEUF · LUMIÈRE, 1897 · PUBLIC DOMAIN"),
               (T_C0, T_C1, BoardInsert(DK), "THE CASE", None),
               (T_V0, T_V1, VideoInsert(os.path.join(VID, "fastmail.mp4"), 22.5, T_V1 - T_V0 + .4, os.path.join(VID, "cache", "fm"), sepia=.4, crop="464:352:8:4"),
                "1908 · TO STOCKHOLM · ILLUSTRATIVE", "FAST MAIL, NORTHERN PACIFIC R.R. · EDISON, 1897 · PUBLIC DOMAIN")]
 EP.payoff = (S("why") + .1, 1.22)
-M = Meter([dict(t=cue("cold", "stays") - .1, to=32, dur=1.4, label="YEARS ASLEEP", unit="1876 → 1908", fmt=num, **{"from": 0}),
+EP.hook_caption = dict(beat="cold", y=1190, size=100)
+M = Meter([dict(t=cue("stakes", "Thirty-two") - .1, to=32, dur=1.0, label="YEARS ASLEEP", unit="1876 → 1908", fmt=num, **{"from": 0}),
            dict(t=cue("stakes", "forty-six") - .25, to=46, dur=.8, label="WHEN SHE WOKE", unit="YEARS OLD", fmt=num, **{"from": 14}),
            dict(t=cue("but", "twenty-five") - .25, to=25, dur=.6, label="AT 46 SHE LOOKED", unit="ABOUT 25", fmt=num, **{"from": 46})],
           t_hide=E("but") + .2,
-          off=[(E("cold") + .3, cue("stakes", "forty-six") - .4), (E("stakes") + .2, cue("but", "twenty-five") - .4)])
-EP.counter_list = [(cue("cold", "stays") - .1, 1.4, 32), (cue("stakes", "forty-six") - .25, .8, 46), (cue("but", "twenty-five") - .25, .6, 25)]
+          off=[(cue("stakes", "Imagine") + .2, cue("stakes", "forty-six") - .4), (E("stakes") + .2, cue("but", "twenty-five") - .4)])
+EP.counter_list = [(cue("stakes", "Thirty-two") - .1, 1.0, 32), (cue("stakes", "forty-six") - .25, .8, 46), (cue("but", "twenty-five") - .25, .6, 25)]
 def overlay(img, d, t):
-    if t < 3.0: title_card(img, t, .25, 2.9, "32 YEARS ASLEEP?", "SWEDEN · 1876", 720, key="32 YEARS")
+    trace(img, EP, t, 0.0, E("cold") + .1, .555, .395, .08, .135, label="1876")
     if not (T_C0 - .2 <= t < T_C1 + .2 or T_V0 - .2 <= t < T_V1 + .2): M.draw(img, d, t)
     paper_card(img, t, S("turn") + .2, E("turn") + .3, "NOUVELLE ICONOGRAPHIE DE LA SALPÊTRIÈRE · 1912",
                "La Dormeuse d'Oknö", "Dormeuse", (cue("turn", "hiding") - .3, cue("turn", "hiding") + .2), foot="DR FRÖDESTRÖM", y=380)
     compare(img, d, t, S("why") - .05, (("THE LEGEND", "32 YEARS ASLEEP", WHITE), ("THE DOUBT", "HIDING?", GOLD)))
 EP.overlay = overlay
-FX = [(cue("cold", "stays") - .1, tick(.012), -.3), (cue("cold", "toothache") - .05, thud(.18), 0), (cue("stakes", "opened") - .2, whoosh(.5, .016), 0),
+FX = [(0.05, whoosh(.4, .014), 0), (cue("cold", "nineteen") - .05, thud(.22), 0), (cue("stakes", "Thirty-two") - .1, tick(.012), -.3), (cue("cold", "toothache") - .05, thud(.18), 0), (cue("stakes", "opened") - .2, whoosh(.5, .016), 0),
       (cue("back", "witchcraft") - .1, whoosh(.5, .018), 0), (cue("back", "Nothing") - .05, thud(.25), 0),
       (cue("but", "awake") - .05, pop(.12), 0), (cue("but", "twenty-five") - .05, tick(.01), .2),
-      (cue("turn", "hiding") - .05, thud(.22), 0), (S("why") - .05, boom(.35), 0)] + EP.cut_fx(.06) + EP.shot_fx(whoosh(.25, .015)) + insert_fx(EP.inserts)
+      (cue("turn", "hiding") - .05, thud(.22), 0), (cue("news", "Reporters") - .05, whoosh(.35, .014), 0), (S("why") - .05, boom(.35), 0)] + EP.cut_fx(.06) + EP.shot_fx(whoosh(.25, .015)) + insert_fx(EP.inserts)
 if __name__ == "__main__": EP.run(FX)

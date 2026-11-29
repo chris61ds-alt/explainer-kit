@@ -11,14 +11,14 @@
  "claims": [
   {
    "beat": "cold",
-   "say": "Feb 1876, aged 14, toothache, 32 years",
+   "say": "toothache 1876, up in 1908",
    "src": "Wikipedia: Karolina Olsson (Holmstedt et al. 1963)",
    "url": "https://en.wikipedia.org/wiki/Karolina_Olsson",
    "accessed": "2026-11-29"
   },
   {
    "beat": "stakes",
-   "say": "woke at 46",
+   "say": "32 years; aged 14 → 46",
    "src": "Wikipedia: Karolina Olsson",
    "url": "https://en.wikipedia.org/wiki/Karolina_Olsson",
    "accessed": "2026-11-29"
@@ -48,20 +48,24 @@
  "beats": [
   {
    "id": "cold",
-   "text": "A fourteen-year-old Swedish girl goes to bed with a toothache. She falls asleep, and she stays asleep for thirty-two years."
+   "text": "This girl went to bed with a toothache in eighteen seventy-six. She got up in nineteen-oh-eight."
   },
   {
    "id": "stakes",
-   "text": "Imagine you closed your eyes as a teenager, and opened them at forty-six. Her name was Karolina Olsson."
+   "text": "Thirty-two years asleep. Imagine you closed your eyes at fourteen, and opened them at forty-six. Her name: Karolina Olsson."
   },
   {
    "id": "back",
-   "text": "Her family were poor fishermen. Some said: witchcraft. Her mother fed her two glasses of milk a day, for decades. Doctors even tried electric treatment. Nothing."
+   "text": "Her family were poor fishermen. Her parents were sure it was witchcraft, a curse on their daughter. Her mother fed her two glasses of milk a day, for decades. Doctors even tried electric treatment. Nothing."
   },
   {
    "id": "but",
    "key": true,
    "text": "But in April nineteen-oh-eight, the maid found her awake and crying. She didn't know her brothers, yet she could still read and write. Doctors in Stockholm found her mind intact. At forty-six, she looked about twenty-five."
+  },
+  {
+   "id": "news",
+   "text": "The news went around the world. Reporters from Europe and America came to the island, and the family went into hiding."
   },
   {
    "id": "turn",
