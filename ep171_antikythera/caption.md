@@ -1,4 +1,4 @@
-1900. Sponge divers shelter from a storm off a tiny Greek island. One diver comes back up terrified: he saw bodies on the seabed. 🌊
+A sponge diver comes back up terrified: he saw bodies on the seabed. His crew had only stopped to shelter from a storm (1900). 🌊
 
 They were bronze statues, from a shipwreck 2,000 years old. And among them lay a lump of corroded bronze.
 

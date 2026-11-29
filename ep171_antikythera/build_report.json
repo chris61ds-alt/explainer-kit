@@ -1,20 +1,19 @@
 {
  "episode": "ep171_antikythera",
- "tts": "cached",
+ "tts": "new",
  "asr_voice": [
-  "cold: 5/25 | 1900. Sponge Divers shelter from a storm off a tiny Greek island. One diver comes back up terrified. He saw bodies on the sea bed.",
   "turn: 2/16 | It was built by Greeks between 150 and 100 years before Christ."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 59.73,
-  "size_MiB": 40.2,
+  "duration_s": 56.17,
+  "size_MiB": 35.3,
   "black_intervals": [],
-  "loudness_LUFS": -14.1,
-  "true_peak_dBTP": -2.9,
-  "sha256": "ea8adbce60570150f47487893653a8e100e55e973bdd14ce2408e1dd9fc12fe9",
+  "loudness_LUFS": -14.2,
+  "true_peak_dBTP": -3.4,
+  "sha256": "173fdd45477e9aa28cd0ff32c30f5d419b00dcda1fe85b51c48d6893947be4fe",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -23,13 +22,13 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "8/167 = 4.8%",
+ "asr_final_wer": "4/165 = 2.4%",
  "asr_final_issues": [
-  "cold: 6/25 | 1900. Sponge Diver shelter from a storm off a tiny Greek island. One diver comes back up terrified. He saw bodies on the sea bed.",
+  "cold: 2/23 | A sponge diver comes back up terrified. He saw bodies on the sea bed. His crew had only stopped to shelter from a storm.",
   "turn: 2/16 | It was built by Greeks between 150 and 100 years before Christ."
  ],
- "duration_s": 59.74,
- "longest_calm_s": 4.57,
+ "duration_s": 56.15,
+ "longest_calm_s": 4.1,
  "rules_detail": [
   "ok   E kind · kind = 'mystery' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -38,9 +37,9 @@
   "ok   7 pause after key · today: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 59.7 s (allowed 28–75 s for mystery)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 16.69",
-  "ok   13 nothing stands still · longest still stretch 0.1 s at 31.5 s (≤ 1.5 s)",
+  "ok   10 length · 56.2 s (allowed 28–75 s for mystery)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 16.32",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 29.4 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
   "ok   18 caption · no hashtags · question + 👇 · Source:",
@@ -54,13 +53,16 @@
   "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
   "ok   23 plant & payoff · plant 'lump of corroded bronze' in the first two beats and in 'why'",
-  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: cold, stakes, back, detail, but, turn",
+  "ok   X1 claims ledger · WARN · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed) · missing: stakes, back, detail, but, turn",
   "ok   X2 spoken hedge · WARN · the caption has a caveat, so the voice says one too (max ~6 words)",
-  "ok   X3 why adds a turn · why repeats 33% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 why adds a turn · why repeats 0% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
   "ok   X3 no payoff on the title · WARN · frame-0 title asks, it never answers · title gives away: lump",
-  "ok   X4 beats · 9 spoken beats for 60 s (≤ 9: ≤ 9 per 60 s)",
+  "ok   X4 beats · 9 spoken beats for 56 s (≤ 9: ≤ 9 per 60 s)",
   "ok   X5 caption question · WARN · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
   "ok   X6 doku says you · WARN · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'A sponge diver comes back up terrified. He saw'",
+  "ok   X10b hook review · hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)",
   "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
  ],
  "rules": "PASS",
