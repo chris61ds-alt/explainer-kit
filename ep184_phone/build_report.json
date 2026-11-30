@@ -1,0 +1,61 @@
+{
+ "episode": "ep184_phone",
+ "tts": "cached",
+ "asr_voice": [
+  "reveal: 2/9 | Women 42 and 100. Men 25.",
+  "why: 1/22 | And yet, 7 and 10 say it's rarely or never okay. Most of us draw that line. 1 in 3 crosses it."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 26.1,
+  "size_MiB": 6.0,
+  "black_intervals": [],
+  "loudness_LUFS": -14.3,
+  "true_peak_dBTP": -3.9,
+  "sha256": "387c8dd98cc60ec90b5dbd88974e395af45e49477720fa2131b563735d9b2e63",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "3/74 = 4.1%",
+ "asr_final_issues": [
+  "reveal: 2/9 | Women, 42 and 100. Men, 25.",
+  "why: 1/22 | And yet, 7 and 10 say it's rarely or never okay. Most of us draw that line. 1 in 3 crosses it."
+ ],
+ "duration_s": 26.11,
+ "longest_calm_s": 1.9,
+ "rules_detail": [
+  "ok   E kind · kind = 'stand' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: Ever secretly gone through your partner's phone? Guess how m",
+  "ok   7 pause after key · reveal: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 26.1 s (allowed 24–32 s for stand)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 31.29",
+  "ok   13 nothing stands still · longest still stretch 0.3 s at 19.0 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X2 spoken hedge · the caption has a caveat, so the voice says one too (max ~6 words)",
+  "ok   X3 why adds a turn · why repeats 0% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 5 spoken beats for 26 s (≤ 6: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: \"Ever secretly gone through your partner's phone? Guess how\"",
+  "ok   X10b hook review · reviewer 4/5: Lock screen with 'about last night...' gives instant tension and personal stake;",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep184_phone_cover.png",
+ "caption": "ok"
+}

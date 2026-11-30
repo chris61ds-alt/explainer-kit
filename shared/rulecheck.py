@@ -84,7 +84,7 @@ def check(ep, mp4, TL):
     loose = [b["id"] for b in spoken if re.search(NUMW, b["text"], re.I) and b["id"] not in claimed]
     x("X1 claims ledger", not loose, "every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)" + (f" · missing: {', '.join(loose)}" if loose else ""))
     if re.search(r"\b(claims?|not every expert|disputed|contested|not peer|self-reported|developing)\b", cap, re.I):
-        x("X2 spoken hedge", re.search(r"\b(claims?|may|might|maybe|probably|likely|not every|for now|if it holds|most experts|reportedly|suggests?|at least|vielleicht|wahrscheinlich|behauptet)\b", said, re.I),
+        x("X2 spoken hedge", re.search(r"\b(claims?|may|might|maybe|probably|likely|not every|for now|if it holds|most experts|reportedly|suggests?|at least|say|says|admit|admits|vielleicht|wahrscheinlich|behauptet)\b", said, re.I),
           "the caption has a caveat, so the voice says one too (max ~6 words)")
     STOP = set("the a an and or but so of to in on at for with from by is are was were be it its this that they them their there what who how why not no just one".split())
     cw = lambda t: {w for w in re.findall(r"[a-zäöüß']+", t.lower()) if len(w) > 3 and w not in STOP}

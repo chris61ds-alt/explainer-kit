@@ -1,0 +1,75 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "stand",
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Ever secretly gone through your partner's phone? Guess how many people admit it.",
+   "speed": 1.05
+  },
+  {
+   "id": "setup",
+   "text": "Pew Research asked almost five thousand American adults about dating and phones."
+  },
+  {
+   "id": "explain",
+   "text": "Each phone is one person in a relationship. Lit up means: they looked, without asking. One in three."
+  },
+  {
+   "id": "reveal",
+   "text": "Women: forty-two in a hundred. Men: twenty-five.",
+   "key": true
+  },
+  {
+   "id": "why",
+   "text": "And yet, seven in ten say it's rarely or never okay. Most of us draw that line. One in three crosses it."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Pew Research Center (2020), 'Dating and Relationships in the Digital Age' (Vogels & Anderson), survey of 4,860 U.S. adults, Oct. 16–28, 2019: 34% of partnered adults have looked through their partner's cellphone without that person's knowledge (women 42%, men 25%); seven in ten Americans say this is rarely or never acceptable. Survey, self-reported."
+ ],
+ "claims": [
+  {
+   "beat": "explain",
+   "say": "one in three partnered adults looked (34%)",
+   "src": "Pew Research Center 2020",
+   "url": "https://www.pewresearch.org/internet/2020/05/08/dating-and-relationships-in-the-digital-age/",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "setup",
+   "say": "almost five thousand US adults (4,860)",
+   "src": "Pew Research Center 2020, methodology",
+   "url": "https://www.pewresearch.org/internet/wp-content/uploads/sites/9/2020/05/PI_2020.05.08_dating-digital-age_REPORT.pdf",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "explain",
+   "say": "each phone one person",
+   "src": "schematic",
+   "url": "https://www.pewresearch.org/internet/2020/05/08/dating-and-relationships-in-the-digital-age/",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "reveal",
+   "say": "women 42%, men 25%",
+   "src": "Pew Research Center 2020",
+   "url": "https://www.pewresearch.org/internet/wp-content/uploads/sites/9/2020/05/PI_2020.05.08_dating-digital-age_REPORT.pdf",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "why",
+   "say": "seven in ten: rarely or never acceptable",
+   "src": "Pew Research Center 2020",
+   "url": "https://www.pewresearch.org/internet/2020/05/08/dating-and-relationships-in-the-digital-age/",
+   "accessed": "2026-11-30"
+  }
+ ]
+}
