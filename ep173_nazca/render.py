@@ -24,7 +24,7 @@ EP = DokuEpisode(TL, 173, "THE DESERT'S SECRET", order=ORDER, img_dir=IMG, credi
                  music=dict(bpm=66, root=8, prog="minor", audio="doku"),
                  cover=dict(words=["WHO DREW", "THIS BIRD", "FOR?"], kicker="Nazca, Peru."))
 EP.shots = [
-    Shot("cold", "condor", (.5, .5, 1.0), (.5, .48, 1.14), start=0, tag="NAZCA, PERU · ~2,000 YEARS OLD", grade=(.95, .25, 0), credit=CONDOR),
+    Shot("cold", "condor", (.66, .62, 1.45), (.665, .61, 1.6), start=0, tag="NAZCA, PERU · ~2,000 YEARS OLD", grade=(.95, .25, 0), credit=CONDOR),
     Shot("stakes", "overview", (.45, .45, 3.0), (.48, .45, 3.4), tag="THE NAZCA DESERT", grade=(.9, .3, 0), credit=OVER),
     Shot("back", "humming", (.74, .58, 1.15), (.72, .56, 1.35), tag="1920s · SEEN FROM PLANES", grade=(.95, .3, .3),
          credit="NAZCA LINES, HUMMINGBIRD · UNUKORNO · CC BY 3.0"),
@@ -39,11 +39,11 @@ EP.shots = [
     Shot("turn", "overview", (.30, .60, 2.0), (.40, .55, 2.3), tag="FOOTPATHS · RITUAL LINES", grade=(1.0, .25, 0), credit=OVER),
     Shot("turn", "bowl", (.5, .5, 1.25), (.5, .48, 1.4), start=cue("turn", "Maybe") - .2, tag="NAZCA BOWL · THE MET", grade=(1.0, .2, 0),
          credit="BOWL, NASCA · THE METROPOLITAN MUSEUM OF ART · CC0"),
-    Shot("why", "condor", (.5, .5, 1.0), (.5, .47, 1.18), tag="DRAWN FOR EACH OTHER", grade=(1.05, .25, 0), credit=CONDOR),
+    Shot("why", "condor", (.62, .5, 1.0), (.62, .49, 1.06), tag="DRAWN FOR EACH OTHER", grade=(1.05, .25, 0), credit=CONDOR),
 ]
 EP.accent = {"cold": ["football field"], "stakes": ["kilometers"], "back": ["alien spacecraft", "Millions"], "detail": ["gotten stuck"],
              "but": ["three hundred and three", "six months"], "so": ["knife"], "turn": ["for sure"], "why": ["each other"]}
-EP.hook_caption = dict(beat="cold", y=1190, size=100)
+EP.hook_caption = dict(beat="cold", y=1060, size=120)
 
 # ---- cut-aways: flight to the Nazca pampa (lines run for kilometers) ----------------------------------------------------
 NAZ = (-75.12, -14.72)
@@ -55,8 +55,9 @@ EP.payoff = (S("why") + .1, 1.2)
 M = Meter([dict(t=cue("so", "twice") - .25, to=733, dur=.8, label="FIGURES KNOWN", unit="≈ 430 + 303", fmt=lambda v: f"{v:,.0f}", **{"from": 430})],
           t_hide=E("so") + .2)
 EP.counter_list = [(cue("so", "twice") - .25, .8, 733)]
+PIN = Pin(EP, hook=(0.0, E("cold") + .05, .68, .555, .045, .065), payoff=(S("why") + .35, .68, .555, .045, .065), t_end=TL.total)
 def overlay(img, d, t):
-    trace(img, EP, t, 0.0, E("cold") + .1, .53, .47, .12, .3)
+    PIN.draw(img, t)
     year_strip(img, t, S("back") + .1, cue("back", "Millions") - .1, 1920, 1968, "", tween=max(1.0, cue("back", "nineteen") - S("back") - .2) if False else max(1.0, cue("back", "bestseller") - S("back") - .4),
                marks=[(1927, "FIRST RECORDED"), (1968, "THE BESTSELLER")])
     paper_card(img, t, cue("detail", "dry") - .2, E("detail") + .3, "MARIA REICHE · 1975",
@@ -67,7 +68,7 @@ def overlay(img, d, t):
     M.draw(img, d, t)
     paper_card(img, t, S("so") + .1, E("so") + .2, "PNAS · 2024", "AI-accelerated Nazca survey nearly doubles the number of known figurative geoglyphs",
                "nearly doubles", (cue("so", "twice") - .2, cue("so", "twice") + .3), foot="SAKAI ET AL.", y=820)
-    compare(img, d, t, cue("turn", "small") - .2, (("SMALL FIGURES", "BY FOOTPATHS", WHITE), ("GIANT FIGURES", "BY RITUAL LINES", GOLD)))
+    if t < cue("turn", "Maybe") - .1: compare(img, d, t, cue("turn", "small") - .2, (("SMALL FIGURES", "BY FOOTPATHS", WHITE), ("GIANT FIGURES", "BY RITUAL LINES", GOLD)))
 EP.overlay = overlay
 FX = [(0.05, whoosh(.4, .014), 0), (cue("stakes", "kilometers") - .05, thud(.2), 0),
       (cue("back", "bestseller") - .1, whoosh(.5, .018), 0), (cue("back", "Millions") - .05, tick(.012), 0),
