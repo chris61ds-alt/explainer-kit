@@ -825,13 +825,18 @@ class Episode:
         spec = dict(self.cover_spec or {}); words = words or spec.get("words", [self.title]); kicker = kicker or spec.get("kicker", "")
         img = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(img)
         for x in range(X0, X1 + 1, 140): d.line([x, 240, x, 1680], fill=RULE, width=2)
-        d.text((X0, 300), self.series, font=F(COND, 40), fill=INK); d.line([X0, 356, X1 + 60, 356], fill=INK, width=5)
-        d.text((X0 - 10, 380), f"{self.no:02d}", font=F(BLK, 260), fill=SIG)
-        size = spec.get("size") or min(320, int(min(860 / max(1, d.textlength(w_, font=F(BLK, 100))) * 100 for w_ in words)),
-                                       int(820 / (len(words) * 1.02)))
-        y = 700
+        # 30.11.2026 (reach analysis): the episode number was the biggest thing on the cover and says nothing to a viewer.
+        # Now it sits small in the header; the question + answer bait get the space (best covers: "ONLY 42% SAY YES").
+        d.text((X0, 300), f"{self.series} · No. {self.no}", font=F(COND, 40), fill=INK); d.line([X0, 356, X1 + 60, 356], fill=INK, width=5)
+        size = spec.get("size") or min(340, int(min(880 / max(1, d.textlength(w_, font=F(BLK, 100))) * 100 for w_ in words)),
+                                       int(1000 / (len(words) * 1.02)))
+        y = 430
+        bait = spec.get("bait")                                   # answer teaser in signal colour (30.11.2026)
         for i, w_ in enumerate(words):
-            d.text((X0 - 8, y), w_, font=F(BLK, size), fill=SIG if i == len(words) - 1 and spec.get("accent_last", True) else INK); y += int(size * 1.02)
+            d.text((X0 - 8, y), w_, font=F(BLK, size), fill=SIG if i == len(words) - 1 and spec.get("accent_last", True) and not bait else INK); y += int(size * 1.02)
+        if bait:
+            y += 40; bs = min(150, int(min(880 / max(1, d.textlength(w_, font=F(BLK, 100))) * 100 for w_ in bait)))
+            for w_ in bait: d.text((X0 - 6, y), w_, font=F(BLK, bs), fill=SIG); y += int(bs * 1.02)
         if kicker: d.text((X0, y + 30), kicker, font=F(COND, 46), fill=INK)
         d.line([X0, 1600, X1 + 60, 1600], fill=INK, width=5)
         d.text((X0, 1616), self.handle, font=F(COND, 34), fill=INK)

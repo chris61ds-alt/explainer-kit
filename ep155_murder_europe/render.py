@@ -16,7 +16,7 @@ EP = ThreadEpisode(TL, 155, "MURDER RATES", order=ORDER, dark=True, label="EISNE
                    chapters={k: "" for k in ORDER[:-1]},
                    sources=("Eisner (2003), Long-Term Historical Trends in", "Violent Crime · IHME · via Our World in Data"),
                    music=dict(bpm=90, root=9, prog="minor", kick="four", audio="v5"),
-                   cover=dict(words=["HOW VIOLENT", "WAS MEDIEVAL", "EUROPE?"], kicker="700 years of murder rates."))
+                   cover=dict(bait=["56 KILLINGS", "PER 100,000."], words=["HOW VIOLENT", "WAS MEDIEVAL", "EUROPE?"], kicker="700 years of murder rates."))
 
 D = {k: {int(y): v for y, v in d.items()} for k, d in json.load(open(os.path.join(HERE, "data.json"))).items()}
 def ser(k): ys = sorted(D[k]); return ys, [D[k][y] for y in ys]

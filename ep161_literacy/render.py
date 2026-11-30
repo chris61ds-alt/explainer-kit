@@ -16,7 +16,7 @@ EP = ThreadEpisode(TL, 161, "WHO COULD READ?", order=ORDER, dark=True, label="OE
                    chapters={k: "" for k in ORDER[:-1]},
                    sources=("Our World in Data, based on OECD (2014)", "and UNESCO · adults 15+, 1820–2016"),
                    music=dict(bpm=92, root=5, prog="major", kick="four", audio="v5"),
-                   cover=dict(words=["HOW MANY", "PEOPLE COULD", "READ?"], kicker="The world since 1820."))
+                   cover=dict(bait=["12 OUT OF 100", "IN 1820."], words=["HOW MANY", "PEOPLE COULD", "READ?"], kicker="The world since 1820."))
 
 D = {int(k): v for k, v in json.load(open(os.path.join(HERE, "data.json"))).items()}
 YS = sorted(D); VS = [D[y] for y in YS]

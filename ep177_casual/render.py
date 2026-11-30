@@ -15,7 +15,7 @@ EP = ThreadEpisode(TL, 177, "JUST SEX?", order=ORDER, dark=True, series="NOT JUS
                    chapters={k: "" for k in ORDER[:-1]},
                    sources=("Rudder (2014), Dataclysm,", "OkCupid data"),
                    music=dict(bpm=70, root=-2, prog="minor", audio="doku"),
-                   cover=dict(words=["JUST FOR", "HOOKUPS?"], kicker="Who actually ticks the box."))
+                   cover=dict(bait=["1 IN 16 MEN.", "1 IN 125 WOMEN."], words=["JUST FOR", "HOOKUPS?"], kicker="Who actually ticks the box."))
 
 def tick_box(d, x, y, on, size=56, col=SIG):
     d.rectangle([x, y, x + size, y + size], outline=INK, width=5, fill=col if on else None)

@@ -19,7 +19,7 @@ EP = ThreadEpisode(TL, 156, "ALL THE GOLD", order=ORDER, dark=True, label="RIDDL
                    chapters={k: "" for k in ORDER[:-1]},
                    sources=("World Gold Council (2026), How much gold", "has been mined? · 224,200 t above ground"),
                    music=dict(bpm=96, root=7, prog="major", kick="four", audio="v5"),
-                   cover=dict(words=["ALL THE GOLD", "IN THE WORLD.", "HOW BIG?"], kicker="Lock in your answer."))
+                   cover=dict(bait=["SMALLER THAN", "YOU THINK."], words=["ALL THE GOLD", "IN THE WORLD.", "HOW BIG?"], kicker="Lock in your answer."))
 light_look(EP, ORDER)                                          # rule 16 (25.11.2026): light paper + shadows, reveal on black
 
 GOLD, GSIDE, GTOP = (226, 176, 60), (186, 140, 44), (246, 210, 120)   # light look (rule 16): top brightest, side darkest

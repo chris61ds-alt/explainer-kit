@@ -16,7 +16,7 @@ EP = ThreadEpisode(TL, 158, "THE PRICE OF LIGHT", order=ORDER, dark=True, label=
                    chapters={k: "" for k in ORDER[:-1]},
                    sources=("Fouquet & Pearson (2006), Seven Centuries of", "Energy Services · via Our World in Data"),
                    music=dict(bpm=90, root=4, prog="major", kick="four", audio="v5"),
-                   cover=dict(words=["HOW EXPENSIVE", "WAS LIGHT?", "700 YEARS."], kicker="Prices in England."))
+                   cover=dict(bait=["10,000×", "TODAY'S PRICE."], words=["HOW EXPENSIVE", "WAS LIGHT?", "700 YEARS."], kicker="Prices in England."))
 
 D = {int(k): v for k, v in json.load(open(os.path.join(HERE, "data.json"))).items()}
 YS = sorted(D)

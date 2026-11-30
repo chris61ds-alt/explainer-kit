@@ -16,7 +16,7 @@ EP = ThreadEpisode(TL, 159, "CHILD MORTALITY", order=ORDER, dark=True, label="GA
                    chapters={k: "" for k in ORDER[:-1]},
                    sources=("Gapminder and World Bank (2019),", "via Our World in Data · world, 1800–2017"),
                    music=dict(bpm=88, root=2, prog="major", kick="four", audio="v5"),
-                   cover=dict(words=["HOW MANY", "CHILDREN DIED", "BEFORE AGE 5?"], kicker="The world since 1800."))
+                   cover=dict(bait=["43 OUT OF 100", "IN 1800."], words=["HOW MANY", "CHILDREN DIED", "BEFORE AGE 5?"], kicker="The world since 1800."))
 
 D = {int(k): v for k, v in json.load(open(os.path.join(HERE, "data.json"))).items()}
 YS = sorted(D)
