@@ -100,3 +100,17 @@ Bausteine: `fx2.camera/cam_path/stamp/light_look`, `stand.shadowed/you_marker/da
 - ⚙ V6 Abwechslung (29.11.2026, Chris): pro Doku ≥ 5 Medienarten aus Foto · Karte · Film · Dokument · Zeichnung · Grafik, davon immer eine Zeichnung (`Shot("x@sketch")` = Foto als Tusche-/Bleistiftzeichnung). Symbolbilder (z. B. Hexen-Holzschnitt) sind willkommen, als ILLUSTRATIVE markiert.
 - ⚙ V7 Zahlen sichtbar machen: Jahre/Zeitspannen als `year_strip` (Zeitleiste läuft mit), Mengen als `glass_grid`-artige Bildmengen (2 Gläser → 730 → 23.360), nicht nur sprechen. ≥ 3 Zahlen-Visuals pro Doku.
 - Mehr Details: zu jedem Beat ein konkretes Bild-Detail (Gegenstand, Ort, Zahl), nicht nur Stimmungsbilder.
+
+## Visuelle Debatte 30.11.2026 (4 Experten, 4 Runden, Chris OK) – siehe review2/debate/final_consensus.md
+- Hook: echtes Foto vollflächig, Ring 16 px #E8432A eng um EIN Detail (zeichnet sich 0,6 s, Overshoot 1,08→1,0), Hook-Text Roboto Condensed 120 px, max 2 Zeilen, y≈960.
+- ⚙ „The Pin“ (`doku.Pin`): Ring schrumpft zum Punkt oben rechts, fliegt bei der Auflösung nach VORNE zur Antwort und umkreist sie. Kein Rücksprung (Regel 9). Schlussbild ≥ 25 % weiter als Frame 0.
+- Untertitel: kein Balken; 84 px, 3 px Kontur + Schatten; Zone y 1290–1480, x 60–900; Kasten nur bei unruhigem Hintergrund (Luma-Std > 0,18), pro Zeile entschieden.
+- ⚙ T1–T3: pro Bild ≤ 6 s am Stück (Schlussbild ausgenommen), ≤ 2 Einsätze, ≤ 25 % Laufzeit (Zeichnung „x@sketch/@lines“ = eigenes Bild). Ab No. 183 Pflicht.
+- Keine dunklen Kästen: Grafiken mit weichem Verlauf (`soft_scrim`) direkt aufs Bild. Kicker ≥ 34 px.
+- Unterbrechung: harter Schnitt auf dem Wort + Stempel ≤ 1/10 s; 6-Frame-Abblende nur bei But/So, max 2.
+- Neue Grafik-Typen (nächste Folgen): Maßstabs-Geist, Lebenslinie, Einheiten-Raster mit „den wenigen“, Drift-Route, bemaßtes Foto. Bewegte Auflösung als SCHEMATIC.
+
+## Reichweite 30.11.2026 (Chris OK)
+- Mix: ~60 % „Wo stehst du / ist das normal?“ (Geld, Beziehung, Moral), Doku höchstens ~1×/Tag, Ziel 1–2×/Woche, ≤ 45 s, immer mit „you“.
+- 2 Posts pro Tag (12:30, 18:30) statt 4.
+- Cover: Folgennummer klein im Kopf; groß Frage + Antwort-Köder (`cover=dict(bait=[…])`), wie „ONLY 42% SAY YES“. TikTok: eigenes Cover (njNNN.jpg) beim Upload wählen.
