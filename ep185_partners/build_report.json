@@ -1,0 +1,62 @@
+{
+ "episode": "ep185_partners",
+ "tts": "new",
+ "asr_voice": [
+  "setup: 1/13 | A CDC survey asked Americans age 25 to 49 in private.",
+  "explain: 1/15 | Each dot is 1 in 100. One partner, 2 to 9, 10 or more.",
+  "spread: 4/17 | 18 and 100 women had one. 41 and 100 men say 10 or more."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 30.3,
+  "size_MiB": 4.0,
+  "black_intervals": [],
+  "loudness_LUFS": -14.4,
+  "true_peak_dBTP": -2.5,
+  "sha256": "6bc71813a40a03223ae21d720bb06f0b220a1798441f9613678f090a3a3c244e",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "5/89 = 5.6%",
+ "asr_final_issues": [
+  "setup: 1/13 | A CDC survey asked Americans age 25 to 49 in private.",
+  "spread: 4/17 | 18 and 100 women had one. 41 and 100 men say 10 or more."
+ ],
+ "duration_s": 30.3,
+ "longest_calm_s": 1.96,
+ "rules_detail": [
+  "ok   E kind · kind = 'stand' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: How many partners has the typical woman had? More than you, ",
+  "ok   7 pause after key · reveal: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 30.3 s (allowed 24–32 s for stand)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 11.40",
+  "ok   13 nothing stands still · longest still stretch 0.5 s at 19.4 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X2 spoken hedge · the caption has a caveat, so the voice says one too (max ~6 words)",
+  "ok   X3 why adds a turn · why repeats 0% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 6 spoken beats for 30 s (≤ 6: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'How many partners has the typical woman had? More'",
+  "ok   X10b hook review · reviewer 4/5: Strong topic and clear gap; guesses set up a payoff. Frame fairly static after 0",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep185_partners_cover.png",
+ "caption": "ok"
+}

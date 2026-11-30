@@ -1,0 +1,79 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "stand",
+ "beats": [
+  {
+   "id": "hook",
+   "text": "How many partners has the typical woman had? More than you, or fewer? Lock in your guess.",
+   "speed": 1.05
+  },
+  {
+   "id": "setup",
+   "text": "A CDC survey asked Americans aged twenty-five to forty-nine, in private."
+  },
+  {
+   "id": "explain",
+   "text": "Each dot is one in a hundred. One partner, two to nine, ten or more."
+  },
+  {
+   "id": "reveal",
+   "text": "The woman in the middle: about four. The man in the middle: about six.",
+   "key": true
+  },
+  {
+   "id": "spread",
+   "text": "Eighteen in a hundred women had one. Forty-one in a hundred men say ten or more."
+  },
+  {
+   "id": "why",
+   "text": "Both sides should add up the same. They don't. Somebody is rounding up."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "CDC/NCHS, National Survey of Family Growth 2015–2019, Key Statistics 'Number of sexual partners in lifetime': sexually experienced women and men aged 25–49, opposite-sex partners in lifetime (ACASI, self-administered): median women 4.3, men 6.3; distribution women / men: 1 partner 17.7 / 11.2 %, 2–4 29.2 / 22.3 %, 5–9 28.6 / 25.8 %, 10–14 11.6 / 12.5 %, 15+ 12.9 / 28.3 %. Self-reported. The 'should add up' point is a simplification (closed population, opposite-sex partners only; different counting strategies, sampling). Bins merged for the video: women 1 / 2–9 / 10+ = 17.7 / 57.8 / 24.5 %, men 11.2 / 48.1 / 40.8 %."
+ ],
+ "claims": [
+  {
+   "beat": "setup",
+   "say": "CDC NSFG, ages 25–49, self-administered (ACASI)",
+   "src": "CDC/NCHS NSFG key statistics",
+   "url": "https://www.cdc.gov/nchs/nsfg/key_statistics/n-keystat.htm",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "explain",
+   "say": "dot = one in a hundred (schematic)",
+   "src": "schematic from NSFG distribution",
+   "url": "https://www.cdc.gov/nchs/nsfg/key_statistics/n-keystat.htm",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "reveal",
+   "say": "median women 4.3, men 6.3",
+   "src": "CDC/NCHS NSFG 2015–2019",
+   "url": "https://www.cdc.gov/nchs/nsfg/key_statistics/n-keystat.htm",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "spread",
+   "say": "women 1 partner 17.7 %; men 10+ = 12.5 + 28.3 = 40.8 %",
+   "src": "CDC/NCHS NSFG 2015–2019",
+   "url": "https://www.cdc.gov/nchs/nsfg/key_statistics/n-keystat.htm",
+   "accessed": "2026-11-30"
+  },
+  {
+   "beat": "hook",
+   "say": "typical (median) woman about four",
+   "src": "CDC/NCHS NSFG 2015–2019",
+   "url": "https://www.cdc.gov/nchs/nsfg/key_statistics/n-keystat.htm",
+   "accessed": "2026-11-30"
+  }
+ ]
+}
