@@ -77,3 +77,26 @@ Bausteine: `fx2.camera/cam_path/stamp/light_look`, `stand.shadowed/you_marker/da
 
 **Vox-Standards (28.11.2026):** (1) Grafiken (Tags, Zähler, Karten, Stempel, Einblendungen auf der Wand) laufen mit 12 fps (`doku.gfx_t`), Bilder/Kamera/Untertitel mit 30 fps. (2) Bewegter Hintergrund: driftende Staubpartikel + atmendes Streiflicht (`doku.dust`) unter allen Doku-/Wand-Bildern – nichts wirkt eingefroren. (3) Musik als Struktur: vor jedem Schlüsselsatz fällt der Teppich 0,45 s fast weg (Stille vor der Pointe), mit „But“ und „Then“ wechselt die Akkordfolge + Glocken-Motiv (neues Kapitel hörbar). Außerdem: Lösung nie in den ersten 10 s; Orte immer mit Karte; für das Hören schreiben (ein Gedanke pro Satz).
 (4) Hook-Regel: die ersten 3 s zeigen Bewegung + eine offene Frage/ein Rätsel, nie die Antwort; der Schlüsselsatz mit der Auflösung (Beat `today`/`reveal`) liegt nie in den ersten 10 s (rulecheck). (5) Eine echte Stimme pro Folge: mindestens ein echtes Dokument mit Originalwortlaut – Zeitungsausschnitt, Buch-/Studientitel, Zitat-Karte – und wo es gemeinfreien Originalton gibt (Wachswalzen/Schellack vor 1930, Internet Archive), 1–2 s davon (rulecheck: Doku/Wand/Rätsel brauchen `paper_card` oder einen Zeitungs-/Dokument-Einschnitt).
+
+## Experten-Review 28.11.2026 (Story · Visual · Growth · Fact-Check, 2 Runden, Chris OK)
+⚙ = rulecheck X1–X8, ab No. 183 FAIL, ältere Folgen als WARN.
+- ⚙ X1 Claims-Ledger: jede Zahl im Sprechtext hat in script.json `claims` einen Eintrag (beat, say, src, url, accessed). Caveat-Zahlen (z. B. 4-t-Replik) nie streichen.
+- ⚙ X2 Vorbehalt mitsprechen: hat die Caption einen Vorbehalt, sagt die Stimme ihn auch (max ~6 Wörter: „for now“, „not every expert agrees“, „claims“).
+- ⚙ X3 Auflösung nie auf der Titelkarte; `why` wiederholt ≤ 40 % von cold/today und endet mit Wende/Ironie (skeptischer Schlusssatz = Handschrift).
+- ⚙ X4 ≤ 9 Beats pro 60 s. Ziel: Daten 30–40 s, Doku ~40 s (max 50). Pausen nur an Beat-Grenzen, Fragmente verbinden.
+- ⚙ X5 Caption: Bonus-Fakt (nicht im Reel) + echte Wahl „A) … B) … C) … 👇“ statt Skript-Kopie.
+- ⚙ X6 Doku: stakes-Beat spricht „you“ an. „You + Zahl“ in Sekunde 0 nur für Daten-Formate.
+- ⚙ X7 Thema Claude/Anthropic oder < 90 Tage alt: Disclosure in Caption + Credit-Zeile on screen, CLAIM-Stempel (roter Kicker), unabhängige Quelle, Re-Check 24 h vor Post.
+- ⚙ X8 Lizenz: nur PD / CC0 / CC BY, nie „no known restrictions“ ungeprüft.
+- Frame 0: `title_card` = Roboto Black ~150 px Caps, Keyword gold, kein Serif-Balken, y ≈ 720, als Frage/Hook.
+- Zahlen nur solange gesprochen (≤ 6 s, `Meter(off=[…])`), nie auf Gesichtern; Zähler nie durch falsche Zwischenwerte (`from=0`).
+- ILLUSTRATIVE/CLAIM-Tags bleiben stehen, solange das Material zu sehen ist; ab Frame 0.
+- Ein Kicker pro Szene, lesbarer Text ≥ 34 px, Safe Area x 60–940, Untertitel-Zone frei.
+- Bildwechsel / sichtbare Bewegung alle 3–4 s.
+- Untertitel: Umbruch an Sinngrenzen, max 2 Zeilen.
+- Mix (Growth): 50 % you-Daten (Geld/Beziehung), 20 % Klischee/Rätsel, 20 % Doku < 45 s, 10 % News (nur mit Re-Check).
+- ⚙ X9 (29.11.2026, Chris): Nie mit einem Datum anfangen („Paris, 1838.“, „February, 1876.“). Der erste gesprochene Satz ist das Seltsamste an der Geschichte; Ort und Jahr stehen nur im Kicker der Titelkarte. Gilt für alle Folgen (FAIL).
+- M (29.11.2026, Chris): Mythos nie als „Some said: X.“ – als Reaktion erzählen: wer glaubte es, wie stark, was es auslöste (Eltern sicher: Fluch; Bestseller; Zeitungen). Immer als Behauptung.
+- ⚙ V6 Abwechslung (29.11.2026, Chris): pro Doku ≥ 5 Medienarten aus Foto · Karte · Film · Dokument · Zeichnung · Grafik, davon immer eine Zeichnung (`Shot("x@sketch")` = Foto als Tusche-/Bleistiftzeichnung). Symbolbilder (z. B. Hexen-Holzschnitt) sind willkommen, als ILLUSTRATIVE markiert.
+- ⚙ V7 Zahlen sichtbar machen: Jahre/Zeitspannen als `year_strip` (Zeitleiste läuft mit), Mengen als `glass_grid`-artige Bildmengen (2 Gläser → 730 → 23.360), nicht nur sprechen. ≥ 3 Zahlen-Visuals pro Doku.
+- Mehr Details: zu jedem Beat ein konkretes Bild-Detail (Gegenstand, Ort, Zahl), nicht nur Stimmungsbilder.
