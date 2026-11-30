@@ -27,8 +27,9 @@ WHITE = (250, 246, 238)
 SHADE = (14, 11, 8)
 import cute
 cute.PAPER = np.zeros_like(cute.PAPER)                 # doku has its own moving film grain; the static paper grain cost ~45 MiB
-TAG_Y, CAP_Y, CAP_W = 236, 1400, 860         # 28.11.2026: subtitles in their own lower zone (never on top of graphics)
-SUB_ZONE = (1290, 1520)                       # nothing but subtitles may be drawn here (rulecheck 'S zone')
+TAG_Y, CAP_Y, CAP_W = 236, 1385, 840         # 30.11.2026 (expert debate): subtitle zone y 1290–1480, x 60–900 (clear of the platform UI)
+COND = "Roboto-Condensed-Bold.woff"          # hook line
+SUB_ZONE = (1290, 1480)                       # nothing but subtitles may be drawn here (rulecheck 'S zone')
 CARD_W, CARD_H, CARD_Y = 960, 600, 880          # mode 'card': max card size and centre (between tag/counter and subtitles)          # top UI ends ~200, bottom UI starts ~1480 (SAFE_B)
 
 
@@ -112,12 +113,23 @@ def text_shadow(img, xy, text, font, fill, anchor="la", blur=10, strength=200):
     ImageDraw.Draw(img).text(xy, text, font=font, fill=fill, anchor=anchor)
 
 
+def sub_word(img, xy, text, font, fill):
+    """subtitle word: soft shadow (blur 10, α .6) + 3 px dark stroke, no band (expert debate 30.11.2026)"""
+    d = ImageDraw.Draw(img); x0, y0, x1, y1 = d.textbbox(xy, text, font=font)
+    pad = 30; box = (int(x0 - pad), int(y0 - pad), int(x1 + pad), int(y1 + pad))
+    m = Image.new("L", (box[2] - box[0], box[3] - box[1]), 0)
+    ImageDraw.Draw(m).text((xy[0] - box[0], xy[1] - box[1] + 4), text, font=font, fill=153, stroke_width=3, stroke_fill=153)
+    m = m.filter(ImageFilter.GaussianBlur(10))
+    img.paste(Image.new("RGB", m.size, (0, 0, 0)), box[:2], m)
+    ImageDraw.Draw(img).text(xy, text, font=font, fill=fill, stroke_width=3, stroke_fill=(10, 10, 12))
+
+
 def tag(img, d, text, k=1.0, x=60, y=TAG_Y):
     """place / year tag, top left: mono caps in a gold box"""
     if k <= 0 or not text: return
-    f = F(MONO, 30); w = d.textlength(text, font=f)
+    f = F(MONO, 34); w = d.textlength(text, font=f)
     dx = -(1 - ease(k)) * 40
-    d.rectangle([x + dx, y, x + dx + w + 30, y + 50], fill=GOLD)
+    d.rectangle([x + dx, y, x + dx + w + 30, y + 54], fill=GOLD)
     d.text((x + dx + 15, y + 25), text, font=f, fill=SHADE, anchor="lm")
 
 
@@ -253,7 +265,9 @@ class DokuEpisode(Episode):
         return out
 
     def caption(self, img, t):
-        sub_band(img)
+        # 30.11.2026 (expert debate, 4 rounds): no band behind the subtitles any more. 1–3 words, 84 px, 3 px dark stroke +
+        # soft shadow (blur 10, α .6). A box (#111, α .55, r 12) only where the picture behind the line is busy
+        # (luma std > .18 – newsprint, engravings, satellite), decided once per subtitle page so it never flickers.
         TL = self.TL; key = TL.current(t)
         if not key or key == "end" or TL.T[key].get("mute"): return
         b = TL.T[key]
@@ -265,7 +279,7 @@ class DokuEpisode(Episode):
             if i <= pos + 1: page = (pg, i)
             c = i + len(s)
         if not page: return
-        pg, i0 = page; f = F(BLK, 74)
+        pg, i0 = page; f = F(BLK, 84)
         acc = [a.lower() for a in self.accent.get(key, [])]
         d = ImageDraw.Draw(img)
         # Chris 26.11.2026: subtitles BREAK into lines instead of running over the edge. Max width CAP_W (keeps clear of
@@ -279,18 +293,34 @@ class DokuEpisode(Episode):
         lh = f.size * 1.12; y = CAP_Y - (len(lines) - 1) * lh / 2
         hk = getattr(self, "hook_caption", None)                    # 29.11.2026: the opening line big in the middle (ahq2020 style)
         if hk and key == hk.get("beat", "cold") and t < hk.get("until", 99):
-            f = F(BLK, hk.get("size", 104)); lines, cur = [], []
+            f = F(COND, hk.get("size", 120)); lines, cur = [], []
+            pg = [w_.upper() for w_ in pg]
             for w_ in pg:
                 if cur and d.textlength(" ".join(cur + [w_]), font=f) > CAP_W: lines.append(cur); cur = []
                 cur.append(w_)
-            lines.append(cur); lh = f.size * 1.08; y = hk.get("y", 1080) - (len(lines) - 1) * lh / 2
+            lines.append(cur); lh = f.size * 1.0; y = hk.get("y", 960) - (len(lines) - 1) * lh / 2
+        hook = bool(hk and key == hk.get("beat", "cold") and t < hk.get("until", 99))
+        if not hook:                                                  # busy background → box, decided once per page
+            bx = getattr(self, "_capbox", None)
+            if bx is None: bx = self._capbox = {}
+            kk = (key, i0)
+            if kk not in bx:
+                y0_, y1_ = int(y - 10), int(y + len(lines) * lh + 10)
+                reg = np.asarray(img.crop((60, max(0, y0_), 900, min(H, y1_))).convert("L"), np.float32) / 255
+                bx[kk] = reg.size > 0 and reg.std() > .18
+            if bx[kk]:
+                ww = max(d.textlength(" ".join(ln), font=f) for ln in lines)
+                lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+                ImageDraw.Draw(lay).rounded_rectangle([W / 2 - ww / 2 - 22, y - 12, W / 2 + ww / 2 + 22, y + (len(lines) - 1) * lh + f.size * 1.1],
+                                                      radius=12, fill=(17, 17, 17, 140))
+                img.paste(lay, (0, 0), lay)
         c = i0
         for ln in lines:
             x = W / 2 - d.textlength(" ".join(ln), font=f) / 2
             for w_ in ln:
                 clean = re.sub(r"[^\w']", "", w_).lower()
                 gold = any(clean and clean in a.split() for a in acc)
-                if c <= pos: text_shadow(img, (x, y), w_, f, GOLD if gold else WHITE)
+                if c <= pos: sub_word(img, (x, y), w_, f, GOLD if gold else WHITE)
                 x += d.textlength(w_ + " ", font=f); c += len(w_) + 1
             y += lh
 
@@ -404,12 +434,12 @@ class Meter:
             d.text((86, y0 + sz * .62), cur["stamp"], font=f, fill=GOLD, anchor="lm")
 
 
-def compare(img, d, t, t0, rows, y=340):
+def compare(img, d, t, t0, rows, y=340, gap=230):
     """payoff: two rows (who, value, colour) sliding in – then vs. now"""
     if t < t0: return
     k = ease((t - t0) / .35)
     for i, (who, val, col) in enumerate(rows):
-        yy = y + i * 230; dx = (1 - k) * (-60 if i == 0 else 60)
+        yy = y + i * gap; dx = (1 - k) * (-60 if i == 0 else 60)
         text_shadow(img, (60 + dx, yy), who, F(MONO, 36), (230, 215, 185))
         f = F(BLK, 150 if len(val) <= 9 else int(150 * 9 / len(val)))
         text_shadow(img, (60 + dx, yy + 44), val, f, col, blur=14, strength=220)
@@ -472,23 +502,78 @@ def paper_card(img, t, t0, t1, head, title, mark, mark_t, foot="", y=430, w=900,
 
 
 RED = (210, 58, 42)
-def trace(img, ep, t, t0, t1, u, v, ru, rv, col=RED, width=9, draw_s=.7, label=None):
-    """29.11.2026 (after the ahq2020 reel): an ellipse that DRAWS itself around a detail of the picture from t0 (draw_s seconds,
-    hand-made 12-fps feel comes from gfx_t in the caller) and sticks to it while the camera moves; fades out at t1.
-    (u, v) centre and (ru, rv) radii in picture coordinates 0..1 of the shot that is on screen at t."""
+MARK = (232, 67, 42)                           # 30.11.2026: ONE mark hue (#E8432A) for ring, pin, "the one", routes
+def _ring(lay_d, cx, cy, rx, ry, k, col, a, width=16, seed=0):
+    """hand-drawn ring: draws itself (k 0→1), ±2 % radius wobble, 6 px dark offset shadow"""
+    n = 90; m = max(2, int(n * k) + 1); pts = []
+    for j in range(m):
+        ang = -math.pi / 2 + 2 * math.pi * 1.04 * k * j / (m - 1)   # overshoots its start a little, like a marker
+        wob = 1 + .02 * math.sin(3 * ang + seed) + .012 * math.sin(7 * ang + 2 * seed)
+        pts.append((cx + rx * wob * math.cos(ang), cy + ry * wob * math.sin(ang)))
+    if len(pts) < 2: return
+    lay_d.line([(x + 4, y + 4) for x, y in pts], fill=(0, 0, 0, int(140 * a)), width=width + 2, joint="curve")
+    lay_d.line(pts, fill=col + (int(255 * a),), width=width, joint="curve")
+
+
+def _screen_ellipse(ep, t, u, v, ru, rv):
+    cx, cy = ep.screen_xy(t, u, v); ex, _ = ep.screen_xy(t, u + ru, v); _, ey = ep.screen_xy(t, u, v + rv)
+    return cx, cy, abs(ex - cx), abs(ey - cy)
+
+
+def trace(img, ep, t, t0, t1, u, v, ru, rv, col=MARK, width=16, draw_s=.6, label=None):
+    """30.11.2026 (expert debate): a 16 px marker ring that DRAWS itself around ONE small detail in draw_s seconds,
+    overshoots to 1.08 and settles to 1.0, sticks to the detail while the camera moves, fades out at t1.
+    (u, v) centre and (ru, rv) radii in picture coordinates 0..1 of the shot on screen at t – keep it tight (bbox + 8 %)."""
     if not (t0 <= t < t1): return
-    k = ease(clamp((t - t0) / draw_s)); a = clamp((t1 - t) / .25)
-    n = 72; m = max(2, int(n * k) + 1)
-    pts = [ep.screen_xy(t, u + ru * math.cos(-math.pi / 2 + 2 * math.pi * k * j / (m - 1)), v + rv * math.sin(-math.pi / 2 + 2 * math.pi * k * j / (m - 1))) for j in range(m)]
+    k = clamp((t - t0) / draw_s); a = clamp((t1 - t) / .25)
+    sc = 1 + .08 * ease(k) if k < 1 else 1 + .08 * (1 - ease(clamp((t - t0 - draw_s) / .25)))
+    cx, cy, rx, ry = _screen_ellipse(ep, t, u, v, ru, rv)
     lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-    ld.line(pts, fill=col + (int(110 * a),), width=width + 10, joint="curve")
-    lay = lay.filter(ImageFilter.GaussianBlur(6)); ld = ImageDraw.Draw(lay)
-    ld.line(pts, fill=col + (int(255 * a),), width=width, joint="curve")
+    _ring(ld, cx, cy, rx * sc, ry * sc, ease(k), col, a, width)
     if label and k >= 1:
-        x, y = pts[0]; f = F(MONO, 34); tw = ld.textlength(label, font=f)
-        x = min(max(x - tw / 2, 60), 940 - tw - 20); y = max(y - 70, 200)
-        ld.rectangle([x - 12, y - 8, x + tw + 12, y + 44], fill=col + (int(235 * a),)); ld.text((x, y), label, font=f, fill=(255, 255, 255, int(255 * a)))
+        f = F(MONO, 34); tw = ld.textlength(label, font=f)
+        x = min(max(cx - tw / 2, 60), 900 - tw); y = max(cy - ry - 80, 300)
+        ld.rectangle([x - 12, y - 8, x + tw + 12, y + 46], fill=col + (int(235 * a),)); ld.text((x, y), label, font=f, fill=(255, 255, 255, int(255 * a)))
     img.paste(lay, (0, 0), lay)
+
+
+class Pin:
+    """30.11.2026 – the series' signature ("The Pin"): the hook ring around a detail shrinks into a 28 px dot at
+    (1000, 262) and rides along; at the payoff it flies FORWARD (0.5 s) to the answer and redraws the ring (0.6 s) there,
+    held to the end. Never a jump back (rule 9).
+    hook = (t0, t_shrink, u, v, ru, rv) in the hook shot's picture; payoff = (t_fly, u, v, ru, rv) in the payoff shot's picture."""
+    DOT = (1000, 262, 14)                     # top right: clear of the kicker tag (top left) and the platform buttons (lower right)
+    def __init__(self, ep, hook, payoff, t_end, col=MARK, hide=()):
+        self.ep, self.hook, self.payoff, self.t_end, self.col, self.hide = ep, hook, payoff, t_end, col, list(hide)
+    def draw(self, img, t):
+        ep, col = self.ep, self.col
+        h0, hs, hu, hv, hru, hrv = self.hook; pf, pu, pv, pru, prv = self.payoff
+        if t < h0 or t >= self.t_end: return
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        dx, dy, dr = self.DOT
+        def dot(x, y, r, a=1.0):
+            ld.ellipse([x - r - 3, y - r - 3, x + r + 3, y + r + 3], fill=(255, 255, 255, int(230 * a)))
+            ld.ellipse([x - r, y - r, x + r, y + r], fill=col + (int(255 * a),))
+        if t < hs:                                                    # 1) hook ring
+            k = clamp((t - h0) / .6); sc = 1 + .08 * ease(k) if k < 1 else 1 + .08 * (1 - ease(clamp((t - h0 - .6) / .25)))
+            cx, cy, rx, ry = _screen_ellipse(ep, t, hu, hv, hru, hrv)
+            _ring(ld, cx, cy, rx * sc, ry * sc, ease(k), col, 1.0)
+        elif t < hs + .5:                                             # 2) shrink into the pin
+            k = ease_io(clamp((t - hs) / .5))
+            cx, cy, rx, ry = _screen_ellipse(ep, hs, hu, hv, hru, hrv)
+            x, y = cx + (dx - cx) * k, cy + (dy - cy) * k; r_x, r_y = rx + (dr - rx) * k, ry + (dr - ry) * k
+            if k < .85: _ring(ld, x, y, r_x, r_y, 1.0, col, 1.0, width=int(16 - 6 * k))
+            else: dot(x, y, dr)
+        elif t < pf:                                                  # 3) rides along (hidden behind full-screen inserts)
+            if not any(a0 <= t < a1 for a0, a1 in self.hide): dot(dx, dy, dr)
+        elif t < pf + .5:                                             # 4) flies forward to the answer
+            k = ease_io(clamp((t - pf) / .5)); cx, cy, rx, ry = _screen_ellipse(ep, t, pu, pv, pru, prv)
+            dot(dx + (cx - dx) * k, dy + (cy - dy) * k, dr * (1 + .4 * math.sin(math.pi * k)))
+        else:                                                         # 5) redraws the ring around the answer
+            k = clamp((t - pf - .5) / .6); sc = 1 + .08 * ease(k) if k < 1 else 1 + .08 * (1 - ease(clamp((t - pf - 1.1) / .25)))
+            cx, cy, rx, ry = _screen_ellipse(ep, t, pu, pv, pru, prv)
+            _ring(ld, cx, cy, rx * sc, ry * sc, ease(k), col, 1.0, seed=1.3)
+        img.paste(lay, (0, 0), lay)
 
 
 # glass_grid(icon='dot', new_from=k): any count as dots, the new ones (index ≥ k) in gold
@@ -506,6 +591,15 @@ def sketch(im, paper=(236, 226, 204), ink=(58, 44, 32)):
     return Image.fromarray(out.astype(np.uint8))
 
 
+def soft_scrim(lay, y0, y1, a, alpha=.5, feather=110):
+    """30.11.2026 (expert debate): no dark panels over pictures – a full-width, feathered darkening only where a chart sits"""
+    y = np.arange(H, dtype=np.float32)
+    m = np.clip(np.minimum(y - (y0 - feather), (y1 + feather) - y) / feather, 0, 1) * alpha * a
+    band = Image.fromarray((np.repeat(m[:, None], W, 1) * 255).astype(np.uint8), "L")
+    dark = Image.new("RGBA", (W, H), (6, 8, 10, 255)); dark.putalpha(band)
+    lay.alpha_composite(dark)
+
+
 def year_strip(img, t, t0, t1, y0, y1, label="", y=760, tween=1.6, marks=()):
     """a ruler of years that runs from y0 to y1 (tween seconds), playhead + big year above it; marks = [(year, text)] shown
     when the playhead passes them. Lives in y-560..y+120, above the subtitle zone."""
@@ -513,7 +607,7 @@ def year_strip(img, t, t0, t1, y0, y1, label="", y=760, tween=1.6, marks=()):
     a = clamp((t - t0) / .25) * clamp((t1 - t) / .25); k = ease_io(clamp((t - t0 - .3) / tween))
     yr = y0 + (y1 - y0) * k
     lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rectangle([40, y - 330, W - 40, y + 130], fill=(8, 10, 12, int(170 * a)))
+    soft_scrim(lay, y - 340, y + 140, a)
     x0, x1 = 100, 900; span = max(1, y1 - y0)
     d.line([(x0, y), (x1, y)], fill=WHITE + (int(220 * a),), width=4)
     step = 1 if span <= 40 else 5
@@ -559,7 +653,7 @@ def glass_grid(img, t, stages, t1, box=(90, 300, 990, 1180), icon="glass", new_f
     cols = max(1, int(math.ceil(math.sqrt(shown * W_ / H_ / .8)))); rows = int(math.ceil(shown / cols))
     cw = W_ / cols; ch = min(H_ / rows, cw / .8); gw, gh = cw * .7, ch * .8
     lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rectangle([x0 - 30, y0 - 30, x1 + 30, y1 + 10], fill=(8, 10, 12, int(185 * a)))
+    soft_scrim(lay, y0 - 40, y1 + 20, a)
     k = clamp((t - ts) / .9); m = int(shown * ease(k)) if n > 2 else shown
     oy = y0 + 175 + (H_ - 35 - rows * ch) / 2
     for i in range(m):

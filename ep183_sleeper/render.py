@@ -23,24 +23,6 @@ EP = DokuEpisode(TL, 183, "THE SLEEPER", order=ORDER, img_dir=IMG, credits=os.pa
                  sources=("Holmstedt et al., Soverskan på Oknö (1963) ·", "Nouv. Iconographie de la Salpêtrière (1912)"),
                  music=dict(bpm=60, root=2, prog="minor", audio="doku"),
                  cover=dict(words=["SHE SLEPT", "FOR 32 YEARS", "OR DID SHE?"], kicker="Sweden, 1876."))
-EP.shots = [
-    Shot("cold", "plate", (.555, .48, 1.15), (.555, .46, 1.3), start=0, tag="SWEDEN · 1876", grade=(.95, .25, .2), credit=PL),
-    Shot("stakes", "karolina", (.45, .48, 1.15), (.40, .46, 1.45), tag="KAROLINA OLSSON · 1861–1950", grade=(.95, .2, .1), credit=DN),
-    Shot("back", "monsteras", (.45, .55, 1.1), (.55, .52, 1.3), tag="MÖNSTERÅS · NEAR OKNÖ", grade=(.95, .25, .4),
-         credit="MÖNSTERÅS, 1905 · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
-    Shot("back", "witches", (.5, .45, 1.55), (.5, .40, 1.7), start=cue("back", "witchcraft") - .3, tag="A CURSE?", mode="card", grade=(.95, .25, .5),
-         credit="BLOCKES-BERGES VERRICHTUNG · J. PRAETORIUS, 1668 · PUBLIC DOMAIN"),
-    Shot("back", "plate@sketch", (.5, .42, 1.05), (.52, .40, 1.18), start=cue("back", "mother") - .2, tag="FED BY HER MOTHER", grade=(1.0, .1, 0),
-         credit="DRAWING AFTER: LA DORMEUSE D'OKNÖ, 1912 · PUBLIC DOMAIN"),
-    Shot("back", "electro", (.36, .55, 1.15), (.38, .58, 1.35), start=cue("back", "Doctors") - .2, tag="1892 · ELECTRIC TREATMENT", grade=(.95, .25, .4),
-         credit="MAGNETO-ELECTRIC MACHINE, 19TH C. · SIMON SPEED · PUBLIC DOMAIN · ILLUSTRATIVE"),
-    Shot("but", "karolina", (.42, .48, 1.2), (.46, .46, 1.5), tag="APRIL 1908 · AWAKE", grade=(.95, .2, .1), credit=DN),
-    Shot("news", "oskarshamn", (.45, .5, 1.15), (.55, .48, 1.32), tag="1908 · THE PRESS ARRIVES", grade=(.95, .25, .4),
-         credit="KÖPMANGATAN, OSKARSHAMN · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
-    Shot("turn", "plate", (.55, .45, 1.3), (.48, .48, 1.6), tag="DR FRÖDESTRÖM · 1912", grade=(.95, .25, .3), credit=PL),
-    Shot("today", "karolina", (.50, .50, 1.1), (.50, .48, 1.25), tag="UNSOLVED", grade=(.95, .2, .1), credit=DN),
-    Shot("why", "plate", (.45, .50, 1.35), (.42, .47, 1.62), tag="ASLEEP · OR HIDING?", grade=(1.05, .25, .2), credit=PL),
-]
 EP.accent = {"cold": ["toothache"], "stakes": ["asleep", "forty-six"], "back": ["witchcraft", "milk"], "but": ["read and write", "twenty-five"],
              "news": ["went into hiding"], "turn": ["hiding"], "today": ["for sure"], "why": ["never explained"]}
 
@@ -59,20 +41,48 @@ for it in DK.items.values(): it.pin = False
 DK.cam = [fit(DK, ["case"], 0, pad=120), fit(DK, ["case"], T_C1 - T_C0, pad=60)]
 for tt in (0, T_C1 - T_C0): assert not check_frame(DK, tt, ["case"]), "desk items not fully visible"
 T_V0, T_V1 = cue("but", "Doctors") - .15, cue("but", "intact") - .2
+EP.shots = [
+    Shot("cold", "plate", (.555, .44, 1.4), (.555, .42, 1.55), start=0, tag="SWEDEN · 1876", grade=(.95, .25, .2), credit=PL),
+    Shot("stakes", "karolina", (.45, .48, 1.15), (.40, .46, 1.45), tag="KAROLINA OLSSON · 1861–1950", grade=(.95, .2, .1), credit=DN),
+    Shot("stakes", "tram1908", (.35, .55, 1.1), (.40, .52, 1.25), start=T_F1 - .1, tag="1908 · THE WORLD SHE WOKE INTO", grade=(.95, .25, .3),
+         credit="TRAM, STOCKHOLM 1908 · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
+    Shot("back", "monsteras", (.45, .55, 1.1), (.55, .52, 1.3), tag="MÖNSTERÅS · NEAR OKNÖ", grade=(.95, .25, .4),
+         credit="MÖNSTERÅS, 1905 · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
+    Shot("back", "witches", (.5, .45, 1.55), (.5, .40, 1.7), start=cue("back", "witchcraft") - .3, tag="A CURSE?", mode="card", grade=(.95, .25, .5),
+         credit="BLOCKES-BERGES VERRICHTUNG · J. PRAETORIUS, 1668 · PUBLIC DOMAIN"),
+    Shot("back", "plate@sketch", (.5, .42, 1.05), (.52, .40, 1.18), start=cue("back", "mother") - .2, tag="FED BY HER MOTHER", grade=(1.0, .1, 0),
+         credit="DRAWING AFTER: LA DORMEUSE D'OKNÖ, 1912 · PUBLIC DOMAIN"),
+    Shot("back", "electro", (.36, .55, 1.15), (.38, .58, 1.35), start=cue("back", "Doctors") - .2, tag="1892 · ELECTRIC TREATMENT", grade=(.95, .25, .4),
+         credit="MAGNETO-ELECTRIC MACHINE, 19TH C. · SIMON SPEED · PUBLIC DOMAIN · ILLUSTRATIVE"),
+    Shot("but", "karolina", (.42, .48, 1.2), (.46, .46, 1.5), tag="APRIL 1908 · AWAKE", grade=(.95, .2, .1), credit=DN),
+    Shot("but", "interior1908", (.40, .55, 1.15), (.48, .52, 1.3), start=cue("but", "know") - .2, tag="A HOME SHE NO LONGER KNEW", grade=(.95, .25, .4),
+         credit="INTERIOR, STOCKHOLM 1908 · LARSSONS ATELJÉ · PUBLIC DOMAIN · ILLUSTRATIVE"),
+    Shot("but", "plate@sketch", (.55, .40, 1.25), (.55, .38, 1.4), start=T_V1 - .1, tag="AT 46 · LOOKED ABOUT 25", grade=(1.0, .1, 0),
+         credit="DRAWING AFTER: LA DORMEUSE D'OKNÖ, 1912 · PUBLIC DOMAIN"),
+    Shot("news", "oskarshamn", (.45, .5, 1.15), (.55, .48, 1.32), tag="1908 · THE PRESS ARRIVES", grade=(.95, .25, .4),
+         credit="KÖPMANGATAN, OSKARSHAMN · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
+    Shot("turn", "ward1894", (.45, .55, 1.15), (.55, .52, 1.3), tag="A PSYCHIATRIST LOOKS AGAIN", grade=(.95, .25, .4), credit="HOSPITAL WARD, STOCKHOLM · XYLOGRAPH 1894 · PUBLIC DOMAIN · ILLUSTRATIVE"),
+    Shot("turn", "plate@lines", (.55, .42, 1.2), (.55, .40, 1.35), start=cue("turn", "Others") - .2, tag="HER MOTHER'S HELP?", grade=(1.0, .1, 0),
+         credit="DRAWING AFTER: LA DORMEUSE D'OKNÖ, 1912 · PUBLIC DOMAIN"),
+    Shot("today", "monsteras", (.60, .50, 1.3), (.62, .48, 1.45), tag="OKNÖ · UNSOLVED", grade=(.95, .25, .4),
+         credit="MÖNSTERÅS, 1905 · UNKNOWN PHOTOGRAPHER · PUBLIC DOMAIN"),
+    Shot("why", "plate", (.52, .48, 1.0), (.53, .46, 1.08), tag="ASLEEP · OR HIDING?", grade=(1.05, .25, .2), credit=PL),
+]
 EP.inserts = [(T_MA, T_MB, M1, "A FISHING FAMILY", MAPCREDIT),
               (T_F0, T_F1, VideoInsert(os.path.join(VID, "parislepontneuf.mp4"), 6, T_F1 - T_F0 + .4, os.path.join(VID, "cache", "pont"), sepia=.5),
                "THE WORLD SHE MISSED · FILM 1897", "PARIS, LE PONT-NEUF · LUMIÈRE, 1897 · PUBLIC DOMAIN"),
               (T_V0, T_V1, VideoInsert(os.path.join(VID, "fastmail.mp4"), 22.5, T_V1 - T_V0 + .4, os.path.join(VID, "cache", "fm"), sepia=.4, crop="464:352:8:4"),
                "1908 · TO STOCKHOLM · ILLUSTRATIVE", "FAST MAIL, NORTHERN PACIFIC R.R. · EDISON, 1897 · PUBLIC DOMAIN")]
 EP.payoff = (S("why") + .1, 1.22)
-EP.hook_caption = dict(beat="cold", y=1190, size=100)
+EP.hook_caption = dict(beat="cold", y=960, size=120)
 M = Meter([dict(t=cue("stakes", "forty-six") - .25, to=46, dur=.8, label="WHEN SHE WOKE", unit="YEARS OLD", fmt=num, **{"from": 14}),
            dict(t=cue("but", "twenty-five") - .25, to=25, dur=.6, label="AT 46 SHE LOOKED", unit="ABOUT 25", fmt=num, **{"from": 46})],
           t_hide=E("but") + .2,
           off=[(E("stakes") + .2, cue("but", "twenty-five") - .4)])
 EP.counter_list = [(cue("stakes", "forty-six") - .25, .8, 46), (cue("but", "twenty-five") - .25, .6, 25)]
+PIN = Pin(EP, hook=(0.0, E("cold") + .05, .556, .375, .05, .055), payoff=(S("why") + .35, .556, .375, .05, .055), t_end=TL.total)
 def overlay(img, d, t):
-    trace(img, EP, t, 0.0, E("cold") + .1, .555, .395, .08, .135, label="1876")
+    PIN.draw(img, t)
     T_Y0 = cue("stakes", "Thirty-two") - .15
     year_strip(img, t, T_Y0, cue("stakes", "Imagine") - .1, 1876, 1908, "YEARS ASLEEP", tween=1.3)
     glass_grid(img, t, [(cue("back", "milk") - .5, 2, "glasses of milk a day"), (cue("back", "decades") - .4, 730, "one year"),
@@ -80,7 +90,7 @@ def overlay(img, d, t):
     if not (T_V0 - .2 <= t < T_V1 + .2 or t < cue("stakes", "Imagine")): M.draw(img, d, t)
     paper_card(img, t, S("turn") + .2, E("turn") + .3, "NOUVELLE ICONOGRAPHIE DE LA SALPÊTRIÈRE · 1912",
                "La Dormeuse d'Oknö", "Dormeuse", (cue("turn", "hiding") - .3, cue("turn", "hiding") + .2), foot="DR FRÖDESTRÖM", y=380)
-    compare(img, d, t, S("why") - .05, (("THE LEGEND", "32 YEARS ASLEEP", WHITE), ("THE DOUBT", "HIDING?", GOLD)))
+    compare(img, d, t, S("why") - .05, (("THE LEGEND", "32 YEARS ASLEEP", WHITE), ("THE DOUBT", "HIDING?", GOLD)), y=850)
 EP.overlay = overlay
 FX = [(0.05, whoosh(.4, .014), 0), (cue("cold", "nineteen") - .05, thud(.22), 0), (cue("stakes", "Thirty-two") - .1, tick(.012), -.3), (cue("cold", "toothache") - .05, thud(.18), 0), (cue("stakes", "opened") - .2, whoosh(.5, .016), 0),
       (cue("back", "witchcraft") - .1, whoosh(.5, .018), 0), (cue("back", "electric") - .05, tick(.01), .1), (cue("back", "Nothing") - .05, thud(.25), 0),

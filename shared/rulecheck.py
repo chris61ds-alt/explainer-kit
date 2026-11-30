@@ -135,6 +135,35 @@ def check(ep, mp4, TL):
         viz = sum(src.count(k) for k in ("year_strip(", "glass_grid(", "Meter(", "compare("))
         x("V7 numbers shown", viz >= 3 and ("year_strip(" in src or "glass_grid(" in src),
           f"{viz} number visuals; years / spans / amounts as pictures (year_strip, glass_grid …), not only spoken")
+    # T (expert debate 30.11.2026): pace. Per source (one picture file, insert = own source): ≤ 6 s in a row, ≤ 2 uses,
+    # ≤ 25 % of runtime. Board format exempt (the wall is the continuous object), data reels have no sources.
+    import gc
+    EPo = next((o for o in gc.get_objects() if type(o).__name__ in ("DokuEpisode",) and getattr(o, "TL", None) is TL), None)
+    if EPo is not None and kind in ("doku", "mystery"):
+        segs = []; ts = EPo.shot_times(); end_t = TL.total
+        for i, sh in enumerate(EPo.shots):
+            segs.append([ts[i], ts[i + 1] if i + 1 < len(ts) else end_t, sh.img])   # a drawing ("x@sketch") is its own visual
+        for j, ins in enumerate(getattr(EPo, "inserts", ())):
+            a0, a1 = ins[0], ins[1]; new = []
+            for t0_, t1_, src_ in segs:
+                if t1_ <= a0 or t0_ >= a1: new.append([t0_, t1_, src_]); continue
+                if t0_ < a0: new.append([t0_, a0, src_])
+                if t1_ > a1: new.append([a1, t1_, src_])
+            new.append([a0, a1, f"insert{j}"]); segs = sorted(new)
+        merged = []
+        for sg in segs:
+            if merged and merged[-1][2] == sg[2] and abs(merged[-1][1] - sg[0]) < .05: merged[-1][1] = sg[1]
+            else: merged.append(list(sg))
+        merged = [m for m in merged if m[1] - m[0] > .05 and m[0] < end_t - 1.5]     # end card excluded
+        longest = max(merged[:-1] or merged, key=lambda m: m[1] - m[0])        # the payoff frame is held through `end` (debate: Pin ring on the answer)
+        x("T1 ≤ 6 s per picture", longest[1] - longest[0] <= 6.0, f"longest: {longest[2]} {longest[1]-longest[0]:.1f} s at {longest[0]:.1f} s (≤ 6 s; cut to a detail crop or a new source)")
+        from collections import Counter
+        uses = Counter(m[2] for m in merged); tot = Counter()
+        for m in merged: tot[m[2]] += m[1] - m[0]
+        many = [f"{k} ×{v}" for k, v in uses.items() if v > 2]
+        x("T2 ≤ 2 uses per picture", not many, ", ".join(many) if many else "every picture used ≤ 2×")
+        hog = [f"{k} {v / end_t:.0%}" for k, v in tot.items() if v > .25 * end_t]
+        x("T3 ≤ 25 % per picture", not hog, ", ".join(hog) if hog else "no picture over 25 % of runtime")
     x("X8 licence", "NO KNOWN RESTRICTIONS" not in src.upper(), "only PD / CC0 / CC BY (not 'no known restrictions')")
     return out
 
