@@ -1,0 +1,105 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "standard",
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Watch your dot. How many of us can lose our jobs before a country breaks?",
+   "speed": 1.05
+  },
+  {
+   "id": "setup",
+   "text": "Each dot is one worker in a hundred. Gray means jobless."
+  },
+  {
+   "id": "history",
+   "text": "Five is normal. In 1932, Germany hit twenty-four. A year later, its democracy was gone."
+  },
+  {
+   "id": "reveal",
+   "text": "America, 1933: one in four. South Africa today: one in three.",
+   "key": true
+  },
+  {
+   "id": "youth",
+   "text": "Greece, 2013: almost six in ten young people jobless."
+  },
+  {
+   "id": "why",
+   "text": "Half of everyone? No country has been there, at least not yet. Where's your dot?"
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Dimsdale, Horsewood & van Riel (2006), Unemployment in Interwar Germany, Journal of Economic History: unemployment rose from 4.5% (1929) to 24% of the labor force (early 1932), over 6 million.",
+  "Congressional Research Service R40655: in 1933, at the depth of the Depression, one in four US workers was unemployed (24.9%).",
+  "Statistics South Africa, QLFS Q1 2026: official unemployment rate 32.7%.",
+  "Eurostat news release 118/2013 (31 July 2013): youth unemployment (under 25) highest in Greece, 58.7% in April 2013.",
+  "Normal year ~5%: illustrative round figure (e.g. US average 1998-2008 about 5%).",
+  "50% for a whole country: SCENARIO, no historical case; nothing shown beyond this is data."
+ ],
+ "claims": [
+  {
+   "beat": "history",
+   "say": "Germany 1932: 24%",
+   "src": "Dimsdale et al. 2006, JEH",
+   "url": "https://ora.ox.ac.uk/objects/uuid:2630c4a8-575b-4869-a30e-771e832ac650",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "history",
+   "say": "normal year about 5%",
+   "src": "illustrative (US avg 1998-2008 ~5%)",
+   "url": "https://www.shmoop.com/study-guides/great-depression/statistics.html",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "history",
+   "say": "a year later democracy gone (1933)",
+   "src": "Britannica, End of the Weimar Republic",
+   "url": "https://www.britannica.com/place/Weimar-Republic/The-end-of-the-Weimar-Republic",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "reveal",
+   "say": "USA 1933: one in four",
+   "src": "CRS R40655",
+   "url": "https://www.congress.gov/crs_external_products/R/PDF/R40655/R40655.4.pdf",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "reveal",
+   "say": "South Africa about one in three (32.7%, Q1 2026)",
+   "src": "Stats SA QLFS Q1 2026",
+   "url": "https://www.statssa.gov.za/publications/P0211/Presentation QLFS Q1 2026.pdf",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "youth",
+   "say": "Greece 2013 youth 58.7%",
+   "src": "Eurostat 118/2013",
+   "url": "https://services.naftemporiki.gr/cmsutils/downloadpdf.aspx?id=681845",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "why",
+   "say": "50% overall: no country (scenario)",
+   "src": "SCENARIO",
+   "url": "https://www.congress.gov/crs_external_products/R/PDF/R40655/R40655.4.pdf",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "setup",
+   "say": "each dot one worker in a hundred",
+   "src": "schematic",
+   "url": "https://www.congress.gov/crs_external_products/R/PDF/R40655/R40655.4.pdf",
+   "accessed": "2026-12-03"
+  }
+ ]
+}

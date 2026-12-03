@@ -1,0 +1,56 @@
+{
+ "episode": "ep189_jobless",
+ "tts": "new",
+ "asr_voice": [
+  "setup: 1/11 | Each dot is one worker and a hundred. Gray means jobless."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 31.53,
+  "size_MiB": 9.1,
+  "black_intervals": [],
+  "loudness_LUFS": -14.2,
+  "true_peak_dBTP": -2.5,
+  "sha256": "77b9e45b4ae9417065804c4e0bd395a0af855706ad2b614fd2e41dc6c7056c23",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "0/91 = 0.0%",
+ "asr_final_issues": [],
+ "duration_s": 31.53,
+ "longest_calm_s": 2.36,
+ "rules_detail": [
+  "ok   E kind · kind = 'standard' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: Watch your dot. How many of us can lose our jobs before a co",
+  "ok   7 pause after key · reveal: 0.80 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 31.5 s (allowed 24–32 s for standard)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 54.04",
+  "ok   13 nothing stands still · longest still stretch 0.4 s at 15.5 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X3 why adds a turn · why repeats 29% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 6 spoken beats for 32 s (≤ 6: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Watch your dot. How many of us can lose'",
+  "ok   X10b hook review · reviewer 4/5: Fresh reviewer agent, 03.12.2026: headline, 100-dot grid with YOU marker and rac",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep189_jobless_cover.png",
+ "caption": "ok"
+}
