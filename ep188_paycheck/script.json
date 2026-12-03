@@ -1,0 +1,93 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "stand",
+ "beats": [
+  {
+   "id": "hook",
+   "text": "If your paycheck stopped today, how long could you last?",
+   "speed": 1.05
+  },
+  {
+   "id": "setup",
+   "text": "Here's what about a thousand Americans say, in a Bankrate survey."
+  },
+  {
+   "id": "explain",
+   "text": "Each dot is one person in a hundred. When the savings run out, they drop."
+  },
+  {
+   "id": "drop",
+   "text": "Day one: twenty-four are already out. No emergency savings at all."
+  },
+  {
+   "id": "reveal",
+   "text": "Thirty more have some savings, but not three months' worth. By month three, more than half are gone.",
+   "key": true
+  },
+  {
+   "id": "why",
+   "text": "Nineteen more drop before month six. Just twenty-seven are still standing. Where's your dot?"
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Bankrate Emergency Savings Survey (press release June 26, 2025), conducted by SSRS Opinion Panel Omnibus, May 16-19, 2025, 1,030 U.S. adults, margin of error ±3.9 points: no emergency savings 24%; some, but less than 3 months' expenses 30%; enough for 3-5 months 19%; enough for 6 months or more 27%. Self-reported. When exactly someone runs out inside each range is not known: shown schematically, spread evenly."
+ ],
+ "claims": [
+  {
+   "beat": "setup",
+   "say": "about a thousand Americans (1,030)",
+   "src": "Bankrate / SSRS 2025, methodology",
+   "url": "https://www.bankrate.com/press-releases/fewer-than-half-of-americans-have-enough-emergency-savings-to-cover-3-months-expenses/",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "explain",
+   "say": "each dot one in a hundred",
+   "src": "schematic",
+   "url": "https://www.bankrate.com/press-releases/fewer-than-half-of-americans-have-enough-emergency-savings-to-cover-3-months-expenses/",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "drop",
+   "say": "24% no emergency savings",
+   "src": "Bankrate / SSRS 2025",
+   "url": "https://www.bankrate.com/press-releases/fewer-than-half-of-americans-have-enough-emergency-savings-to-cover-3-months-expenses/",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "reveal",
+   "say": "by 3 months more than half gone (24 + 30 = 54%)",
+   "src": "Bankrate / SSRS 2025 (sum)",
+   "url": "https://www.bankrate.com/press-releases/fewer-than-half-of-americans-have-enough-emergency-savings-to-cover-3-months-expenses/",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "why",
+   "say": "27% enough for 6 months or more",
+   "src": "Bankrate / SSRS 2025",
+   "url": "https://www.bankrate.com/press-releases/fewer-than-half-of-americans-have-enough-emergency-savings-to-cover-3-months-expenses/",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "reveal",
+   "say": "30% some savings but less than 3 months",
+   "src": "Bankrate / SSRS 2025",
+   "url": "https://www.bankrate.com/press-releases/fewer-than-half-of-americans-have-enough-emergency-savings-to-cover-3-months-expenses/",
+   "accessed": "2026-12-03"
+  },
+  {
+   "beat": "why",
+   "say": "19% 3-5 months",
+   "src": "Bankrate / SSRS 2025",
+   "url": "https://www.bankrate.com/press-releases/fewer-than-half-of-americans-have-enough-emergency-savings-to-cover-3-months-expenses/",
+   "accessed": "2026-12-03"
+  }
+ ]
+}

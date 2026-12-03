@@ -1,0 +1,62 @@
+{
+ "episode": "ep188_paycheck",
+ "tts": "new",
+ "asr_voice": [
+  "setup: 2/11 | Here's what about a thousand Americans say in a bank rate survey.",
+  "reveal: 1/18 | 30 more have some savings, but not 3 months worth. By month 3, more than half are gone."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 27.9,
+  "size_MiB": 3.3,
+  "black_intervals": [],
+  "loudness_LUFS": -14.1,
+  "true_peak_dBTP": -3.7,
+  "sha256": "2f02da8ed1eab520387f2bc8c97ca15778f8eeab8177251692ceea6a0c0b46f5",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "4/81 = 4.9%",
+ "asr_final_issues": [
+  "setup: 2/11 | Here's what about a thousand Americans say in a bank rate survey.",
+  "explain: 1/15 | Each dot is one person in 100. When the savings run out, they drop.",
+  "reveal: 1/18 | 30 more have some savings, but not three months worth. By month 3, more than half are gone."
+ ],
+ "duration_s": 27.89,
+ "longest_calm_s": 2.56,
+ "rules_detail": [
+  "ok   E kind · kind = 'stand' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: If your paycheck stopped today, how long could you last?",
+  "ok   7 pause after key · reveal: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 27.9 s (allowed 24–32 s for stand)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 17.77",
+  "ok   13 nothing stands still · longest still stretch 1.1 s at 20.9 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X2 spoken hedge · the caption has a caveat, so the voice says one too (max ~6 words)",
+  "ok   X3 why adds a turn · why repeats 9% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 6 spoken beats for 28 s (≤ 6: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'If your paycheck stopped today how long could you'",
+  "ok   X10b hook review · reviewer 4/5: Clear personal stake and gap, STOPPED stamp at 0.3 s, YOU? pin by 1.8 s; slight ",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep188_paycheck_cover.png",
+ "caption": "ok"
+}
