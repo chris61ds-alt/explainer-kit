@@ -1,0 +1,60 @@
+{
+ "episode": "ep186_fridge",
+ "tts": "new",
+ "asr_voice": [
+  "setup: 2/10 | Here's what U.S. food safety experts say at 4 degrees.",
+  "reveal: 3/6 | Male 2 months. Catch up 6 months."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 30.9,
+  "size_MiB": 3.6,
+  "black_intervals": [],
+  "loudness_LUFS": -14.7,
+  "true_peak_dBTP": -3.2,
+  "sha256": "390d288c52c58cb339037d879a283957cfd48c9eb8dcdfdbf8c67ae3699c2cc2",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "4/73 = 5.5%",
+ "asr_final_issues": [
+  "setup: 2/10 | Here's what U.S. food safety experts say at 4 degrees.",
+  "reveal: 2/6 | Mayo, two months. Catch up, six months."
+ ],
+ "duration_s": 30.89,
+ "longest_calm_s": 2.56,
+ "rules_detail": [
+  "ok   E kind · kind = 'standard' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: One thing in your fridge is still fine a year after opening.",
+  "ok   7 pause after key · reveal: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 30.9 s (allowed 24–32 s for standard)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 18.26",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 8.3 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, and doku)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X3 why adds a turn · why repeats 33% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 6 spoken beats for 31 s (≤ 6: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'One thing in your fridge is still fine a'",
+  "ok   X10b hook review · reviewer 4/5: Guessing game with roulette ring gives a clear gap and personal stake; frame 0 a",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep186_fridge_cover.png",
+ "caption": "ok"
+}
