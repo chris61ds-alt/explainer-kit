@@ -1,0 +1,58 @@
+{
+ "episode": "ep192_phone",
+ "tts": "cached",
+ "asr_voice": [
+  "metals: 3/21 | 3 and 4 tons of mine cobalt come from Congo. About 85% of rare earths are refined in China."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 26.6,
+  "size_MiB": 14.4,
+  "black_intervals": [],
+  "loudness_LUFS": -14.2,
+  "true_peak_dBTP": -2.5,
+  "sha256": "a672bd8a8b71ee71c7b87cda4b1044a22d1ee0cc86a8e19d8cb2f6b0ed55658a",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "3/79 = 3.8%",
+ "asr_final_issues": [
+  "metals: 3/21 | 3 and 4 tons of mine cobalt come from Congo. About 85% of rare earths are refined in China."
+ ],
+ "duration_s": 26.59,
+ "longest_calm_s": 2.21,
+ "rules_detail": [
+  "ok   E kind · kind = 'standard' (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: Your phone has been around the world. Watch it come apart.",
+  "ok   7 pause after key · reveal: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 26.6 s (allowed 24–32 s for standard)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 12.88",
+  "ok   13 nothing stands still · longest still stretch 0.0 s at 0.0 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, doku and the terminal / night-3D styles)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X3 why adds a turn · why repeats 10% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 5 spoken beats for 27 s (≤ 6: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Your phone has been around the world. Watch it'",
+  "ok   X10b hook review · reviewer 4/5: Fresh reviewer agent, round 3, 04.12.2026: 'MADE IN ?' phone as bold element fro",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep192_phone_cover.png",
+ "caption": "ok"
+}
