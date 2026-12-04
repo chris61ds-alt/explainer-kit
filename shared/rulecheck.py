@@ -104,9 +104,10 @@ def check(ep, mp4, TL):
     if re.search(r"\b(Claude|Anthropic)\b", said):
         x("X7 COI disclosure", "Disclosure" in cap and "SCRIPT WRITTEN WITH CLAUDE" in src and "CLAIM" in src,
           "story about Claude/Anthropic: disclosure in caption + on screen (credit line), CLAIM stamp, one independent source")
+    # X9 (Chris 29.11.2026): never open on a date. (04.12.: a spoken year needs two number words: "eighteen ninety"; "eighteen foods" is a count)
     # X9 (Chris 29.11.2026): never open on a date. The first spoken sentence is the strangest fact; the date lives in the kicker.
     first = re.split(r"(?<=[.!?:])\s", (s["beats"][0]["text"] if s["beats"] else "").strip())[0]
-    DATE = r"(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|sixteen|seventeen|eighteen|nineteen|twenty|two thousand|\d{3,4}|januar|februar|märz|mai|juni|juli|oktober|dezember|achtzehn|neunzehn|siebzehn|zweitausend)"
+    DATE = r"(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?:sixteen|seventeen|eighteen|nineteen|twenty) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)|two thousand|\d{3,4}|januar|februar|märz|mai|juni|juli|oktober|dezember|achtzehn|neunzehn|siebzehn|zweitausend)"
     bad = re.match(r"^(the year is |it's |it is |in |im jahr |es ist )?" + DATE + r"\b", first, re.I) or re.match(r"^[A-ZÄÖÜ][\w'-]+( [A-Z][\w'-]+)?, " + DATE + r"\b", first, re.I)
     out.append(("X9 no date first", not bad, f"the first sentence starts with a date: {first[:40]!r} (date → kicker on screen)" if bad else "first sentence is the hook, not a date"))
     # X10 (Chris 29.11.2026: "der Check müsste prüfen, ob der Anfang spannend ist"). A script can't measure suspense, so two
@@ -122,7 +123,8 @@ def check(ep, mp4, TL):
     out.append(("X10a hook red flags", not flags, "; ".join(flags) + f" · {w9!r}" if flags else f"first 3 s: {w9!r}"))
     hr = os.path.join(ep, "hook_review.json")
     rv = json.load(open(hr)) if os.path.exists(hr) else {}
-    okr = rv.get("score", 0) >= 4 and rv.get("hook", "") == (s["beats"][0]["text"] if s["beats"] else "")
+    # Chris 04.12.2026: he can approve an opening himself when the reviewer stays below 4 ("chris_ok": true, real score kept)
+    okr = (rv.get("score", 0) >= 4 or rv.get("chris_ok") is True) and rv.get("hook", "") == (s["beats"][0]["text"] if s["beats"] else "")
     out.append(("X10b hook review", okr or no < 184, (f"reviewer {rv.get('score')}/5: {rv.get('why', '')[:80]}" if rv else "hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)")
                 + ("" if okr or not rv else " · score < 4 or hook text changed since review")))
     # V6/V7 (Chris 29.11.2026: "mehr Abwechslung, gerne Zeichnungen, Jahre und Mengen visuell zeigen, mehr Details")

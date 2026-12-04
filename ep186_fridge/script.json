@@ -7,29 +7,29 @@
  "beats": [
   {
    "id": "hook",
-   "text": "One thing in your fridge is still fine a year after opening. Guess which one.",
+   "text": "Eighteen foods in your fridge, opened today. Only one lasts a year.",
    "speed": 1.05
   },
   {
    "id": "setup",
-   "text": "Here's what US food safety experts say, at four degrees."
+   "text": "Raw chicken and mince: two days, say US food safety guidelines. Leftovers and pizza: four."
   },
   {
-   "id": "explain",
-   "text": "Each bar is one food, from the day you open it. When it stops, toss it."
+   "id": "week",
+   "text": "Milk, bacon and soft cheese: one week. Eggs: five weeks."
   },
   {
-   "id": "fast",
-   "text": "Raw chicken: two days. Leftovers: four. Milk: a week. Eggs: five weeks."
+   "id": "weeks",
+   "text": "Mayo, two months. Butter, three."
   },
   {
    "id": "reveal",
-   "text": "Mayo: two months. Ketchup: six months.",
+   "text": "Ketchup: six months.",
    "key": true
   },
   {
    "id": "why",
-   "text": "And mustard? A whole year. Your oldest jar might be fine. Your leftovers aren't."
+   "text": "And the last one standing? Mustard. A whole year after opening."
   },
   {
    "id": "end",
@@ -37,66 +37,60 @@
   }
  ],
  "sources": [
-  "USDA FSIS / FoodSafety.gov, Cold Food Storage Chart (refrigerator at 40 °F / 4 °C or below): chicken or turkey, raw, 1 to 2 days; leftovers (cooked meat or poultry, pizza, soups) 3 to 4 days; raw eggs in shell 3 to 5 weeks.",
-  "FDA (Nov 2019), 'How to Cut Food Waste and Maintain Food Safety', Refrigerator & Freezer Storage Chart: same values.",
-  "USDA FSIS FoodKeeper (via Cornell/FMI FoodKeeper brochure and USDA FoodKeeper data): milk 1 week; commercial mayonnaise 2 months after opening; ketchup, cocktail or chili sauce 6 months refrigerated after opening (1 year unopened in the pantry); mustard 12 months after opening. Upper end of each range shown. Guidelines, not hard limits; for condiments quality, not safety, is the main reason to refrigerate."
+  "FoodSafety.gov Cold Food Storage Chart (refrigerator 40 °F / 4 °C): raw chicken/poultry 1-2 days; ground meat 1-2 days; steaks 3-5 days; bacon 1 week; lunch meat opened 3-5 days; cooked leftover meat or poultry 3-4 days; pizza 3-4 days; soups and stews 3-4 days; raw eggs in shell 3-5 weeks; hard-cooked eggs 1 week.",
+  "USDA FSIS FoodKeeper (Cornell/FMI FoodKeeper brochure): milk 1 week; butter 1-3 months; soft cheese (brie) 1 week; hard cheese opened 3-4 weeks; sour cream 7-21 days; margarine 6 months.",
+  "USDA FoodKeeper via Consumer Reports (2012): mayonnaise 2 months, ketchup 6 months, mustard 12 months after opening, refrigerated.",
+  "Upper end of each range shown. Guidelines, not hard limits; for condiments quality, not safety, is the main reason to refrigerate."
  ],
  "claims": [
   {
+   "beat": "hook",
+   "say": "18 foods (selection); only mustard lasts a year (12 months)",
+   "src": "FoodSafety.gov chart",
+   "url": "https://www.foodsafety.gov/keep/charts/storagetimes.html",
+   "accessed": "2026-12-04"
+  },
+  {
    "beat": "setup",
-   "say": "4 degrees C (40 F) fridge",
-   "src": "FoodSafety.gov Cold Food Storage Chart",
+   "say": "leftovers, pizza 4 days (3-4)",
+   "src": "FoodSafety.gov chart",
    "url": "https://www.foodsafety.gov/keep/charts/storagetimes.html",
-   "accessed": "2026-12-03"
+   "accessed": "2026-12-04"
   },
   {
-   "beat": "fast",
-   "say": "raw chicken 2 days (1-2)",
-   "src": "FoodSafety.gov Cold Food Storage Chart",
-   "url": "https://www.foodsafety.gov/keep/charts/storagetimes.html",
-   "accessed": "2026-12-03"
-  },
-  {
-   "beat": "fast",
-   "say": "leftovers 4 days (3-4)",
-   "src": "FoodSafety.gov Cold Food Storage Chart",
-   "url": "https://www.foodsafety.gov/keep/charts/storagetimes.html",
-   "accessed": "2026-12-03"
-  },
-  {
-   "beat": "fast",
-   "say": "milk a week",
-   "src": "USDA FoodKeeper (brochure)",
+   "beat": "week",
+   "say": "milk, bacon, soft cheese 1 week; eggs 5 weeks (3-5)",
+   "src": "FoodSafety.gov chart; FoodKeeper brochure",
    "url": "https://web1.augusta.edu/student-affairs/documents/foodkeeperbrochure.pdf",
-   "accessed": "2026-12-03"
+   "accessed": "2026-12-04"
   },
   {
-   "beat": "fast",
-   "say": "eggs in shell 5 weeks (3-5)",
-   "src": "FDA 2019 storage chart",
-   "url": "https://fda.gov/media/101389/download",
-   "accessed": "2026-12-03"
-  },
-  {
-   "beat": "reveal",
-   "say": "mayonnaise 2 months after opening",
-   "src": "USDA FoodKeeper (via Consumer Reports 2012)",
-   "url": "https://www.consumerreports.org/cro/news/2012/04/how-long-to-keep-ketchup-and-other-common-condiments/index.htm",
-   "accessed": "2026-12-03"
+   "beat": "weeks",
+   "say": "mayonnaise 2 months; butter 3 months (1-3)",
+   "src": "FoodKeeper via Consumer Reports; FoodKeeper brochure",
+   "url": "https://web1.augusta.edu/student-affairs/documents/foodkeeperbrochure.pdf",
+   "accessed": "2026-12-04"
   },
   {
    "beat": "reveal",
-   "say": "ketchup 6 months after opening",
-   "src": "USDA FoodKeeper (via Consumer Reports 2012)",
+   "say": "ketchup 6 months",
+   "src": "FoodKeeper via Consumer Reports",
    "url": "https://www.consumerreports.org/cro/news/2012/04/how-long-to-keep-ketchup-and-other-common-condiments/index.htm",
-   "accessed": "2026-12-03"
+   "accessed": "2026-12-04"
   },
   {
    "beat": "why",
-   "say": "mustard 12 months after opening",
-   "src": "USDA FoodKeeper (via Consumer Reports 2012)",
+   "say": "mustard 12 months",
+   "src": "FoodKeeper via Consumer Reports",
    "url": "https://www.consumerreports.org/cro/news/2012/04/how-long-to-keep-ketchup-and-other-common-condiments/index.htm",
-   "accessed": "2026-12-03"
+   "accessed": "2026-12-04"
+  },
+  {
+   "beat": "setup",
+   "say": "raw chicken and ground meat 2 days (1-2)",
+   "src": "FoodSafety.gov chart",
+   "url": "https://www.foodsafety.gov/keep/charts/storagetimes.html",
+   "accessed": "2026-12-04"
   }
  ]
 }
