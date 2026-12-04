@@ -124,3 +124,7 @@ A isometrische Mini-Stadt · B Terminal/Glitch · C Blueprint · D Physik-Partik
 G echtes 3D (Blender, `ep190_blackout/city3d.py` als Vorlage; kurze Szenen, ~15 s Rechenzeit pro Bild) · H Nur-Typo · I handgezeichnet.
 Zuordnung: Technik/Ausfall → A/B/G · „Wie funktioniert …“ → C · Geld/Zeit → D/E/F · Zitate/Aussagen → H.
 3D im Einstieg: Szene mit `EP.bg[...] = "dark"` und Bild vorher in der Helligkeit umkehren (siehe ep190), sonst heller Rand.
+Dunkle Stile (Terminal, Nacht-3D) sind von Regel 16 ausgenommen: in render.py `STYLE = "terminal"` bzw. `"night3d"` setzen (rulecheck erkennt das).
+
+### Einplanen ohne Rückfrage (Chris 04.12.2026)
+Fertige Folgen mit verify PASS + rules PASS direkt in den nächsten freien Slot einplanen (pub.sh) und Posting-Liste aktualisieren, ohne vorher zu fragen. Chris danach nur informieren (Termin nennen).
