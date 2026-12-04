@@ -44,7 +44,9 @@ def check(ep, mp4, TL):
         if still > best: best, at = still, (i - still + 1) / 10
     r("13 nothing stands still", best / 10 <= 1.5, f"longest still stretch {best / 10:.1f} s at {at:.1f} s (≤ 1.5 s)")
     r("14 camera at the payoff", "camera(" in src or "payoff_cam(" in src or "EP.payoff =" in src or "B.cam" in src, "fx2.camera / stand.payoff_cam / doku EP.payoff in render.py")
-    r("16 look", kind in DARK_OK or ("light_look(" in src and ("shadowed(" in src or "ep=EP" in src)), "light look + shadows (dark only for race, provisional, and doku)")
+    # Chris 04.12.2026 (style mix): the terminal/glitch and 3D night styles are dark by design; mark with STYLE = "terminal" / "night3d"
+    dark_style = re.search(r'^STYLE\s*=\s*"(terminal|night3d)"', src, re.M) is not None
+    r("16 look", kind in DARK_OK or dark_style or ("light_look(" in src and ("shadowed(" in src or "ep=EP" in src)), "light look + shadows (dark only for race, provisional, doku and the terminal / night-3D styles)")
     r("18 caption", cap and "#" not in cap and "👇" in cap and "Source:" in cap, "no hashtags · question + 👇 · Source:")
     if s.get("voice", "").startswith("pocket:"):                                 # 26.11.2026: licence CC BY 4.0 needs a credit
         name = s["voice"][7:]

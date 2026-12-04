@@ -1,0 +1,86 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "standard",
+ "beats": [
+  {
+   "id": "hook",
+   "text": "One tiny update. Your flight, your bank, your hospital: down.",
+   "speed": 1.05
+  },
+  {
+   "id": "setup",
+   "text": "Eight and a half million computers crashed within seventy-eight minutes, in July 2024."
+  },
+  {
+   "id": "fallout",
+   "text": "Airports froze. Banks, hospitals and emergency lines went dark. Over three thousand US flights, cancelled."
+  },
+  {
+   "id": "reveal",
+   "text": "And yet, it hit less than one percent of all Windows computers.",
+   "key": true
+  },
+  {
+   "id": "why",
+   "text": "The damage to America's five hundred biggest firms: five point four billion dollars, one insurer says."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "The Register (25.07.2024), CrowdStrike timeline: update pushed 04:09 UTC on 19 July 2024, fix deployed 05:27 UTC (78 minutes); at least 8.5 million Windows devices put out of action.",
+  "Microsoft (20.07.2024, via Bloomberg/CACM/TechTarget): about 8.5 million Windows devices affected, less than 1% of all Windows machines.",
+  "FlightAware via ASIS (July 2024): more than 3,400 US flights cancelled and 12,600 delayed as of 19 July.",
+  "Parametrix (via SecurityWeek/Reuters): estimated direct loss for US Fortune 500 companies excluding Microsoft: $5.4 billion.",
+  "Grid on screen: schematic (1 screen = many devices; the <1% field is illustrative)."
+ ],
+ "claims": [
+  {
+   "beat": "setup",
+   "say": "78 minutes, 8.5 million devices",
+   "src": "The Register 2024-07-25",
+   "url": "https://www.theregister.com/2024/07/25/crowdstrike_timeline/",
+   "accessed": "2026-12-04"
+  },
+  {
+   "beat": "setup",
+   "say": "July 2024, security company (CrowdStrike), routine content update to Windows",
+   "src": "The Register; Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2024_CrowdStrike-related_IT_outages",
+   "accessed": "2026-12-04"
+  },
+  {
+   "beat": "fallout",
+   "say": "airports, banks, hospitals, emergency lines; >3,000 (3,400) US flights cancelled",
+   "src": "ASIS / FlightAware; SecurityWeek",
+   "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2024/july/crowdstrike-software-error/",
+   "accessed": "2026-12-04"
+  },
+  {
+   "beat": "reveal",
+   "say": "less than 1% of Windows machines",
+   "src": "Microsoft via TechTarget",
+   "url": "https://techtarget.com/WhatIs/feature/Explaining-the-largest-IT-outage-in-history-and-whats-next",
+   "accessed": "2026-12-04"
+  },
+  {
+   "beat": "why",
+   "say": "$5.4 billion Fortune 500 loss (Parametrix)",
+   "src": "SecurityWeek",
+   "url": "https://www.securityweek.com/97-of-devices-disrupted-by-crowdstrike-restored-as-insurer-estimates-billions-in-losses/amp/",
+   "accessed": "2026-12-04"
+  },
+  {
+   "beat": "hook",
+   "say": "flights, banks, hospitals down (examples of affected services)",
+   "src": "ASIS; SecurityWeek",
+   "url": "https://www.securityweek.com/97-of-devices-disrupted-by-crowdstrike-restored-as-insurer-estimates-billions-in-losses/amp/",
+   "accessed": "2026-12-04"
+  }
+ ]
+}
