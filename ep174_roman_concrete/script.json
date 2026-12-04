@@ -1,0 +1,52 @@
+{
+ "voice": "af_heart:0.5+af_bella:0.5",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "mystery",
+ "plant": "few decades",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "The Pantheon in Rome: the world's largest unreinforced concrete dome, nearly nineteen hundred years old.",
+   "speed": 1.05
+  },
+  {
+   "id": "stakes",
+   "text": "Modern concrete often starts crumbling after a few decades.",
+   "key": true
+  },
+  {
+   "id": "back",
+   "text": "So what did the Romans know? Some said: a lost secret recipe."
+  },
+  {
+   "id": "but",
+   "text": "But in Roman concrete, scientists kept finding small white chunks of lime."
+  },
+  {
+   "id": "so",
+   "text": "For years, they were blamed on sloppy mixing."
+  },
+  {
+   "id": "turn",
+   "text": "Then a team at MIT took a closer look: when a crack lets in water, the lime reacts and seals it."
+  },
+  {
+   "id": "today",
+   "text": "The Romans' mistake turned out to be concrete that heals itself.",
+   "key": true
+  },
+  {
+   "id": "why",
+   "text": "Ours lasts a few decades. Theirs repairs its own cracks."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Pantheon (dedicated 128 CE) has the world's largest unreinforced concrete dome; many modern concrete structures crumble after a few decades; 'lime clasts' were long dismissed as sloppy mixing; hot mixing with quicklime gives a self-healing capability – cracks that reach the clasts are filled by calcium carbonate when water gets in. Seymour, Masic et al. (2023), 'Hot mixing: Mechanistic insights into the durability of ancient Roman concrete', Science Advances 9, eadd1602; MIT News (6 Jan 2023)."
+ ]
+}

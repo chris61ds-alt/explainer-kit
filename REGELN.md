@@ -114,3 +114,13 @@ Bausteine: `fx2.camera/cam_path/stamp/light_look`, `stand.shadowed/you_marker/da
 - Mix: ~60 % „Wo stehst du / ist das normal?“ (Geld, Beziehung, Moral), Doku höchstens ~1×/Tag, Ziel 1–2×/Woche, ≤ 45 s, immer mit „you“.
 - 2 Posts pro Tag (12:30, 18:30) statt 4.
 - Cover: Folgennummer klein im Kopf; groß Frage + Antwort-Köder (`cover=dict(bait=[…])`), wie „ONLY 42% SAY YES“. TikTok: eigenes Cover (njNNN.jpg) beim Upload wählen.
+
+### X10b · Freigabe durch Chris (04.12.2026)
+Bleibt der Prüf-Agent nach mehreren Runden unter 4/5, kann Chris den Einstieg selbst freigeben: `hook_review.json` behält die echte Wertung und bekommt `"chris_ok": true`. Nur mit ausdrücklichem OK von Chris im Chat.
+
+### Stil-Mix (Chris 04.12.2026: „gerne öfter die neuen Styles anwenden“)
+Neben dem Standard-Look (Punkte, Bahnen, Karten, Archiv) regelmäßig die neuen Stile einsetzen, mindestens jede dritte Folge:
+A isometrische Mini-Stadt · B Terminal/Glitch · C Blueprint · D Physik-Partikel · E Geldfluss (Sankey) · F Kalender-Kacheln ·
+G echtes 3D (Blender, `ep190_blackout/city3d.py` als Vorlage; kurze Szenen, ~15 s Rechenzeit pro Bild) · H Nur-Typo · I handgezeichnet.
+Zuordnung: Technik/Ausfall → A/B/G · „Wie funktioniert …“ → C · Geld/Zeit → D/E/F · Zitate/Aussagen → H.
+3D im Einstieg: Szene mit `EP.bg[...] = "dark"` und Bild vorher in der Helligkeit umkehren (siehe ep190), sonst heller Rand.

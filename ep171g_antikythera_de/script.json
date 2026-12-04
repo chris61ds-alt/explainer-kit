@@ -1,0 +1,58 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "de",
+ "format": "v2",
+ "kind": "mystery",
+ "plant": "Klumpen korrodierter Bronze",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Neunzehnhundert. Schwammtaucher suchen Schutz vor einem Sturm, an einer winzigen griechischen Insel. Ein Taucher kommt panisch nach oben: Leichen am Meeresgrund!"
+  },
+  {
+   "id": "stakes",
+   "text": "Es waren Bronzestatuen, aus einem zweitausend Jahre alten Schiffswrack. Und dazwischen: ein Klumpen korrodierter Bronze.",
+   "key": true
+  },
+  {
+   "id": "back",
+   "text": "Zwei Jahre später entdeckt jemand darin ein winziges, handgefeiltes Zahnrad. So etwas Komplexes baute man erst tausend Jahre später wieder. Manche sagten: Außerirdische."
+  },
+  {
+   "id": "detail",
+   "text": "Ein Jahrhundert lang konnte niemand hineinsehen. Dann, im Jahr zweitausendfünf, durchleuchteten Röntgenscans die Bronze."
+  },
+  {
+   "id": "but",
+   "text": "Doch sie fanden keine Alien-Technik. Mehr als dreißig Zahnräder aus Bronze. Und winzige griechische Schrift, wie eine Bedienungsanleitung."
+  },
+  {
+   "id": "so",
+   "text": "Der Klumpen war also eine Maschine. Man drehte an einer Kurbel, und sie zeigte Sonne und Mond, und sagte Finsternisse voraus."
+  },
+  {
+   "id": "turn",
+   "text": "Gebaut von Griechen, zwischen hundertfünfzig und hundert vor Christus."
+  },
+  {
+   "id": "today",
+   "text": "Heute nennen Forscher sie den ältesten bekannten Analogcomputer.",
+   "key": true
+  },
+  {
+   "id": "why",
+   "text": "Keine Außerirdischen. Nur ein Klumpen korrodierter Bronze, und griechisches Genie."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "1901: sponge divers recover finds from the Antikythera shipwreck (Roman era, c. 60s BC); May 1902: a gear wheel is noticed in a corroded fragment at the National Archaeological Museum, Athens (Spyridon and Valerios Stais). Linda Hall Library, 'Scientist of the Day' (2024); Wikipedia 'Antikythera mechanism'.",
+  "More than 30 hand-cut bronze gears; nothing comparable built for another thousand years; dated 150–100 BC; tracked sun and moon, predicted eclipses; X-ray tomography 2005–06. Freeth et al. (2006), 'Decoding the ancient Greek astronomical calculator known as the Antikythera Mechanism', Nature 444, 587–591; Live Science (2006); NYT (30 Nov 2006).",
+  "'Oldest known analog computer': IEEE REACH; History.com (2025). 'Some said: aliens' = popular ancient-astronaut claim, no evidence.",
+  "1900: Symi sponge divers (captain Dimitrios Kontos) shelter from a storm at Antikythera; diver Elias Stadiatis reports 'corpses' on the seabed – they were bronze and marble statues; salvage 1900–1901; gear noticed 1902. Inscriptions described as a 'user's guide' (Freeth et al.). Film: 'A Storm at Sea' (Edison, 1900), illustrative, public domain. Map: Sentinel-2 cloudless 2016 by EOX, CC BY 4.0."
+ ]
+}
