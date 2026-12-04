@@ -1,0 +1,28 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "standard",
+ "beats": [
+  {"id": "hook", "text": "The power goes out. Everywhere. What do you lose first?", "speed": 1.05},
+  {"id": "setup", "text": "Experts mapped it for Germany's parliament. Here's what they say happens."},
+  {"id": "minutes", "text": "Minutes: traffic lights die. Mobile networks jam."},
+  {"id": "hours", "text": "Hours: water pumps stop. Backup power starts running dry."},
+  {"id": "reveal", "text": "After twenty-four hours, health care is badly hit. Within days, the shelves are empty.", "key": true},
+  {"id": "why", "text": "By the end of week one, it's a national catastrophe. Do you have water for three days?"},
+  {"id": "end", "text": "Not just you."}
+ ],
+ "sources": [
+  "Deutscher Bundestag, Drucksache 17/5672 (27.04.2011): TAB report 'Gefährdung und Verletzbarkeit moderner Gesellschaften – am Beispiel eines großräumigen und langandauernden Ausfalls der Stromversorgung' (Petermann et al.). Scenario: outage of at least two weeks across several federal states. Intersections blocked right after the outage; mobile base stations overloaded within minutes; water supply cannot run without power after a very short time, emergency power designed for a few hours at most; central backup power exhausted after a few hours or days; health care significantly impaired after 24 hours; shelves empty within a few days; national catastrophe at the latest by the end of the first week.",
+  "Timing on screen within the study's ranges is schematic (e.g. 'a few hours' shown as about 4 hours)."
+ ],
+ "claims": [
+  {"beat": "setup", "say": "experts for Germany's parliament (TAB 2011)", "src": "Bundestag Drucksache 17/5672", "url": "https://dserver.bundestag.de/btd/17/056/1705672.pdf", "accessed": "2026-12-03"},
+  {"beat": "minutes", "say": "intersections blocked at once; mobile overloaded within minutes", "src": "Bundestag Drucksache 17/5672", "url": "https://dserver.bundestag.de/btd/17/056/1705672.pdf", "accessed": "2026-12-03"},
+  {"beat": "hours", "say": "water stops after very short time; backup power few hours or days", "src": "Bundestag Drucksache 17/5672", "url": "https://dserver.bundestag.de/btd/17/056/1705672.pdf", "accessed": "2026-12-03"},
+  {"beat": "reveal", "say": "after 24 h health care significantly impaired; shelves empty within a few days", "src": "Bundestag Drucksache 17/5672", "url": "https://dserver.bundestag.de/btd/17/056/1705672.pdf", "accessed": "2026-12-03"},
+  {"beat": "why", "say": "national catastrophe by end of first week", "src": "Bundestag Drucksache 17/5672", "url": "https://dserver.bundestag.de/btd/17/056/1705672.pdf", "accessed": "2026-12-03"},
+  {"beat": "why", "say": "water for three days (question to viewer)", "src": "question", "url": "https://dserver.bundestag.de/btd/17/056/1705672.pdf", "accessed": "2026-12-03"}
+ ]
+}
