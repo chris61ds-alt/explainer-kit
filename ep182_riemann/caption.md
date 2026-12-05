@@ -11,7 +11,7 @@ The catch: the human-readable explanation is still a draft, with key steps resti
 
 Should a proof count if no human understands it? A) yes, the computer checked it B) only once humans get it C) not until it's peer-reviewed 👇
 
-Not just you (The proof is not yet published in a journal or recognised by the Clay Institute. Status as of 28 Nov 2026; this is a developing story. Disclosure: this reel's script was written with Claude, the AI named in it.)
+Not just you (The proof is not yet published in a journal or recognised by the Clay Institute. Status as of 5 Dec 2026: on 4 Dec, the Clay Institute welcomed the claim but stressed a deliberately unhurried evaluation. This is a developing story. Disclosure: this reel's script was written with Claude, the AI named in it.)
 
 Source: Riemann (1859), "Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse"; Anthropic (10 Aug 2026); M. Rubinstein, verification log, University of Waterloo (21–26 Nov 2026); TechCrunch (11 Aug 2026). Picture: Bernhard Riemann, 1863, public domain (via Wikimedia Commons). Satellite map: Sentinel-2 cloudless 2016 by EOX, CC BY 4.0
 Voice: Kyutai Pocket TTS (alba), CC BY 4.0
