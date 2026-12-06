@@ -5,27 +5,77 @@
  "format": "v2",
  "kind": "standard",
  "beats": [
-  {"id": "hook", "text": "Your phone has been around the world. Watch it come apart.", "speed": 1.05},
-  {"id": "setup", "text": "Each line is one part, flying back to where it began."},
-  {"id": "metals", "text": "Three in four tonnes of mined cobalt come from Congo. About eighty-five percent of rare earths are refined in China."},
-  {"id": "reveal", "text": "And the chip? Nine in ten of the most advanced, estimates say, come from Taiwan.", "key": true},
-  {"id": "why", "text": "They are printed by machines only one Dutch company can build. One country, one island, one company. All in your pocket."},
-  {"id": "end", "text": "Not just you."}
+  {
+   "id": "hook",
+   "text": "Your phone probably flew in from China. That was only the last stop.",
+   "speed": 1.05
+  },
+  {
+   "id": "chip",
+   "text": "Rewind. Nine in ten top chips are made in Taiwan, estimates say."
+  },
+  {
+   "id": "machine",
+   "text": "They're printed by machines only one Dutch company builds. Each one fills three cargo jets."
+  },
+  {
+   "id": "cobalt",
+   "text": "And the battery? Three in four tonnes of cobalt are dug in Congo, trucked two thousand kilometres, then shipped."
+  },
+  {
+   "id": "why",
+   "text": "One island. One company. One country. Cut one thread, and phones everywhere could stall.",
+   "key": true
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
  ],
  "sources": [
-  "USGS Mineral Commodity Summaries 2026, Cobalt: Congo (Kinshasa) about 73% of world mined cobalt in 2025 (estimate).",
-  "IEA Global Critical Minerals Outlook 2026: top supplier (China) share of rare earth refining fell from over 90% (2023) to 85% (2025).",
-  "Industry estimates (EE Times Asia 2026: ~92% of logic chips at 5 nm and below made in Taiwan; others ~90%). Spoken as 'nine in ten, estimates say'.",
-  "ASML is the sole supplier of EUV lithography machines (ASML annual report / Wikipedia; CNBC).",
-  "USGS MCS 2026, Lithium: Australia largest producer in 2025 (92,000 t). Shown on screen only.",
-  "Routes on the globe: schematic. Every phone model uses different suppliers; 5 countries shown of many."
+  "Counterpoint Research: China, India and Vietnam made over 90% of smartphones in 2025, India about 20%; China the largest base (our arithmetic: roughly 60%) -> 'probably from China'.",
+  "Flexport: iPhones are shipped from China by air, not by sea (cost of capital of a container at sea for a month).",
+  "Industry estimates: about 9 in 10 of the most advanced logic chips (5 nm and below) are made in Taiwan (EE Times Asia 2026: ~92%; others ~90%).",
+  "ASML: sole supplier of EUV lithography machines; one system ships in about 40 containers, 20 trucks and 3 cargo aircraft (ASML via DHL, Asia Times, igor'sLAB).",
+  "USGS Mineral Commodity Summaries 2026, Cobalt: Congo about 73% of world mined cobalt in 2025 (estimate).",
+  "Fastmarkets / AFP: cobalt hydroxide is trucked about 2,000 km from Katanga to Dar es Salaam (or to Durban) and shipped to China; SMM: Durban to China usually about two months.",
+  "Earth imagery: NASA Blue Marble and Black Marble (public domain). Routes and vehicles are schematic."
  ],
  "claims": [
-  {"beat": "hook", "say": "phone parts come from many countries (supply chain)", "src": "USGS MCS 2026; IEA 2026", "url": "https://pubs.usgs.gov/publication/mcs2026", "accessed": "2026-12-04"},
-  {"beat": "setup", "say": "one line = one part (schematic)", "src": "schematic", "url": "https://pubs.usgs.gov/publication/mcs2026", "accessed": "2026-12-04"},
-  {"beat": "metals", "say": "three in four = 73% of mined cobalt, Congo, 2025", "src": "USGS MCS 2026 Cobalt", "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cobalt.pdf", "accessed": "2026-12-04"},
-  {"beat": "metals", "say": "85% of rare earth refining, top supplier China, 2025", "src": "IEA Global Critical Minerals Outlook 2026", "url": "https://www.iea.org/news/supply-concentration-export-restrictions-and-declining-investment-put-critical-mineral-security-at-risk", "accessed": "2026-12-04"},
-  {"beat": "reveal", "say": "nine in ten most advanced chips made in Taiwan (~90-92%, estimates)", "src": "EE Times Asia 2026; Motley Fool via AOL", "url": "https://www.eetasia.com/?p=73201", "accessed": "2026-12-04"},
-  {"beat": "why", "say": "one Dutch company (ASML) builds the EUV machines; one country/island/company recap", "src": "CNBC; Wikipedia ASML", "url": "https://www.cnbc.com/2022/03/23/inside-asml-the-company-advanced-chipmakers-use-for-euv-lithography.html", "accessed": "2026-12-04"}
+  {
+   "beat": "hook",
+   "say": "phones mostly made in China (largest base) and flown to markets",
+   "src": "Counterpoint 2025; Flexport",
+   "url": "https://www.flexport.com/blog/does-apple-ship-iphones-by-air-or-sea/",
+   "accessed": "2026-12-06"
+  },
+  {
+   "beat": "chip",
+   "say": "nine in ten most advanced chips made in Taiwan (~90-92%, estimates)",
+   "src": "EE Times Asia 2026",
+   "url": "https://www.eetasia.com/?p=73201",
+   "accessed": "2026-12-04"
+  },
+  {
+   "beat": "machine",
+   "say": "one Dutch company (ASML) builds EUV machines; one system = 3 cargo aircraft, 20 trucks, 40 containers",
+   "src": "ASML via igor'sLAB / Asia Times",
+   "url": "https://asiatimes.com/2021/09/the-150mn-machine-that-is-changing-the-world/",
+   "accessed": "2026-12-06"
+  },
+  {
+   "beat": "cobalt",
+   "say": "three in four = 73% of mined cobalt, Congo 2025; trucked ~2,000 km to Dar es Salaam, then shipped",
+   "src": "USGS MCS 2026; AFP/Taipei Times; Fastmarkets",
+   "url": "https://www.taipeitimes.com/News/world/archives/2022/03/11/2003774596",
+   "accessed": "2026-12-06"
+  },
+  {
+   "beat": "why",
+   "say": "one island / one company / one country recap; disruption could stall phone production (HBR: 10-day fab disruption ripples ~1 year, via FedEx)",
+   "src": "FedEx citing HBR",
+   "url": "https://www.fedex.com/en-jp/business-insights/sme/ship-semiconductors-cross-border-logistics.html",
+   "accessed": "2026-12-06"
+  }
  ]
 }

@@ -1,10 +1,11 @@
 {
  "sources": [
-  "USGS Mineral Commodity Summaries 2026, Cobalt: Congo (Kinshasa) about 73% of world mined cobalt in 2025 (estimate).",
-  "IEA Global Critical Minerals Outlook 2026: top supplier (China) share of rare earth refining fell from over 90% (2023) to 85% (2025).",
-  "Industry estimates (EE Times Asia 2026: ~92% of logic chips at 5 nm and below made in Taiwan; others ~90%). Spoken as 'nine in ten, estimates say'.",
-  "ASML is the sole supplier of EUV lithography machines (ASML annual report / Wikipedia; CNBC).",
-  "USGS MCS 2026, Lithium: Australia largest producer in 2025 (92,000 t). Shown on screen only.",
-  "Routes on the globe: schematic. Every phone model uses different suppliers; 5 countries shown of many."
+  "Counterpoint Research: China, India and Vietnam made over 90% of smartphones in 2025, India about 20%; China the largest base (our arithmetic: roughly 60%) -> 'probably from China'.",
+  "Flexport: iPhones are shipped from China by air, not by sea (cost of capital of a container at sea for a month).",
+  "Industry estimates: about 9 in 10 of the most advanced logic chips (5 nm and below) are made in Taiwan (EE Times Asia 2026: ~92%; others ~90%).",
+  "ASML: sole supplier of EUV lithography machines; one system ships in about 40 containers, 20 trucks and 3 cargo aircraft (ASML via DHL, Asia Times, igor'sLAB).",
+  "USGS Mineral Commodity Summaries 2026, Cobalt: Congo about 73% of world mined cobalt in 2025 (estimate).",
+  "Fastmarkets / AFP: cobalt hydroxide is trucked about 2,000 km from Katanga to Dar es Salaam (or to Durban) and shipped to China; SMM: Durban to China usually about two months.",
+  "Earth imagery: NASA Blue Marble and Black Marble (public domain). Routes and vehicles are schematic."
  ]
 }
