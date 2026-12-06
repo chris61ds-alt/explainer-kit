@@ -1,0 +1,31 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "standard",
+ "beats": [
+  {"id": "hook", "text": "The metals in your phone and car are dug up all over the world. Watch where they sail.", "speed": 1.05},
+  {"id": "copper", "text": "Chile digs copper. About two thirds of its ore exports cross the Pacific to China."},
+  {"id": "lithium", "text": "Australia digs lithium. Ninety-four percent of that rock ships to China too."},
+  {"id": "cobalt", "text": "Congo digs cobalt. Trucked to the coast, then shipped to China."},
+  {"id": "reveal", "text": "China digs little copper or cobalt. Yet it refines nineteen of twenty key minerals, the IEA says.", "key": true},
+  {"id": "why", "text": "The world digs. One country cooks."},
+  {"id": "end", "text": "Not just you."}
+ ],
+ "sources": [
+  "Cochilco via Reuters/Mining Weekly (Sept 2026): Chile produced about 23% of the world's copper concentrate in 2025; about two-thirds of its concentrate exports go to China.",
+  "UNCTAD Global Trade Update (May 2025): China accounted for 60% of global imports of copper ores and concentrates in 2023.",
+  "Argus Media, Australian Bureau of Statistics via Global Trade Tracker: close to 94% of Australia's spodumene went to China in H1 2025.",
+  "USGS MCS 2026 (Congo ~73% of mined cobalt, 2025); AFP / Fastmarkets: cobalt hydroxide trucked ~2,000 km to Dar es Salaam or Durban and shipped to China.",
+  "IEA Global Critical Minerals Outlook 2026: China is the leading refiner for 19 of 20 strategic minerals, average share about 70% (lithium ~71-74%, cobalt ~75-76%, copper just under 50%).",
+  "Earth imagery: NASA Blue Marble and Black Marble (public domain). Routes, ships and the outward flows are schematic."
+ ],
+ "claims": [
+  {"beat": "hook", "say": "metals mined worldwide (Chile, Australia, Congo) shipped by sea", "src": "UNCTAD 2025; Argus; Fastmarkets", "url": "https://unctad.org/system/files/official-document/ditcinf2025d2.pdf", "accessed": "2026-12-06"},
+  {"beat": "copper", "say": "about two thirds of Chile's copper concentrate exports go to China", "src": "Cochilco via Mining Weekly / Reuters, 2026-09-08", "url": "https://www.miningweekly.com/article/chile-should-improve-copper-smelters-before-building-more-cochilco-says-2026-09-08", "accessed": "2026-12-06"},
+  {"beat": "lithium", "say": "close to 94% of Australia's spodumene exported to China, H1 2025", "src": "Argus Media (ABS via GTT)", "url": "https://www.argusmedia.com/zh/news-and-insights/latest-market-news/2745299-australia-s-lithium-loadings-hit-2025-peak-in-september", "accessed": "2026-12-06"},
+  {"beat": "cobalt", "say": "Congo cobalt trucked to Dar es Salaam/Durban, shipped to China", "src": "AFP via Africanews; Fastmarkets; USGS MCS 2026", "url": "https://www.africanews.com/2022/03/09/drc-cobalt-copper-cross-border-transport-nightmare//", "accessed": "2026-12-06"},
+  {"beat": "reveal", "say": "China leading refiner for 19 of 20 strategic minerals (IEA GCMO 2026)", "src": "IEA Global Critical Minerals Outlook 2026", "url": "https://www.mappr.co/critical-minerals-rare-earths-by-country/", "accessed": "2026-12-06"}
+ ]
+}

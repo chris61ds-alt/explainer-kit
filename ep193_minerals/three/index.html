@@ -1,0 +1,245 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- No. 193 "Dig anywhere, refine in China": three.js scene for the picture band (1080x710), rendered frame by frame via renderAt(t).
+     Earth imagery: NASA Blue Marble / Black Marble (public domain). three.js: MIT (vendor/LICENSE-three.txt). Routes and vehicles are schematic. -->
+<style>
+@font-face{font-family:RB;src:url(Roboto-Black.woff)}
+@font-face{font-family:RM;src:url(roboto-mono-latin-500.woff)}
+html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W = 1080, H = 710;
+const C = await (await fetch('cues.json')).json();
+await Promise.all([new FontFace('RB', 'url(Roboto-Black.woff)').load().then(f => document.fonts.add(f)),
+                   new FontFace('RM', 'url(roboto-mono-latin-500.woff)').load().then(f => document.fonts.add(f))]);
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100);
+
+// ---------- helpers ----------
+const D2R = Math.PI / 180;
+const v = (lo, la, r = 1) => new THREE.Vector3(r * Math.cos(la * D2R) * Math.sin(lo * D2R), r * Math.sin(la * D2R), r * Math.cos(la * D2R) * Math.cos(lo * D2R));
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0));
+const glow = (hex, k = 1.6) => new THREE.Color(hex).multiplyScalar(k);
+
+// ---------- earth ----------
+const TL = new THREE.TextureLoader();
+const day = TL.load('tex/earth-blue-marble.jpg'), night = TL.load('tex/earth-night.jpg');
+[day, night].forEach(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; });
+const sunU = {value: new THREE.Vector3(1, .3, .5).normalize()};
+const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 192), new THREE.ShaderMaterial({
+  uniforms: {day: {value: day}, night: {value: night}, sun: sunU, dim: {value: 1}},
+  vertexShader: `varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader: `uniform sampler2D day,night;uniform vec3 sun;uniform float dim;varying vec2 vUv;varying vec3 vN;varying vec3 vV;
+  void main(){float d=dot(vN,sun);float k=smoothstep(-.18,.22,d);vec3 dc=texture2D(day,vUv).rgb*(.2+.88*max(d,0.));
+  vec3 nc=texture2D(night,vUv).rgb*vec3(1.6,1.25,.85)*1.7;vec3 c=mix(nc,dc,k);
+  float fr=pow(1.-max(dot(vN,vV),0.),3.);c+=vec3(.25,.55,1.)*fr*(.2+.8*k);
+  vec3 h=normalize(sun+vV);gl_FragColor=vec4(c*dim,1.);}`}));
+earth.rotation.y = -Math.PI / 2; scene.add(earth);
+const atm = new THREE.Mesh(new THREE.SphereGeometry(1.12, 96, 96), new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {sun: sunU},
+  vertexShader: `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader: `uniform vec3 sun;varying vec3 vW;void main(){vec3 d=normalize(vW-cameraPosition);float p=length(cross(d,-cameraPosition));
+  if(p<1.)discard;float g=pow(clamp(1.-(p-1.)/.12,0.,1.),2.6);vec3 n=normalize(cameraPosition+d*dot(-cameraPosition,d));
+  float lit=.35+.65*smoothstep(-.4,.4,dot(n,sun));gl_FragColor=vec4(vec3(.3,.6,1.)*g*lit*.6,1.);}`}));
+scene.add(atm);
+{ const g = new THREE.BufferGeometry(), p = []; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 3000; i++) { const q = new THREE.Vector3(r() - .5, r() - .5, r() - .5).normalize().multiplyScalar(40); p.push(q.x, q.y, q.z); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({size: .07, color: 0x8899bb}))); }
+const sunLight = new THREE.DirectionalLight(0xffffff, 2.6); scene.add(sunLight); scene.add(new THREE.AmbientLight(0x8090b0, .9));
+
+// ---------- text sprites ----------
+function label(text, color = '#ffffff', size = 46) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = `${size}px RM`;
+  const w = Math.ceil(x.measureText(text).width) + 40; c.width = w; c.height = size + 30;
+  x.font = `${size}px RM`; x.fillStyle = 'rgba(5,8,16,.72)'; x.fillRect(0, 0, w, c.height);
+  x.fillStyle = color; x.fillRect(0, 0, 8, c.height); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(text, 22, c.height / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, transparent: true}));
+  s.userData.aspect = w / c.height; s.center.set(0, -.6); s.renderOrder = 10; scene.add(s); return s;
+}
+
+// ---------- places ----------
+const P = {CHL: [-69.07, -24.27], AUS: [118.9, -21.0], KOL: [25.47, -10.71], HUB: [119.5, 31.5]};
+const NODES = {};
+function node(key, color, text, pos = null) {
+  pos = pos || v(...P[key], 1.0);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, 1, 12, 1, true), new THREE.MeshBasicMaterial({color: glow(color, 2.2), toneMapped: false, transparent: true}));
+  beam.geometry.translate(0, .5, 0); beam.position.copy(pos); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize()); scene.add(beam);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.016, .024, 48), new THREE.MeshBasicMaterial({color: glow(color, 2), transparent: true, side: THREE.DoubleSide, toneMapped: false, depthWrite: false}));
+  ring.position.copy(pos.clone().multiplyScalar(1.002)); ring.lookAt(pos.clone().multiplyScalar(2)); scene.add(ring);
+  // ore heap
+  const heap = new THREE.Mesh(new THREE.ConeGeometry(.02, .016, 24), std(color, .5)); heap.geometry.translate(0, .008, 0);
+  heap.position.copy(pos); heap.quaternion.copy(beam.quaternion); scene.add(heap);
+  const lab = label(text, '#' + new THREE.Color(color).getHexString());
+  NODES[key] = {pos, beam, ring, lab, heap, color: new THREE.Color(color)};
+}
+const CU = 0xff8a3d, LI = 0x9fe6ff, CO = 0x5a8cff, HUBC = 0xff5646;
+// ---------- paths ----------
+function slerpPts(a, b, n, r, lift = 0) {
+  const A = a.clone().normalize(), B = b.clone().normalize(), om = A.angleTo(B), out = [];
+  for (let i = 0; i <= n; i++) { const s = i / n; const p = om < 1e-6 ? A.clone() :
+      A.clone().multiplyScalar(Math.sin((1 - s) * om) / Math.sin(om)).add(B.clone().multiplyScalar(Math.sin(s * om) / Math.sin(om)));
+    out.push(p.normalize().multiplyScalar(r * (1 + lift * Math.sin(Math.PI * s)))); }
+  return out;
+}
+const air = (a, b, lift) => { const A = v(...a), B = v(...b); return slerpPts(A, B, 160, 1.003, lift ?? (.08 + .3 * A.angleTo(B) / Math.PI)); };
+function poly(wps, r) { let out = []; for (let i = 0; i < wps.length - 1; i++) { const seg = slerpPts(v(...wps[i]), v(...wps[i + 1]), 24, r); out = out.concat(i ? seg.slice(1) : seg); } return out; }
+const ROAD = [[25.47, -10.71], [27.48, -11.66], [27.80, -12.25], [28.68, -13.96], [31.45, -11.83], [32.77, -9.30], [33.46, -8.90], [35.69, -7.77], [37.66, -6.82], [39.28, -6.82]];
+const SEA = [[39.5, -6.8], [45, -8.5], [58, -4], [72, 2], [80.5, 5.0], [90, 6.0], [95.0, 6.8], [98.5, 4.8], [101.5, 2.4], [104.2, 1.2], [107.5, 5.5], [111, 11], [114.5, 17], [118.5, 22.5], [121.2, 27], [121.8, 29.9]];
+
+class Route {
+  constructor(pts, color, kind, radius = .0042) {
+    this.pts = pts; this.kind = kind; this.curve = new THREE.CatmullRomCurve3(pts); this.base = new THREE.Color(color);
+    if (kind === 'sea') {
+      const n = 140; this.n = n; this.mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.0045, 8, 8), new THREE.MeshBasicMaterial({color: glow(color, 1.8), toneMapped: false}), n);
+      const m = new THREE.Matrix4(); for (let i = 0; i < n; i++) { m.makeTranslation(this.curve.getPointAt(i / (n - 1)).multiplyScalar(1.002)); this.mesh.setMatrixAt(i, m); }
+      this.mesh.count = 0;
+    } else {
+      this.geo = new THREE.TubeGeometry(this.curve, Math.max(60, pts.length * 2), radius, 8);
+      this.mesh = new THREE.Mesh(this.geo, new THREE.MeshBasicMaterial({color: glow(color, kind === 'road' ? 1.9 : 1.6), toneMapped: false, transparent: true}));
+      this.geo.setDrawRange(0, 0);
+    }
+    scene.add(this.mesh);
+  }
+  set(p, bright = 1, color = null) {           // p: drawn fraction 0..1
+    const col = (color ? color.clone() : this.base.clone()).multiplyScalar((this.kind === 'sea' ? 1.8 : 1.6) * bright);
+    this.mesh.material.color.copy(col); this.mesh.visible = p > 0 && bright > .01;
+    if (this.kind === 'sea') this.mesh.count = Math.floor(this.n * clamp(p));
+    else { const n = this.geo.index.count; this.geo.setDrawRange(0, Math.floor(n * clamp(p) / 6) * 6); }
+  }
+  at(p) { return this.curve.getPointAt(clamp(p)); }
+  tan(p) { return this.curve.getTangentAt(clamp(p, .0005, .9995)); }
+}
+// ---------- vehicles (simple low-poly, schematic, oversized) ----------
+const std = (c, e = 0) => new THREE.MeshStandardMaterial({color: c, roughness: .45, metalness: .1, emissive: c, emissiveIntensity: e});
+function makePlane(s) {
+  const g = new THREE.Group(), white = std(0xdfe3ea, .08), grey = std(0x7d8798, .05);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .9, 6, 16), white); body.rotation.x = Math.PI / 2; g.add(body);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.1, .03, .26), grey); wing.position.set(0, -.02, .05); g.add(wing);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(.42, .025, .14), grey); tail.position.set(0, .02, -.5); g.add(tail);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(.025, .24, .18), grey); fin.position.set(0, .14, -.5); g.add(fin);
+  for (const x of [-.3, .3]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .2, 10), grey); e.rotation.x = Math.PI / 2; e.position.set(x, -.08, .12); g.add(e); }
+  g.scale.setScalar(s); scene.add(g); return g;
+}
+function makeTruck(s) {
+  const g = new THREE.Group();
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(.32, .34, .3), std(0xff8a28, .35)); cab.position.set(0, .17, .62); g.add(cab);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(.36, .4, .95), std(0xe8e8ec, .2)); box.position.set(0, .22, 0); g.add(box);
+  for (const z of [-.3, .25, .62]) for (const x of [-.19, .19]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .06, 12), std(0x202228)); w.rotation.z = Math.PI / 2; w.position.set(x, .06, z); g.add(w); }
+  g.scale.setScalar(s); scene.add(g); return g;
+}
+function makeShip(s) {
+  const g = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(.36, .14, 1.3), std(0x23324a, .2)); hull.position.y = .07; g.add(hull);
+  const bow = new THREE.Mesh(new THREE.ConeGeometry(.18, .3, 4), std(0x23324a, .2)); bow.rotation.x = Math.PI / 2; bow.rotation.z = Math.PI / 4; bow.position.set(0, .07, .78); bow.scale.set(1, 1, .5); g.add(bow);
+  const cols = [0xff5646, 0xffd65a, 0x46c8ff, 0xff8a28, 0xe8e8ec];
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.3, .1, .12), std(cols[(i * 3 + j) % 5], .3)); c.position.set(0, .19 + j * .1, -.45 + i * .11); g.add(c); }
+  const br = new THREE.Mesh(new THREE.BoxGeometry(.3, .22, .12), std(0xf2f4f8, .3)); br.position.set(0, .25, -.58); g.add(br);
+  g.scale.setScalar(s); scene.add(g); return g;
+}
+const tmpM = new THREE.Matrix4(), UP = new THREE.Vector3();
+function place(obj, route, p, roll = 0, side = 0) {
+  const pos = route.at(p), t = route.tan(p); UP.copy(pos).normalize();
+  const x = new THREE.Vector3().crossVectors(UP, t).normalize(), y = new THREE.Vector3().crossVectors(t, x).normalize();
+  tmpM.makeBasis(x, y, t); obj.quaternion.setFromRotationMatrix(tmpM); obj.rotateZ(roll);
+  obj.position.copy(pos).add(x.multiplyScalar(side)).add(UP.multiplyScalar(.004));
+}
+const AIRW = (a, b, lift) => air(a, b, lift);
+const SEA_CL = [[-70.6, -23.6], [-80, -20], [-110, -12], [-140, -2], [-170, 8], [165, 18], [140, 26], [126, 30.5], [121.9, 31.0]];
+const SEA_AU = [[118.6, -20.0], [117, -14], [115.8, -8.9], [118.3, -2], [119.8, 6], [118.8, 13], [119.5, 19], [122, 26], [122.2, 30.4]];
+const R_CU = new Route(poly(SEA_CL, 1.0), CU, 'sea'); R_CU.n = 0;
+const R_LI = new Route(poly(SEA_AU, 1.0), LI, 'sea');
+const R_ROAD = new Route(poly(ROAD, 1.0035), CO, 'road', .0036);
+const R_CO = new Route(poly(SEA, 1.0), CO, 'sea');
+const OUT = [[9, 50], [-87, 41], [139, 36], [77, 22], [-46, -23]].map(d => new Route(air(P.HUB, d, .22), 0xffffff, 'air', .0035));
+
+// the long Pacific route needs more wake dots
+scene.remove(R_CU.mesh); { const n = 300, r = R_CU; r.n = n; r.mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.0045, 8, 8), new THREE.MeshBasicMaterial({color: glow(CU, 1.8), toneMapped: false}), n);
+  const m = new THREE.Matrix4(); for (let i = 0; i < n; i++) { m.makeTranslation(r.curve.getPointAt(i / (n - 1)).multiplyScalar(1.002)); r.mesh.setMatrixAt(i, m); } r.mesh.count = 0; scene.add(r.mesh); }
+node('CHL', CU, 'CHILE · COPPER'); node('AUS', LI, 'AUSTRALIA · LITHIUM'); node('KOL', CO, 'CONGO · COBALT'); node('HUB', HUBC, 'CHINA · REFINING');
+const HIDE = {CHL: C.S_LI, AUS: C.S_CO, KOL: C.S_REV, HUB: 99};
+for (const k in NODES) NODES[k].hide = HIDE[k];
+function tintShip(g, col) { g.traverse(o => { if (o.isMesh && o.position.y > .15 && o.geometry.parameters && o.geometry.parameters.height < .12) { o.material = std(col, .35); } }); return g; }
+const shipsCU = [0, 1, 2].map(() => tintShip(makeShip(.05), CU)), shipsLI = [0, 1, 2].map(() => tintShip(makeShip(.05), LI));
+const truck = makeTruck(.04), shipCO = tintShip(makeShip(.05), CO);
+const hubGlow = new THREE.Mesh(new THREE.SphereGeometry(.05, 32, 32), new THREE.MeshBasicMaterial({color: glow(HUBC, 1.6), toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+hubGlow.position.copy(v(...P.HUB, 1.0)); scene.add(hubGlow);
+
+// ---------- camera path: (t, lon, lat, dist) ----------
+const K = [[0, -72, -22, 2.0], [.95, 25, -11, 2.2], [1.95, 116, -20, 2.4], [C.WORLD + .2, 112, -10, 2.9], [C.SAIL + .4, 108, -6, 3.2],
+  [C.CHILE + .7, -150, -2, 4.1], [C.PACIFIC, -175, 10, 3.6], [C.E_COP + .1, 150, 20, 3.5],
+  [C.AUS + .6, 120, -14, 2.8], [C.NINETY + .5, 119, -2, 2.9], [C.E_LI + .1, 121, 18, 3.1],
+  [C.CONGO + .6, 30, -9, 2.5], [C.SHIPPED + .3, 55, -6, 3.2], [C.E_CO + .2, 95, 8, 3.6],
+  [C.YET, 116, 30, 2.4], [C.E_REV, 117, 30, 2.3], [C.DIGS, 85, 14, 3.9], [C.TOTAL, 85, 14, 4.1]];
+function camAt(t) {
+  if (t <= K[0][0]) return K[0].slice(1);
+  for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if (t < b[0]) { const k = ease((t - a[0]) / (b[0] - a[0])); let lo2 = b[1]; while (lo2 - a[1] > 180) lo2 -= 360; while (a[1] - lo2 > 180) lo2 += 360; return [a[1] + (lo2 - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k]; } }
+  return K[K.length - 1].slice(1);
+}
+// ---------- post ----------
+const comp = new EffectComposer(renderer); comp.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .6, .45, .93); comp.addPass(bloom); comp.addPass(new OutputPass());
+
+function showNode(key, t, t0, red = null, fade = 1) {
+  const n = NODES[key], k = ease(prog(t, t0, t0 + .5));
+  const col = red !== null ? n.color.clone().lerp(new THREE.Color(0xff3428), red) : n.color;
+  const cs = clamp(cam.position.length() / 3, .55, 1.3); n.beam.visible = k > 0; n.beam.scale.set(1.6 * cs, .05 * k * (1 + .6 * (red || 0)), 1.6 * cs); n.beam.material.color.copy(col.clone().multiplyScalar(2.2 * fade));
+  const q = Math.max(0, t - t0), ph = (q % 1.4) / 1.4; n.ring.visible = k > 0; n.ring.scale.setScalar(cs * (1 + 2.5 * ph));
+  n.ring.material.color.copy(col.clone().multiplyScalar(2 * fade)); n.ring.material.opacity = (1 - ph) * k;
+  n.heap.visible = k > 0; n.heap.scale.setScalar(cs * (.3 + .7 * k));
+  const facing = clamp((n.pos.clone().normalize().dot(cam.position.clone().normalize()) - .15) / .15);
+  const lab = n.lab; const lk = k * facing * (1 - prog(t, n.hide - .3, n.hide)); lab.visible = lk > 0; lab.material.opacity = lk;
+  const d = cam.position.distanceTo(n.pos), h = .03 * d; lab.scale.set(h * lab.userData.aspect, h, 1);
+  lab.position.copy(n.pos.clone().multiplyScalar(1.02));
+}
+
+window.renderAt = (t) => {
+  const [lo, la, dist] = camAt(t);
+  cam.position.copy(v(lo, la, dist)); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0);
+  const sd = v(lo - 50, la + 18, 1).normalize(); sunU.value.copy(sd); sunLight.position.copy(sd.clone().multiplyScalar(10));
+  const all = ease(prog(t, C.S_WHY - .2, C.S_WHY + .5));
+  // mines pop during the spin
+  showNode('CHL', t, -.5); showNode('KOL', t, .7); showNode('AUS', t, 1.7);
+  showNode('HUB', t, C.YET - .6, null, 1);
+  // copper convoy across the Pacific
+  const eo = x => 1 - Math.pow(1 - x, 1.6);
+  const pcu = (i) => eo(prog(t, C.WORLD + i * .45, C.E_COP + .3 + i * .45));
+  R_CU.set(Math.max(pcu(0), all));
+  const vs = clamp(dist / 2.4, 1, 2); shipsCU.forEach((s, i) => { const p = pcu(i); s.visible = p > 0 && p < .995; s.scale.setScalar(.05 * vs); if (s.visible) place(s, R_CU, p); });
+  // lithium convoy from Western Australia
+  const pli = (i) => eo(prog(t, C.WORLD + .05 + i * .4, C.E_LI + i * .4));
+  R_LI.set(Math.max(pli(0), all));
+  shipsLI.forEach((s, i) => { const p = pli(i); s.visible = p > 0 && p < .995; s.scale.setScalar(.05 * vs); if (s.visible) place(s, R_LI, p); });
+  // cobalt: a slow truck, then a ship
+  const pr = prog(t, C.WATCH + .1, C.SHIPPED - .05), prE = ease(prog(t, C.TRUCKED - .2, C.SHIPPED - .05));
+  const ptr = .25 * pr * (t < C.TRUCKED - .2 ? 1 : 0) + (t >= C.TRUCKED - .2 ? .25 * prog(C.TRUCKED - .2, C.WATCH + .1, C.SHIPPED - .05) + (1 - .25 * prog(C.TRUCKED - .2, C.WATCH + .1, C.SHIPPED - .05)) * prE : 0);
+  R_ROAD.set(Math.max(ptr, all));
+  truck.visible = ptr > 0 && ptr < .995; if (truck.visible) place(truck, R_ROAD, ptr);
+  const pco = ease(prog(t, C.SHIPPED - .05, C.S_REV + .6));
+  R_CO.set(Math.max(pco, all));
+  shipCO.scale.setScalar(.05 * vs); shipCO.visible = pco > 0 && pco < .995; if (shipCO.visible) place(shipCO, R_CO, pco);
+  // the hub: grows as cargo arrives, flares on "cooks"
+  const arrive = [pcu(0), pli(0), pco].filter(p => p > .98).length;
+  const flare = Math.max(0, 1 - Math.abs(t - C.COOKS - .1) / .5);
+  const hk = ease(prog(t, C.S_COP + 2, C.S_COP + 2.6));
+  hubGlow.visible = hk > 0; hubGlow.scale.setScalar(hk * (.35 + .12 * arrive + .04 * Math.sin(t * 6) + .9 * flare + .3 * ease(prog(t, C.NINETEEN - .2, C.NINETEEN + .4))));
+  hubGlow.material.opacity = .55;
+  // refined metal flows out (schematic)
+  OUT.forEach((r, i) => r.set(ease(prog(t, C.COOKS - .1 + i * .08, C.COOKS + .9 + i * .08)), .9));
+  comp.render(); return true;
+};
+window.ready = new Promise(r => { THREE.DefaultLoadingManager.onLoad = r; });
+window.ready.then(() => { window.isReady = true; });
+</script></body></html>
