@@ -128,3 +128,6 @@ Dunkle Stile (Terminal, Nacht-3D) sind von Regel 16 ausgenommen: in render.py `S
 
 ### Einplanen ohne Rückfrage (Chris 04.12.2026)
 Fertige Folgen mit verify PASS + rules PASS direkt in den nächsten freien Slot einplanen (pub.sh) und Posting-Liste aktualisieren, ohne vorher zu fragen. Chris danach nur informieren (Termin nennen).
+
+### 3D-Stil (G) über three.js (06.12.2026)
+Für echtes 3D bevorzugt three.js statt Blender: Vorlage `ep192_phone/three/` (index.html mit `renderAt(t)`, `shoot.py all|range a b`, ca. 0,3 s pro Frame bei 1080×710). Zeiten kommen aus `cues.py` → `three/cues.json`; nach jedem TTS/Build die Cues prüfen und Frames neu rendern. Erde: NASA Blue Marble / Black Marble (gemeinfrei). Bilder werden im dunklen Stil helligkeits-vorinvertiert eingefügt. Verkehrswege unterscheidbar zeigen: Luft = hoher Bogen + Flugzeug, Land = Linie am Boden + Lkw, See = gepunktete Spur + Schiff.
