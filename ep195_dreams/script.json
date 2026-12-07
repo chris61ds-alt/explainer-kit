@@ -1,0 +1,162 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "word",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Two strangers fell asleep in two different homes. One of them heard a word the other had spoken, inside his dream. At least, that's what a company claims."
+  },
+  {
+   "id": "stakes",
+   "text": "If it holds, your dreams are no longer a private place. Not even yours."
+  },
+  {
+   "id": "trick",
+   "text": "It all rests on one strange fact. When you dream, your body is paralysed. Except your eyes."
+  },
+  {
+   "id": "first",
+   "text": "So a British researcher made a deal with a lucid dreamer: once you know you're dreaming, look left and right, in a set pattern."
+  },
+  {
+   "id": "out",
+   "text": "One morning, at seven minutes past eight, the pen on the sleep chart drew it. The first message ever sent out of a dream."
+  },
+  {
+   "id": "stanford",
+   "text": "Three years later, a dreamer at Stanford sent the same kind of signal. Lucid dreaming was no longer a story. It was data."
+  },
+  {
+   "id": "but",
+   "text": "But no one had sent a message in. Then, four labs in four countries started talking to dreamers."
+  },
+  {
+   "id": "math",
+   "text": "One dreamer heard: eight minus six. His eyes answered, left, right, twice. Two."
+  },
+  {
+   "id": "count",
+   "text": "Six dreamers answered twenty-nine questions correctly, while still asleep."
+  },
+  {
+   "id": "awake",
+   "text": "And the brain monitors showed they never woke up. The answers came from inside REM sleep."
+  },
+  {
+   "id": "bold",
+   "text": "Then a California startup tried the boldest step: connect two dreamers to each other."
+  },
+  {
+   "id": "claim",
+   "text": "A computer waited for the first man to go lucid, played him an invented word, and recorded his reply. Later, it played that reply to a woman, dreaming in another home.",
+   "key": true
+  },
+  {
+   "id": "word",
+   "text": "The word was Zhilak. It means nothing, in any human language. That was the point."
+  },
+  {
+   "id": "doubt",
+   "text": "So far, that's the company's own report. Its first journal paper only shows dreamers talking to a machine, in one of three lucid dreams. No one else has repeated it."
+  },
+  {
+   "id": "why",
+   "text": "But the door is open, in both directions. And if one dreamer can hear another's word, the next question is: who else is listening?"
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Keith Hearne, 'Keith Hearne's Work on Lucid Dreaming', Lucidity Letter 10 (1991): ocular signalling from a lucid dream worked on 12 April 1975 at 8:07, Department of Psychology, Hull University (dreamer: Alan Worsley). Wikipedia 'Lucid dream'.",
+  "Stephen LaBerge, Stanford University: eye-signal verification of lucid dreaming in early 1978 (Institute of Noetic Sciences).",
+  "Konkoly et al., 'Real-time dialogue between experimenters and dreamers during REM sleep', Current Biology 31 (2021) 1417-1427: four independent teams (France, Germany, Netherlands, USA), 36 individuals, correct answers on 29 occasions across 6 individuals; example 'eight minus six' answered 'two' with eye movements (Northwestern / NSF).",
+  "REMspace press release (Business Wire, 8 Oct 2024): server detected first participant's lucid dream, sent a random word in the invented language Remmyo, recorded his reply, later played it to the second participant ('her'); not peer reviewed (IFLScience, The Debrief).",
+  "REMspace team, 'Server-Human Communication in Lucid Dreams', International Journal of Dream Research (accepted Dec 2025, online Jan 2026): one-way or two-way communication with the server in 6 of 18 lucid dreams (33%); experts: dream-to-dream transfer unproven, no independent replication (MNTL 2026).",
+  "Pictures: public-domain paintings and films (Wikimedia Commons); maps EOX Sentinel-2 cloudless 2016 (CC BY 4.0). Eye-signal traces are schematic."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "two people in two homes; word exchanged in lucid dreams (company claim)",
+   "src": "REMspace press release via Business Wire 2024",
+   "url": "https://www.businesswire.com/news/home/20241008878282/en/Breakthrough-from-REMspace-First-Ever-Communication-Between-People-in-Dreams",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "first",
+   "say": "Hearne / Worsley pre-defined eye-movement signal",
+   "src": "Wikipedia: Lucid dream; Hearne 1991",
+   "url": "https://journals.macewan.ca/lucidity/article/view/468",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "out",
+   "say": "12 April 1975, 8:07, Hull: first signal from a lucid dream",
+   "src": "Hearne, Lucidity Letter 1991",
+   "url": "https://journals.macewan.ca/lucidity/article/view/468",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "but",
+   "say": "four labs in four countries, two-way communication",
+   "src": "Konkoly et al. 2021, Current Biology",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8162929/",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "math",
+   "say": "eight minus six answered two with eye movements",
+   "src": "NSF Science Matters; Northwestern",
+   "url": "https://www.nsf.gov/science-matters/scientists-break-through-wall-sleep-untapped-world-dreams",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "count",
+   "say": "29 correct answers across 6 individuals (36 tested)",
+   "src": "Konkoly et al. 2021",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8162929/",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "claim",
+   "say": "random Remmyo word to first lucid dreamer, reply stored, played to second participant",
+   "src": "Business Wire 2024; Project Gromeus",
+   "url": "https://www.gromeus.com/psy/dreams/two-people-exchange-message-while-dreaming-startup-claims/",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "doubt",
+   "say": "communication with server in 6 of 18 lucid dreams (33%)",
+   "src": "IJODR 2026 (REMspace team)",
+   "url": "https://journals.ub.uni-heidelberg.de/index.php/IJoDR/libraryFiles/downloadPublic/951",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "why",
+   "say": "messages into and out of dreams demonstrated; dream-to-dream unproven",
+   "src": "Konkoly 2021; MNTL 2026",
+   "url": "https://www.mntl.world/can-we-enter-the-dreams-of-others/",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "stanford",
+   "say": "Stephen LaBerge, Stanford: eye-signal evidence early 1978 (about three years after Hull 1975)",
+   "src": "Institute of Noetic Sciences: LaBerge 1978, Hearne 1975",
+   "url": "https://noetic.org/blog/exploring-scientific-discovery-lucid-dreaming/",
+   "accessed": "2026-12-07"
+  },
+  {
+   "beat": "word",
+   "say": "the word 'Zhilak', invented Remmyo language",
+   "src": "myelectricsparks / Business Wire",
+   "url": "https://myelectricsparks.com/scientists-claim-first-ever-communication-between-two-people-inside-dreams/",
+   "accessed": "2026-12-07"
+  }
+ ]
+}

@@ -3,8 +3,8 @@ finished episode. Used by build.py; standalone: python3 shared/rulecheck.py epXX
 import json, os, re, sys, json, subprocess
 import numpy as np
 
-LEN = {"standard": (24, 32), "stand": (24, 32), "cliche": (24, 32), "map": (24, 32), "riddle": (24, 34), "pour": (24, 34), "race": (24, 40), "story": (40, 75), "doku": (28, 75), "mystery": (28, 75), "board": (45, 120), "top3": (45, 120), "data": (30, 60)}   # data: remakes of the data reels in the new narration (27.11.2026)                     # doku: Chris 26.11.2026 "zügiger"
-DARK_OK = {"race", "doku", "mystery", "board", "top3", "data"}   # data: remakes keep their original look             # race: provisional (25.11.2026) · doku: dark archive look, Chris OK 26.11.2026
+LEN = {"standard": (24, 32), "stand": (24, 32), "cliche": (24, 32), "map": (24, 32), "riddle": (24, 34), "pour": (24, 34), "race": (24, 40), "story": (40, 75), "doku": (28, 75), "dokulong": (90, 135), "mystery": (28, 75), "board": (45, 120), "top3": (45, 120), "data": (30, 60)}   # data: remakes of the data reels in the new narration (27.11.2026)                     # doku: Chris 26.11.2026 "zügiger"
+DARK_OK = {"race", "doku", "dokulong", "mystery", "board", "top3", "data"}   # data: remakes keep their original look             # race: provisional (25.11.2026) · doku: dark archive look, Chris OK 26.11.2026
 BAND = (470, 1180)
 
 
@@ -22,10 +22,10 @@ def check(ep, mp4, TL):
     cap = open(os.path.join(ep, "caption.md")).read() if os.path.exists(os.path.join(ep, "caption.md")) else ""
     kind = s.get("kind"); beats = {b["id"]: b for b in s["beats"]}; out = []
     def r(n, ok, msg): out.append((n, bool(ok), msg))
-    r("E kind", kind in LEN, f"kind = {kind!r} (standard/stand/cliche/riddle/pour/race/map/story/doku/mystery/board/top3/data)")
+    r("E kind", kind in LEN, f"kind = {kind!r} (standard/stand/cliche/riddle/pour/race/map/story/doku/dokulong/mystery/board/top3/data)")
     r("1 sources", len(s.get("sources", [])) > 0, "sources in script.json")
     hook = beats.get("hook", {}).get("text", "")
-    r("4 hook says you", kind in ("story", "doku", "mystery", "board", "top3") or re.search(r"\byour?\b", hook, re.I), f"hook: {hook[:60]}")
+    r("4 hook says you", kind in ("story", "doku", "dokulong", "mystery", "board", "top3") or re.search(r"\byour?\b", hook, re.I), f"hook: {hook[:60]}")
     for k, b in beats.items():
         if b.get("key"):
             ks = list(TL.T); i = ks.index(k)
@@ -59,15 +59,15 @@ def check(ep, mp4, TL):
         told = re.search(r"\b(believed|were sure|was sure|convinced|claimed|claims|bestseller|newspapers|papers|headlines|crowds|rumou?rs?|guessed|swore|feared|glaubten|überzeugt|behaupteten|Zeitungen|Bestseller)\b", allt, re.I)
         r("M myth told", told and not thin, "the myth as a reaction (who believed it, how strongly, what it set off) – not 'Some said: X.'" + (f" · thin: {thin.group(0)!r}" if thin else ""))
         r("M loop closed", s["beats"][-2]["id"] == "why", "the why beat closes the loop opened in cold")
-    if kind in ("doku", "mystery", "board", "top3"):                             # Vox standards 4 + 5 (28.11.2026)
+    if kind in ("doku", "dokulong", "mystery", "board", "top3"):                             # Vox standards 4 + 5 (28.11.2026)
         keys = [b for b in s["beats"] if b.get("key")]
         r("V4 no answer early", not keys or len(keys) < 2 or TL.T[keys[-1]["id"]]["start"] >= 10.0, "the payoff line (last key beat) never starts in the first 10 s")
         r("V5 real document", "paper_card(" in src or "BoardInsert(" in src or "NewsInsert(" in src, "at least one real document: newspaper clipping, book/study title card or quote card")
     if kind == "board":                                                          # Chris 26.11.2026: "nicht nur Karten"
         r("B cut-aways", "EP.inserts" in src and src.count("Insert(") >= 3, "board mixes in film / pictures / drawings / newspapers (EP.inserts, ≥ 3 kinds or clips)")
-    if kind in ("doku", "mystery", "board", "top3"):                             # doku look (26.11.2026)
+    if kind in ("doku", "dokulong", "mystery", "board", "top3"):                             # doku look (26.11.2026)
         r("D credits", "credit=" in src or os.path.exists(os.path.join(ep, "img", "credits.json")), "every picture has a credit line (title · artist · licence)")
-    if kind in ("story", "doku", "mystery", "board"):                            # rules 19-23 (25.11.2026)
+    if kind in ("story", "doku", "dokulong", "mystery", "board"):                            # rules 19-23 (25.11.2026)
         ids = [b["id"] for b in s["beats"]]
         r("19 cold open first", ids[:1] == ["cold"], "first beat id 'cold' (the climax, not a question)")
         r("20 stakes in 10 s", "stakes" in TL.T and TL.T["stakes"]["start"] < 10, "beat 'stakes' starts within 10 s")
@@ -101,7 +101,7 @@ def check(ep, mp4, TL):
     nb = len(spoken); cap_b = max(6, int(np.ceil(9 * TL.total / 60)))
     x("X4 beats", nb <= cap_b, f"{nb} spoken beats for {TL.total:.0f} s (≤ {cap_b}: ≤ 9 per 60 s)")
     x("X5 caption question", re.search(r"\bA\)[^\n]*\bB\)", cap), "caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script")
-    if kind in ("doku", "mystery", "board", "top3"):
+    if kind in ("doku", "dokulong", "mystery", "board", "top3"):
         x("X6 doku says you", re.search(r"\b(you|your|du|dich|dein|ihr)\b", beats.get("stakes", {}).get("text", ""), re.I), "the stakes beat speaks to the viewer ('you')")
     if re.search(r"\b(Claude|Anthropic)\b", said):
         x("X7 COI disclosure", "Disclosure" in cap and "SCRIPT WRITTEN WITH CLAUDE" in src and "CLAIM" in src,
@@ -130,7 +130,7 @@ def check(ep, mp4, TL):
     out.append(("X10b hook review", okr or no < 184, (f"reviewer {rv.get('score')}/5: {rv.get('why', '')[:80]}" if rv else "hook_review.json missing (fresh reviewer scores the opening ≥ 4/5)")
                 + ("" if okr or not rv else " · score < 4 or hook text changed since review")))
     # V6/V7 (Chris 29.11.2026: "mehr Abwechslung, gerne Zeichnungen, Jahre und Mengen visuell zeigen, mehr Details")
-    if kind in ("doku", "mystery", "board", "top3"):
+    if kind in ("doku", "dokulong", "mystery", "board", "top3"):
         media = {"photo": "Shot(" in src, "map": "MapInsert(" in src, "film": "VideoInsert(" in src,
                  "document": "paper_card(" in src or "BoardInsert(" in src or "NewsInsert(" in src, "drawing": "@sketch" in src or "@lines" in src or "drawing" in src.lower(),
                  "graphic": any(k in src for k in ("year_strip(", "glass_grid(", "Meter(", "compare(", "number_line", "MapInsert(cam"))}
@@ -143,7 +143,7 @@ def check(ep, mp4, TL):
     # ≤ 25 % of runtime. Board format exempt (the wall is the continuous object), data reels have no sources.
     import gc
     EPo = next((o for o in gc.get_objects() if type(o).__name__ in ("DokuEpisode",) and getattr(o, "TL", None) is TL), None)
-    if EPo is not None and kind in ("doku", "mystery"):
+    if EPo is not None and kind in ("doku", "dokulong", "mystery"):
         segs = []; ts = EPo.shot_times(); end_t = TL.total
         for i, sh in enumerate(EPo.shots):
             segs.append([ts[i], ts[i + 1] if i + 1 < len(ts) else end_t, sh.img])   # a drawing ("x@sketch") is its own visual
