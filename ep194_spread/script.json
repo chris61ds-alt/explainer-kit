@@ -1,0 +1,32 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "standard",
+ "beats": [
+  {"id": "hook", "text": "Your hazelnut spread crossed half the world. Watch the jar fill.", "speed": 1.05},
+  {"id": "nuts", "text": "Hazelnuts: almost two in three come from one place, Turkey's Black Sea coast."},
+  {"id": "cocoa", "text": "Cocoa: about half from Ivory Coast and Ghana."},
+  {"id": "palm", "text": "Palm oil: four in five litres from Indonesia and Malaysia."},
+  {"id": "reveal", "text": "Then, in April 2025, frost hit that one coast. The harvest fell by more than a third, the nut council says.", "key": true},
+  {"id": "why", "text": "One coast. One frost. Every jar felt it."},
+  {"id": "end", "text": "Not just you."}
+ ],
+ "sources": [
+  "FreshPlaza (2025): Turkey normally provides almost two-thirds of the world's hazelnut supply (other estimates 56-70%, IndexBox 61% in 2024).",
+  "Kakaoplattform / ICCO: Cote d'Ivoire and Ghana produced 49% of world cocoa in 2024/25.",
+  "UNCTAD Commodities at a Glance (palm oil): Indonesia and Malaysia 82.7% of global palm oil output in 2023.",
+  "Tridge / EastFruit (Aug 2025): spring frost in April 2025 hit hazelnut orchards on Turkey's Black Sea coast; TMO raised purchase prices by over 50%.",
+  "INC (International Nut and Dried Fruit Council) via FreshPlaza (Dec 2025): Turkey 2025/26 crop 500,000 t, down 36% year on year; prices peaked in October 2025 (US$1,790 per 100 kg).",
+  "Earth imagery: NASA Blue Marble and Black Marble (public domain). Routes, ships, the factory pin and the jar are schematic; no brand shown."
+ ],
+ "claims": [
+  {"beat": "hook", "say": "ingredients of hazelnut spread come from several continents (Turkey, West Africa, Southeast Asia)", "src": "FreshPlaza; ICCO; UNCTAD", "url": "https://unctad.org/publication/commodities-glance-palm-oil-trade-crossroads", "accessed": "2026-12-07"},
+  {"beat": "nuts", "say": "almost two in three of world hazelnuts from Turkey (Black Sea coast)", "src": "FreshPlaza 2025", "url": "https://www.freshplaza.com/europe/article/9792232/turkish-hazelnut-production-drops-sending-prices-soaring/", "accessed": "2026-12-07"},
+  {"beat": "cocoa", "say": "Cote d'Ivoire + Ghana = 49% of world cocoa 2024/25", "src": "Kakaoplattform (ICCO data)", "url": "https://kakaoplattform.ch/about-cocoa/cocoa-facts-and-figures", "accessed": "2026-12-07"},
+  {"beat": "palm", "say": "four in five = 82.7% of palm oil output from Indonesia and Malaysia, 2023", "src": "UNCTAD", "url": "https://unctad.org/publication/commodities-glance-palm-oil-trade-crossroads", "accessed": "2026-12-07"},
+  {"beat": "reveal", "say": "April 2025 frost on Black Sea coast; 2025/26 Turkish crop -36% (INC)", "src": "Tridge/EastFruit; INC via FreshPlaza", "url": "https://www.freshplaza.com/africa/article/9787651/turkey-forecasts-36-y-o-y-drop-in-hazelnut-crop/", "accessed": "2026-12-07"},
+  {"beat": "why", "say": "one coast, one frost; prices rose worldwide (TMO price +50%, Oct 2025 peak)", "src": "Tridge; FreshPlaza", "url": "https://www.freshplaza.com/latin-america/article/9847026/turkey-forecasts-56-increase-in-hazelnut-production/", "accessed": "2026-12-07"}
+ ]
+}
