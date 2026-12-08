@@ -132,3 +132,6 @@ Fertige Folgen mit verify PASS + rules PASS direkt in den nächsten freien Slot 
 
 ### 3D-Stil (G) über three.js (06.12.2026)
 Für echtes 3D bevorzugt three.js statt Blender: Vorlage `ep192_phone/three/` (index.html mit `renderAt(t)`, `shoot.py all|range a b`, ca. 0,3 s pro Frame bei 1080×710). Zeiten kommen aus `cues.py` → `three/cues.json`; nach jedem TTS/Build die Cues prüfen und Frames neu rendern. Erde: NASA Blue Marble / Black Marble (gemeinfrei). Bilder werden im dunklen Stil helligkeits-vorinvertiert eingefügt. Verkehrswege unterscheidbar zeigen: Luft = hoher Bogen + Flugzeug, Land = Linie am Boden + Lkw, See = gepunktete Spur + Schiff.
+
+### Animierte Doku (dokulong ohne Archivbilder, 08.12.2026 – Chris: „eher wieder animiert … Erzählfluss im Vordergrund“)
+Vorlage `ep196_dreamads/`: eine durchgehende three.js-Szene (`three/index.html`, 720×1280, hochskaliert) statt Gemälden. `render.py` nutzt `AnimEpisode(DokuEpisode)`: jeder Kamera-Aufbau ist ein „Bild“ (Name aus `cues.SHOTS`, T1–T3 gelten), `name@sketch` zeigt die Szene als Bleistiftzeichnung (V6), Karten/Dokumentkarten/Zahlen-Grafiken wie gewohnt als Overlay. Ein Objekt trägt die ganze Folge (dort: der Schläfer aus Licht + Traumblase). Partikel-Bilder sind groß: `cute.CRF = 27` hält die Datei unter 95 MiB.
