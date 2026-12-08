@@ -102,12 +102,8 @@ def bignum(img, t, t0, t1, text, sub="", y=640, size=260, col=WHITE):
 M8 = Meter([dict(t=C["EIGHT"] - .1, to=8, dur=1.5, label="THE SOUNDSCAPE", unit="HOURS · ALL NIGHT LONG", fmt=lambda v: f"{v:.0f} H", gold=True, **{"from": 0})],
            t_hide=C["PUTAD"] - .45, y=300)
 EP.counter_list = [(C["EIGHT"] - .1, 1.5, 8)]
-PIN = Pin(EP, hook=(0.0, C["DREAMS0"] - .35, .5, .44, .075, .045), payoff=(C["EYES"] - .5, .5, .5, .27, .16), t_end=TL.total,
-          hide=[(T_M0, T_M1), (T_N0, T_N1)])
-
 
 def overlay(img, d, t):
-    PIN.draw(img, t)
     # numbers as pictures: the year jumps, the week counts, the hours, the forty, the proof
     year_strip(img, t, C["S_AD"] - .05, C["FILM"] - .25, 2020, 2021, "ONE YEAR AFTER THE GLOVE", tween=1.0)
     year_strip(img, t, C["S_BAND"] - .05, C["HEADBAND"] - .2, 2021, 2026, "FIVE YEARS LATER", tween=1.2)
