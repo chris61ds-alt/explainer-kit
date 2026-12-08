@@ -1,0 +1,149 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "ninety",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Your dating app says someone is a ninety percent match. On one site, that number was a lie: the real score was thirty. They talked anyway."
+  },
+  {
+   "id": "stakes",
+   "text": "So if an app quietly nudged who you like, who you write to, who you meet, would you even notice?"
+  },
+  {
+   "id": "setup",
+   "text": "The site was OkCupid. In twenty fourteen, its co-founder published a blog post titled, quite literally: We experiment on human beings."
+  },
+  {
+   "id": "how",
+   "text": "Every user answers questions. The site turns them into a match score. The higher the number, the better you should fit."
+  },
+  {
+   "id": "test",
+   "text": "So the team took pairs who really scored thirty percent, and showed them ninety instead."
+  },
+  {
+   "id": "result",
+   "text": "Normally, about one in ten first messages became a conversation. With the fake ninety, it was almost one in six.",
+   "key": true
+  },
+  {
+   "id": "myth",
+   "text": "His conclusion: the mere myth of compatibility works just as well as the truth."
+  },
+  {
+   "id": "told",
+   "text": "Afterwards, the site told everyone their real score."
+  },
+  {
+   "id": "but",
+   "text": "But the site also tried the opposite. One day in twenty thirteen, every photo vanished."
+  },
+  {
+   "id": "blind",
+   "text": "For seven hours, with no faces at all, people replied to first messages forty-four percent more often. Then the photos came back."
+  },
+  {
+   "id": "melt",
+   "text": "Twenty-two hundred conversations that had started blind went quiet, as if someone had switched on the lights at closing time."
+  },
+  {
+   "id": "elo",
+   "text": "Tinder, meanwhile, gave every user a secret desirability score, borrowed from chess rankings. The company says it dropped it in twenty nineteen."
+  },
+  {
+   "id": "now",
+   "text": "And by twenty seventeen, about four in ten American couples met online. For the first time, more than through friends."
+  },
+  {
+   "id": "why",
+   "text": "So next time an app says someone is a ninety percent match, remember: that number might be the reason you liked them. Not the other way round."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Christian Rudder, 'We Experiment On Human Beings!', OkTrends (OkCupid blog), 28 July 2014: pairs with a real 30 % match shown 90 %; first message → conversation (4 messages): ~10 % at real 30 %, ~17 % when shown 90 % (CNN Money, TIME 2014); 'Love Is Blind Day' 15 Jan 2013: photos removed for 7 hours, replies to first messages +44 %, ~2,200 blind conversations faded when photos returned. Users were told the correct match afterwards.",
+  "Austin Carr, Fast Company, Jan 2016: Tinder's internal 'Elo' desirability score (confirmed by CEO Sean Rad); Tinder blog March 2019: Elo is 'outdated', no longer relied on (Engadget).",
+  "Rosenfeld, Thomas, Hausen, PNAS 116(36), 2019: in a nationally representative 2017 US survey ~39 % of heterosexual couples met online; online overtook meeting through friends around 2013.",
+  "All pictures: animation (three.js), schematic. No logos. Percentages on screen are the companies' own reported figures (OkCupid blog), not a peer-reviewed study."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "real 30 % match shown as 90 %",
+   "src": "OkCupid blog 2014 (via TIME)",
+   "url": "https://time.com/3047603/okcupid-oktrends-experiments/",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "setup",
+   "say": "blog post 'We Experiment On Human Beings!', July 2014",
+   "src": "OkCupid blog (archive)",
+   "url": "https://gwern.net/doc/psychology/okcupid/weexperimentonhumanbeings.html",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "test",
+   "say": "pairs with real 30 % shown 90 %",
+   "src": "Good Morning America 2014",
+   "url": "https://goodmorningamerica.com/news/story/okcupid-lied-users-blogged-24747140",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "result",
+   "say": "10 % → 17 % conversations",
+   "src": "CNN Money 28 July 2014",
+   "url": "https://money.cnn.com/2014/07/28/technology/social/okcupid-experiment",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "but",
+   "say": "Love Is Blind Day, 15 Jan 2013",
+   "src": "OkCupid blog (archive)",
+   "url": "https://gwern.net/doc/psychology/okcupid/weexperimentonhumanbeings.html",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "blind",
+   "say": "7 hours, replies +44 %",
+   "src": "Live Science 2014",
+   "url": "https://www.livescience.com/47086-okcupid-manipulates-users-information.html",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "melt",
+   "say": "2,200 blind conversations faded",
+   "src": "Live Science 2014",
+   "url": "https://www.livescience.com/47086-okcupid-manipulates-users-information.html",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "elo",
+   "say": "Tinder Elo desirability score 2016; dropped 2019",
+   "src": "Engadget 2019",
+   "url": "https://www.engadget.com/2019/03/18/tinder-dumps-desirability-scores",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "now",
+   "say": "~39 % of heterosexual couples met online in 2017",
+   "src": "Rosenfeld et al., PNAS 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6731751",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "why",
+   "say": "recap of the 90 % experiment",
+   "src": "OkCupid blog 2014",
+   "url": "https://time.com/3047603/okcupid-oktrends-experiments/",
+   "accessed": "2026-12-08"
+  }
+ ]
+}
