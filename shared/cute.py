@@ -310,7 +310,7 @@ def run(TL, draw_frame, fx_cues, music_gaps=()):
     wav = out.replace(".mp4", ".wav"); build_audio(TL, fx_cues, wav, music_gaps=music_gaps); print("audio ok", flush=True)
     total = int(round(TL.total * FPS))
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                          "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "24", "-preset", "slow",
+                          "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(globals().get("CRF", 24)), "-preset", "slow",
                           "-af", f"loudnorm=I={LOUD}:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.75:level=false", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest",
                           "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     for fr in range(total):

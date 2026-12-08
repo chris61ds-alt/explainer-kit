@@ -1,0 +1,533 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- No. 196 "Inside the dream · Part 2": fully animated three.js film (720x1280, upscaled to 1080x1920), rendered frame by
+     frame via renderAt(t). Everything is schematic: a sleeper made of light, the dream as a bubble of particles, the tools
+     (glove, sound, app, headband) and the "AD" block. No brand logos. three.js: MIT (vendor/LICENSE-three.txt). -->
+<style>
+@font-face{font-family:RB;src:url(Roboto-Black.woff)}
+@font-face{font-family:RM;src:url(roboto-mono-latin-500.woff)}
+html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W = 720, H = 1280;
+const C = await (await fetch('cues.json')).json();
+await Promise.all([new FontFace('RB', 'url(Roboto-Black.woff)').load().then(f => document.fonts.add(f)),
+                   new FontFace('RM', 'url(roboto-mono-latin-500.woff)').load().then(f => document.fonts.add(f))]);
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060b); scene.fog = new THREE.FogExp2(0x05060b, .06);
+const cam = new THREE.PerspectiveCamera(42, W / H, .01, 200);
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0));
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const vl = (a, b, k) => a.clone().lerp(b, k);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GOLD = new THREE.Color(0xdeb25c), WARM = new THREE.Color(0xffe6c4), RED = new THREE.Color(0xe8432a), BLUE = new THREE.Color(0x7fa6ff);
+
+// ---------- glowing point clouds (soft round points, twinkle, alpha) ----------
+function pointsMat(color, size = 6, alpha = 1) {
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {uTime: {value: 0}, uSize: {value: size}, uAlpha: {value: alpha}, uColor: {value: color.clone()}, uGrow: {value: 1}, uBreath: {value: 0}},
+    vertexShader: `attribute float aRand; attribute float aGrow; attribute float aB; uniform float uTime,uSize,uGrow,uBreath; varying float vA;
+      void main(){ vec3 p=position; p.y+=aB*uBreath; p+=0.004*vec3(sin(uTime*1.7+aRand*40.),sin(uTime*1.3+aRand*30.),cos(uTime*1.1+aRand*20.));
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
+        float g=smoothstep(uGrow-.04,uGrow,aGrow); vA=(1.-g)*(.55+.45*sin(uTime*2.3+aRand*60.));
+        gl_PointSize=uSize*(.6+.8*aRand)*(1.-g)/max(.2,-mv.z)*4.2; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uAlpha; varying float vA;
+      void main(){ float d=length(gl_PointCoord-.5); if(d>.5)discard; float a=smoothstep(.5,0.,d); gl_FragColor=vec4(uColor*(.75+.6*a),a*vA*uAlpha*.8); }`});
+}
+function cloud(pts, color, size, alpha = 1, grow = null, breath = null) {
+  const g = new THREE.BufferGeometry(), r = [], gr = [], b = [];
+  pts.forEach((p, i) => { r.push(rnd()); gr.push(grow ? grow[i] : 0); b.push(breath ? breath[i] : 0); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(p => [p.x, p.y, p.z]), 3));
+  g.setAttribute('aRand', new THREE.Float32BufferAttribute(r, 1)); g.setAttribute('aGrow', new THREE.Float32BufferAttribute(gr, 1));
+  g.setAttribute('aB', new THREE.Float32BufferAttribute(b, 1));
+  return new THREE.Points(g, pointsMat(color, size, alpha));
+}
+const ALLPTS = []; function reg(o) { o.traverse(c => { if (c.isPoints) ALLPTS.push(c); }); return o; }
+function ellipsoidPts(n, c, r, shell = .85) {           // points in an ellipsoid shell (body parts)
+  const out = []; for (let i = 0; i < n; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const s = shell + (1 - shell) * rnd();
+    out.push(V(c.x + u.x * r.x * s, c.y + u.y * r.y * s, c.z + u.z * r.z * s)); } return out;
+}
+function capsulePts(n, a, b, r, rr = r) {
+  const out = []; for (let i = 0; i < n; i++) { const k = rnd(); const c = vl(a, b, k); const ang = rnd() * Math.PI * 2, s = .85 + .15 * rnd();
+    out.push(V(c.x + Math.cos(ang) * r * s, c.y + Math.sin(ang) * rr * s, c.z)); } return out;
+}
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.ctx = x; t.userData.canvas = c; return t; }
+const glowTex = canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(.3, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+function glowSprite(color, s, a = 1) { const m = new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending});
+  const sp = new THREE.Sprite(m); sp.scale.setScalar(s); return sp; }
+const basic = (c, k = 1) => new THREE.MeshBasicMaterial({color: c.clone().multiplyScalar(k), toneMapped: false, transparent: true});
+
+// ---------- lights ----------
+scene.add(new THREE.AmbientLight(0x404a68, .5));
+const key = new THREE.DirectionalLight(0xffe2b8, 1.4); key.position.set(-2, 4, 2); scene.add(key);
+const rim = new THREE.PointLight(0xdeb25c, 6, 8, 1.6); scene.add(rim);
+const blueRim = new THREE.DirectionalLight(0x6f8cff, .9); blueRim.position.set(3, 1, -3); scene.add(blueRim);
+
+// ---------- dust in the air (always there, nothing ever stands still) ----------
+{ const p = []; for (let i = 0; i < 1800; i++) p.push(V((rnd() - .5) * 14, (rnd() - .5) * 8, (rnd() - .5) * 14)); scene.add(reg(cloud(p, new THREE.Color(0x8a96c0), 2.2, .45))); }
+
+// =====================================================================================================================
+// THE SLEEPER (the one object that carries the film): lying along z, head at z = -.72, on a bed of light
+// =====================================================================================================================
+function makeSleeper() {
+  const g = new THREE.Group(), pts = [], br = [];
+  const add = (arr, b = 0) => arr.forEach(p => { pts.push(p); br.push(b); });
+  add(ellipsoidPts(1300, V(0, .13, -.72), V(.105, .1, .12)), 0);                // head
+  add(ellipsoidPts(260, V(0, .08, -.6), V(.05, .045, .05)), 0);                 // neck
+  add(ellipsoidPts(1600, V(0, .08, -.33), V(.2, .09, .24), .8), .04);           // chest (breathes)
+  add(ellipsoidPts(900, V(0, .07, -.02), V(.17, .075, .14), .8), .02);          // belly
+  for (const s of [-1, 1]) {
+    add(capsulePts(420, V(.22 * s, .07, -.5), V(.25 * s, .05, -.2), .045, .04), 0);   // upper arm
+    add(capsulePts(360, V(.25 * s, .05, -.2), V(.22 * s, .06, .06), .04, .035), 0);   // forearm
+    add(ellipsoidPts(140, V(.21 * s, .06, .1), V(.04, .02, .055)), 0);               // hand
+  }
+  // blanket: a soft sheet over hips and legs, a little wave in it
+  for (let i = 0; i < 4200; i++) { const x = (rnd() - .5) * .86, z = -.12 + rnd() * 1.05;
+    const body = Math.exp(-Math.pow(x / .2, 2)) * .1 + (Math.abs(x) < .25 ? .04 : 0);
+    const edge = 1 - Math.pow(Math.abs(x) / .43, 6); pts.push(V(x, .035 + body * edge + .012 * Math.sin(z * 14 + x * 9), z)); br.push(.015); }
+  const body = cloud(pts, WARM, 3.2, .95, null, br); body.name = 'body'; g.add(body);
+  // pillow + mattress as faint outlines
+  const pil = cloud(ellipsoidPts(900, V(0, .02, -.75), V(.28, .05, .13), .7), new THREE.Color(0x9aa8d8), 2.4, .5); g.add(pil);
+  const bed = new THREE.LineSegments(new THREE.EdgesGeometry(new RoundedBoxGeometry(1.0, .22, 1.95, 3, .05)), basic(new THREE.Color(0x6b7bb5), .55));
+  bed.position.set(0, -.11, .02); g.add(bed);
+  const mat = new THREE.Mesh(new RoundedBoxGeometry(.98, .2, 1.93, 3, .05), new THREE.MeshStandardMaterial({color: 0x0d1020, roughness: .9}));
+  mat.position.copy(bed.position); g.add(mat);
+  g.userData.body = body; return reg(g);
+}
+
+// the dream: a bubble of particles beyond the head, linked to it by a thread of small dots
+function makeBubble() {
+  const g = new THREE.Group(), p = []; const n = 1500;
+  for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996; p.push(V(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(.34)); }
+  const shell = cloud(p, new THREE.Color(0xb9c8ff), 3.6, .8); g.add(shell);
+  const core = glowSprite(new THREE.Color(0x6f86ff), 1.0, .2); g.add(core);
+  const thread = []; for (let i = 0; i < 9; i++) thread.push(V(0, -.18 - i * .05, .35 + i * .055));
+  const th = cloud(thread, new THREE.Color(0xb9c8ff), 7, .9); g.add(th);
+  g.userData = {shell, core, th}; return reg(g);
+}
+
+// a word or "AD" as a glowing tile
+function tile(text, bg = '#e8432a', fg = '#ffffff', w = .5, h = .28, font = 'RB') {
+  const tex = canvasTex(512, Math.round(512 * h / w), (x, cw, ch) => { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, 40); x.fill();
+    x.fillStyle = fg; x.font = `${Math.round(ch * .62)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cw / 2, ch / 2 + ch * .04); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.35)}));
+  const g = new THREE.Group(); let gl = null; if (!bg.startsWith('rgba')) { gl = glowSprite(new THREE.Color(bg), w * 2.6, .45); gl.position.z = -.01; g.add(gl); } g.add(m); g.userData = {m, gl}; return g;
+}
+
+// sound: a pool of thin rings that travel and fade
+function makeRings(color, n = 6) {
+  const g = new THREE.Group(); for (let i = 0; i < n; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1, .018, 8, 96), basic(color, 1.6)); g.add(r); }
+  g.userData.set = (t, from, to, period = .9, r0 = .05, r1 = .35, alive = 1) => {
+    g.children.forEach((r, i) => { const k = ((t / period + i / n) % 1); r.position.copy(vl(from, to, k)); r.scale.setScalar(lerp(r0, r1, k));
+      r.lookAt(to); r.material.opacity = Math.sin(Math.PI * k) * alive; r.visible = alive > .01; }); };
+  return g;
+}
+
+// the dream content: a tree of light that grows (aGrow = order of drawing)
+function makeTree(scale = .26) {
+  const pts = [], gr = [];
+  function branch(a, dir, len, depth, t0) {
+    const b = a.clone().add(dir.clone().multiplyScalar(len)); const n = Math.round(len * 900);
+    for (let i = 0; i < n; i++) { const k = i / n; pts.push(vl(a, b, k).add(V((rnd() - .5) * .006, (rnd() - .5) * .006, (rnd() - .5) * .006))); gr.push(t0 + k * .18); }
+    if (depth > 0) for (let j = 0; j < 3; j++) { const d = dir.clone().applyAxisAngle(V(0, 1, 0), j * 2.1 + rnd()).applyAxisAngle(V(1, 0, 0), .5 + rnd() * .3);
+      d.lerp(V(0, 1, 0), .35).normalize(); branch(b, d, len * .66, depth - 1, t0 + .18); }
+    else for (let j = 0; j < 30; j++) { pts.push(b.clone().add(V((rnd() - .5) * .08, (rnd() - .5) * .06, (rnd() - .5) * .08))); gr.push(t0 + .2 + rnd() * .1); }
+  }
+  branch(V(0, -1, 0), V(0, 1, 0), .7, 4, 0);
+  const mx = Math.max(...gr); const g = new THREE.Group();
+  const c = cloud(pts.map(p => p.multiplyScalar(scale)), GOLD, 2.6, .45, gr.map(x => x / mx)); g.add(c); g.userData.c = c; return reg(g);
+}
+
+// tools ------------------------------------------------------------------------------------------------------------
+const fabric = new THREE.MeshStandardMaterial({color: 0x2c2f3a, roughness: .85, metalness: .05});
+function makeGlove() {
+  const g = new THREE.Group(); const palm = new THREE.Mesh(new RoundedBoxGeometry(.46, .1, .5, 4, .05), fabric); g.add(palm);
+  const fingers = []; const xs = [-.165, -.055, .055, .165], ls = [.15, .18, .17, .13];
+  xs.forEach((x, i) => { let parent = g, z = -.25; const segs = [];
+    for (let s = 0; s < 3; s++) { const j = new THREE.Group(); j.position.set(s ? 0 : x, 0, s ? -ls[i] * (s === 1 ? 1 : .8) : z); parent.add(j);
+      const seg = new THREE.Mesh(new THREE.CapsuleGeometry(.042 - s * .004, ls[i] * (s ? .6 : .8), 6, 12), fabric); seg.rotation.x = Math.PI / 2; seg.position.z = -ls[i] * .45; j.add(seg);
+      segs.push(j); parent = j; }
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.022, 12, 12), basic(GOLD, 2.2)); tip.position.z = -.1; segs[2].add(tip); fingers.push(segs); });
+  const th = new THREE.Group(); th.position.set(-.24, 0, .02); th.rotation.y = .9; g.add(th);
+  const ts = new THREE.Mesh(new THREE.CapsuleGeometry(.045, .16, 6, 12), fabric); ts.rotation.x = Math.PI / 2; ts.position.z = -.1; th.add(ts);
+  const band = new THREE.Mesh(new RoundedBoxGeometry(.5, .14, .14, 3, .04), new THREE.MeshStandardMaterial({color: 0x15171f, roughness: .5})); band.position.z = .3; g.add(band);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(.02, 12, 12), basic(GOLD, 2.4)); led.position.set(.12, .075, .3); g.add(led);
+  // sensor wires: palm to band
+  for (const x of [-.1, .05]) { const c = new THREE.CatmullRomCurve3([V(x, .055, -.15), V(x + .03, .07, .05), V(x * .5, .075, .24)]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 20, .006, 6), basic(GOLD, 1.4))); }
+  g.userData = {fingers, led, th}; g.userData.curl = k => { fingers.forEach(f => f.forEach((j, s) => { j.rotation.x = -k * (s === 0 ? .7 : .9); })); th.rotation.x = -k * .5; };
+  return g;
+}
+function makePhone() {
+  const g = new THREE.Group(); g.add(new THREE.Mesh(new RoundedBoxGeometry(.17, .34, .022, 4, .02), new THREE.MeshStandardMaterial({color: 0x101218, roughness: .3, metalness: .4})));
+  const tex = canvasTex(170, 340, () => {}); const scr = new THREE.Mesh(new THREE.PlaneGeometry(.155, .32), new THREE.MeshBasicMaterial({map: tex, toneMapped: false}));
+  scr.position.z = .0115; g.add(scr); g.userData = {tex, scr};
+  g.userData.draw = (t, on) => { const x = tex.userData.ctx; x.fillStyle = '#05070d'; x.fillRect(0, 0, 170, 340);
+    if (on > 0) { x.fillStyle = `rgba(222,178,92,${on})`; x.font = '18px RM'; x.textAlign = 'center'; x.fillText('SLEEP CUE', 85, 70);
+      x.strokeStyle = `rgba(222,178,92,${on})`; x.lineWidth = 4; x.beginPath();
+      for (let i = 0; i <= 60; i++) { const xx = 15 + i * 2.33, a = Math.sin(i * .5 + t * 9) * Math.sin(i / 60 * Math.PI) * 38 * on; i ? x.lineTo(xx, 170 + a) : x.moveTo(xx, 170 + a); } x.stroke();
+      x.beginPath(); x.arc(85, 270, 26, 0, Math.PI * 2); x.stroke(); }
+    tex.needsUpdate = true; };
+  return g;
+}
+function makeHeadband() {
+  const g = new THREE.Group(); const arc = new THREE.Mesh(new THREE.TorusGeometry(.135, .022, 12, 64, Math.PI * 1.25), new THREE.MeshStandardMaterial({color: 0x1b1d26, roughness: .35, metalness: .5}));
+  arc.rotation.z = -Math.PI * .125; g.add(arc); const leds = [];
+  for (let i = 0; i < 7; i++) { const a = -Math.PI * .125 + Math.PI * 1.25 * (i + .5) / 7; const l = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 10), basic(BLUE, 2.4));
+    l.position.set(Math.cos(a) * .15, Math.sin(a) * .15, 0); g.add(l); leds.push(l); }
+  g.userData.leds = leds; return g;
+}
+
+// =====================================================================================================================
+// SETS
+// =====================================================================================================================
+const SETS = {};
+function set(name, ...objs) { const g = new THREE.Group(); objs.forEach(o => g.add(o)); g.visible = false; scene.add(g); SETS[name] = g; return g; }
+
+// --- A: the bedroom at night (cold, recap, so, ad, result, letter, band, why) -----------------------------------------
+const sleeper = makeSleeper(), bubble = makeBubble(); bubble.position.set(0, .42, -1.42);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({color: 0x070910, roughness: .95})); floor.rotation.x = -Math.PI / 2; floor.position.y = -.22;
+const grid = new THREE.PolarGridHelper(4, 16, 10, 64, 0x1d2442, 0x141a33); grid.position.y = -.215;
+const ceiling = new THREE.GridHelper(6, 24, 0x2b3560, 0x1a2140); ceiling.position.y = 2.2; ceiling.material.transparent = true;
+const ad = tile('AD'); const tree = makeTree(); tree.position.copy(bubble.position).add(V(0, -.03, 0));
+const ringsA = makeRings(GOLD, 7);
+const nightstand = new THREE.Mesh(new RoundedBoxGeometry(.32, .4, .32, 3, .03), new THREE.MeshStandardMaterial({color: 0x10131f, roughness: .8})); nightstand.position.set(.72, -.02, -.8);
+const phone = makePhone(); phone.position.set(.72, .2, -.8); phone.rotation.x = -Math.PI / 2 + .25; phone.rotation.z = .3;
+const gloveS = makeGlove(); gloveS.scale.setScalar(.45); const phoneS = makePhone(); phoneS.scale.setScalar(1.1); const bandS = makeHeadband(); bandS.scale.setScalar(1.3);
+const ringsS = makeRings(GOLD, 4); const toolHalo = [gloveS, ringsS, phoneS, bandS].map(() => glowSprite(GOLD, .7, 0));
+const band = makeHeadband(); band.rotation.x = -Math.PI / 2; band.rotation.z = Math.PI;
+// screen (the "stimulus film") + clock (the eight-hour soundscape)
+const filmTex = canvasTex(320, 200, () => {}); const screen = new THREE.Group();
+screen.add(new THREE.Mesh(new RoundedBoxGeometry(.9, .58, .04, 3, .02), new THREE.MeshStandardMaterial({color: 0x0b0c12, roughness: .4})));
+const scrPlane = new THREE.Mesh(new THREE.PlaneGeometry(.84, .52), new THREE.MeshBasicMaterial({map: filmTex, toneMapped: false})); scrPlane.position.z = .021; screen.add(scrPlane);
+const scrGlow = glowSprite(new THREE.Color(0x8fb0ff), 2.2, .25); scrGlow.position.z = -.05; screen.add(scrGlow);
+function drawFilm(t, on) { const x = filmTex.userData.ctx; const f = Math.floor(t * 12);
+  seed = 1000 + f; x.fillStyle = `hsl(${(f * 37) % 360},45%,${18 + 10 * rnd()}%)`; x.fillRect(0, 0, 320, 200);
+  for (let i = 0; i < 5; i++) { x.fillStyle = `hsla(${(f * 53 + i * 70) % 360},70%,${45 + 20 * rnd()}%,.8)`; x.beginPath(); x.arc(rnd() * 320, rnd() * 200, 15 + rnd() * 50, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 400; i++) x.fillRect(rnd() * 320, rnd() * 200, 2, 2);
+  x.fillStyle = 'rgba(0,0,0,.65)'; x.fillRect(0, 0, 320, 14); x.fillRect(0, 186, 320, 14);
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '13px RM'; x.fillText('▶ BEFORE BED', 10, 11); x.globalAlpha = 1 - on; x.fillStyle = '#000'; x.fillRect(0, 0, 320, 200); x.globalAlpha = 1;
+  filmTex.needsUpdate = true; }
+const clock = new THREE.Group();
+clock.add(new THREE.Mesh(new THREE.TorusGeometry(.42, .012, 8, 128), basic(WARM, 1.2)));
+for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, tk = new THREE.Mesh(new THREE.BoxGeometry(.012, i % 3 ? .04 : .08, .01), basic(WARM, 1.3));
+  tk.position.set(Math.sin(a) * .37, Math.cos(a) * .37, 0); tk.rotation.z = -a; clock.add(tk); }
+const hand = new THREE.Mesh(new THREE.BoxGeometry(.016, .32, .012), basic(GOLD, 2)); hand.geometry.translate(0, .16, 0); clock.add(hand);
+const sweep = new THREE.Mesh(new THREE.RingGeometry(.05, .36, 96, 1, 0, .001), basic(GOLD, .9)); sweep.material.opacity = .28; sweep.rotation.z = Math.PI / 2; clock.add(sweep);
+// eight-hour sound ribbon spiralling round the bed
+const ribPts = []; for (let i = 0; i <= 400; i++) { const k = i / 400, a = k * Math.PI * 2 * 3.2; ribPts.push(V(Math.sin(a) * (.85 + .05 * Math.sin(k * 60)), .15 + k * .9 + .04 * Math.sin(k * 90), Math.cos(a) * 1.15 - .1)); }
+const ribbon = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 800, .006, 6), basic(GOLD, 1.0));
+// results panel: empty axes (nothing published) + the sign that flips to OPEN
+const panel = new THREE.Group();
+panel.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(.9, .6)), basic(new THREE.Color(0x8a96c0), .8)));
+{ const ax = new THREE.BufferGeometry().setFromPoints([V(-.35, .22, 0), V(-.35, -.22, 0), V(.38, -.22, 0)]); panel.add(new THREE.Line(ax, basic(WARM, 1.2))); }
+const panelTxt = tile('STUDY:  —', 'rgba(10,12,22,.0)', '#e9e2d2', .8, .12, 'RM'); panelTxt.position.y = .36; panel.add(panelTxt);
+const sign = new THREE.Group(); const signClosed = tile('CLOSED', '#1b1e2a', '#8a93ad', .62, .24), signOpen = tile('OPEN', '#e8432a', '#fff6e0', .62, .24);
+sign.add(signClosed, signOpen); for (const x of [-.22, .22]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .26), basic(WARM, .9)); c.position.set(x, .25, 0); sign.add(c); }
+// the forty scientists: lights in a ring around the bed (a fence of candles)
+const forty = new THREE.Group(); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, s = new THREE.Group();
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, .22, 8), new THREE.MeshStandardMaterial({color: 0x3a3f55, roughness: .6})); st.position.y = .11; s.add(st);
+  const f = glowSprite(GOLD, .22, 1); f.position.y = .25; s.add(f); const core = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 8), basic(GOLD, 2.4)); core.position.y = .25; s.add(core);
+  s.position.set(Math.sin(a) * 1.55, -.22, Math.cos(a) * 1.9 - .2); s.userData.a = a; forty.add(s); }
+const ads = new THREE.Group(); for (let i = 0; i < 9; i++) { const a = tile('AD'); a.scale.setScalar(.55); a.userData.ph = rnd() * 7; a.userData.a = i / 9 * Math.PI * 2 + rnd() * .3; ads.add(a); }
+const senders = new THREE.Group(); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, h = 1.2 + rnd() * 1.6;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.32, h, .1), new THREE.MeshStandardMaterial({color: 0x07080d, roughness: .6}));
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), basic(i % 3 ? new THREE.Color(0x7d8fd8) : RED, i % 3 ? 1.5 : 2.0)));
+  const q = tile('?', 'rgba(0,0,0,0)', i % 3 ? '#9aa8d8' : '#e8432a', .6, .6); q.position.set(0, h / 2 - .25, .06); m.add(q);
+  m.position.set(Math.sin(a) * 3.2, h / 2 - .22, Math.cos(a) * 3.2 - .4); m.lookAt(0, h / 2 - .22, -.4); m.userData.h = h; if (Math.cos(a) < .5) senders.add(m); }
+const toolsRing = new THREE.Group(); [gloveS, ringsS, phoneS, bandS].forEach((o, i) => { toolsRing.add(o); toolsRing.add(toolHalo[i]); });
+const pulseIn = glowSprite(GOLD, .3, 1), pulseOut = glowSprite(RED, .3, 1);
+const traceOut = new THREE.Line(new THREE.BufferGeometry(), basic(RED, 1.6));
+// pages (creative stories flying out of the dream)
+const pages = new THREE.Group(); for (let i = 0; i < 26; i++) { const tex = canvasTex(96, 128, x => { x.fillStyle = '#efe6d2'; x.fillRect(0, 0, 96, 128);
+    x.fillStyle = '#8a7a60'; for (let l = 0; l < 9; l++) x.fillRect(12, 16 + l * 12, 40 + ((i * 7 + l * 13) % 32), 3); });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(.12, .16), new THREE.MeshBasicMaterial({map: tex, transparent: true, side: THREE.DoubleSide, color: new THREE.Color(.9, .9, .9)}));
+  p.userData = {d: V(rnd() - .5, rnd() * .6 - .1, rnd() - .5).normalize(), ph: rnd(), sp: .6 + rnd() * .5, rot: V(rnd(), rnd(), rnd())}; pages.add(p); }
+const word = tile('TREE', 'rgba(0,0,0,0)', '#deb25c', .6, .2);
+const room = set('room', sleeper, bubble, floor, grid, ceiling, ad, tree, ringsA, nightstand, phone, toolsRing, band, screen, clock, ribbon, panel, sign, forty, ads, senders, pulseIn, pulseOut, traceOut, pages, word);
+
+// --- B: the eye (stakes, finale) -----------------------------------------------------------------------------------
+const eyeG = new THREE.Group();
+const eyeball = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 96), new THREE.ShaderMaterial({uniforms: {uLook: {value: new THREE.Vector2()}},
+  vertexShader: `varying vec3 vN; varying vec3 vP; varying vec3 vV; void main(){ vN=normalize(normalMatrix*normal); vP=position; vec4 mv=modelViewMatrix*vec4(position,1.); vV=-mv.xyz; gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform vec2 uLook; varying vec3 vN; varying vec3 vP; varying vec3 vV;
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    void main(){ vec3 dir=normalize(vec3(uLook,1.)); float c=dot(normalize(vP),dir); float ang=acos(clamp(c,-1.,1.));
+      vec3 sc=vec3(.66,.62,.58)*(.65+.35*vN.z); float vein=smoothstep(.985,1.,sin(atan(vP.y,vP.x)*23.+vP.z*9.))*smoothstep(.5,1.2,ang); sc=mix(sc,vec3(.7,.25,.2),vein*.35);
+      vec3 col=sc; float ir=.42;
+      if(ang<ir){ vec3 ax=normalize(cross(dir,vec3(0.,1.,0.))); vec3 ay=cross(ax,dir); vec3 q=normalize(vP)-dir*c; float th=atan(dot(q,ay),dot(q,ax));
+        float r=ang/ir; float str=.5+.5*sin(th*60.+h(vec2(floor(th*30.),1.))*6.)*.6; vec3 iris=mix(vec3(.85,.62,.25),vec3(.35,.22,.1),r)*(.7+.5*str);
+        iris*=smoothstep(1.,.86,r); col=mix(vec3(.05),iris,smoothstep(.98,.9,r)); if(r<.36) col=vec3(.01); }
+      vec3 L=normalize(vec3(-.4,.6,.8)); vec3 Hh=normalize(L+normalize(vV)); col+=vec3(1.)*pow(max(dot(vN,Hh),0.),400.)*.7;
+      gl_FragColor=vec4(col*(.35+.75*max(dot(vN,L),0.)),1.); }`}));
+eyeG.add(eyeball);
+const skin = new THREE.MeshStandardMaterial({color: 0x6a4a3a, roughness: .62, metalness: 0, side: THREE.DoubleSide});
+const lidU = new THREE.Mesh(new THREE.SphereGeometry(1.035, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2), skin);
+const lidL = new THREE.Mesh(new THREE.SphereGeometry(1.03, 96, 48, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skin);
+eyeG.add(lidU, lidL);
+const lash = new THREE.Mesh(new THREE.TorusGeometry(1.045, .018, 8, 96, Math.PI), new THREE.MeshStandardMaterial({color: 0x120c0a, roughness: .8}));
+lash.rotation.x = Math.PI / 2; lidU.add(lash);
+const face = new THREE.Mesh(new THREE.SphereGeometry(3.2, 64, 64), new THREE.MeshStandardMaterial({color: 0x3a2820, roughness: .75, side: THREE.BackSide}));
+const socket = new THREE.Mesh(new THREE.TorusGeometry(1.15, .38, 24, 96), new THREE.MeshStandardMaterial({color: 0x4c3428, roughness: .7})); socket.position.z = -.15;
+eyeG.add(socket);
+const ringsE = makeRings(GOLD, 8); const toolsE = new THREE.Group();
+{ const g2 = makeGlove(), p2 = makePhone(), b2 = makeHeadband(), r2 = makeRings(GOLD, 3); g2.scale.setScalar(.8); p2.scale.setScalar(1.9); b2.scale.setScalar(2.4);
+  [g2, r2, p2, b2].forEach((o, i) => { o.userData.i = i; toolsE.add(o); }); toolsE.userData.r2 = r2; toolsE.userData.p2 = p2; }
+const eyeSet = set('eye', eyeG, ringsE, toolsE);
+
+// --- C: the glove close-up ------------------------------------------------------------------------------------------
+const glove = makeGlove(); const sheet = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({color: 0x1a1d2c, roughness: .95}));
+sheet.rotation.x = -Math.PI / 2; sheet.position.y = -.06;
+const hypno = new THREE.Line(new THREE.BufferGeometry(), basic(GOLD, 1.8)); const gloveSet = set('glove', glove, sheet, hypno);
+
+// --- D: the doorway between awake and asleep -------------------------------------------------------------------------
+const door = new THREE.Group(); const frameM = basic(WARM, .75);
+[[0, 2.1, 0, 1.06, .05, .05], [-.52, 1.05, 0, .05, 2.1, .05], [.52, 1.05, 0, .05, 2.1, .05]].forEach(([x, y, z, w, h, d]) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), frameM); m.position.set(x, y, z); door.add(m); });
+const doorLight = glowSprite(new THREE.Color(0x9fb4ff), 3.0, .15); doorLight.position.set(0, 1.05, -.3); door.add(doorLight);
+const dgrid = new THREE.GridHelper(20, 60, 0x2a3258, 0x161c36); door.add(dgrid);
+const dreamSide = new THREE.Group(); { const p = []; for (let i = 0; i < 2600; i++) p.push(V((rnd() - .5) * 8, rnd() * 4, -1 - rnd() * 9)); dreamSide.add(reg(cloud(p, BLUE, 3.4, .9))); }
+const tree2 = makeTree(2.2); tree2.position.set(0, 2.2, -5); dreamSide.add(tree2);
+const awake = new THREE.Group(); { const m = basic(new THREE.Color(0x8a96c0), .7);
+  const b = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, .4, 2)), m); b.position.set(-1.6, .2, 2.4); awake.add(b);
+  const lamp = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(.15, .25, .3, 12)), m); lamp.position.set(1.4, 1.1, 1.6); awake.add(lamp);
+  const lp = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(.02, .02, .95)), m); lp.position.set(1.4, .48, 1.6); awake.add(lp);
+  const win = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1.2, .9)), m); win.position.set(-2.2, 1.5, 1); win.rotation.y = Math.PI / 2; awake.add(win); }
+const ringsD = makeRings(WARM, 6);
+const doorSet = set('door', door, dreamSide, awake, ringsD);
+
+// --- E: x-ray head with the headband (how) ------------------------------------------------------------------------
+const headX = new THREE.Group(); { const p = [];
+  p.push(...ellipsoidPts(5200, V(0, .1, 0), V(.78, .92, .95), .97));                      // skull shell
+  p.push(...ellipsoidPts(1600, V(0, -.62, .25), V(.48, .3, .55), .95));                   // jaw
+  p.push(...ellipsoidPts(500, V(0, -.05, .98), V(.12, .2, .12), .9));                      // nose
+  headX.add(reg(cloud(p, new THREE.Color(0x9fb4ff), 2.6, .6)));
+  const brain = []; for (let i = 0; i < 3500; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1); if (u.length() > 1) { i--; continue; }
+    brain.push(V(u.x * .62, .22 + u.y * .55 + .05 * Math.sin(u.x * 20), u.z * .74)); }
+  headX.add(reg(cloud(brain, new THREE.Color(0x6f7fb8), 2.2, .45))); }
+const bandX = makeHeadband(); bandX.scale.setScalar(6.4); bandX.rotation.y = Math.PI / 2; bandX.position.set(0, .28, 0); headX.add(bandX);
+const focus = glowSprite(RED, .5, 0); focus.position.set(0, .2, .35); headX.add(focus);
+const usArcs = new THREE.Group(); for (let i = 0; i < 8; i++) { const a = new THREE.Mesh(new THREE.TorusGeometry(1, .012, 6, 64, Math.PI * .55), basic(RED, 1.6)); usArcs.add(a); } headX.add(usArcs);
+const eegLines = []; for (let i = 0; i < 4; i++) { const l = new THREE.Line(new THREE.BufferGeometry(), basic(BLUE, 1.6)); headX.add(l); eegLines.push(l); }
+const headSet = set('head', headX);
+
+// --- F: the empty case (proof) ----------------------------------------------------------------------------------
+const caseG = new THREE.Group(); const bandP = makeHeadband(); bandP.scale.setScalar(3.2); caseG.add(bandP);
+const glass = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.4, 1.2, 1.0)), basic(new THREE.Color(0x8a96c0), .8)); glass.position.y = .1; caseG.add(glass);
+const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.5, .2, 1.1, 3, .03), new THREE.MeshStandardMaterial({color: 0x161a28, roughness: .6})); plinth.position.y = -.6; caseG.add(plinth);
+const slots = new THREE.Group(); for (let i = 0; i < 5; i++) { const s = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(.22, .3)), basic(WARM, .6));
+  s.position.set(-.5 + i * .25, -.25, .52); slots.add(s); } caseG.add(slots);
+const spot = new THREE.SpotLight(0xffe2b8, 25, 8, .45, .5, 1.2); spot.position.set(0, 3, 1); spot.target = bandP; caseG.add(spot);
+const proofSet = set('proof', caseG);
+
+// ---------- bloom ----------
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .75, .55, .78); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+// =====================================================================================================================
+// TIMELINE
+// =====================================================================================================================
+const SH = C.SHOTS; const shotAt = t => { let i = 0; SH.forEach((s, j) => { if (t >= s[1]) i = j; }); return [SH[i][0], SH[i][1], i + 1 < SH.length ? SH[i + 1][1] : C.TOTAL]; };
+function look(p, at, up = V(0, 1, 0)) { cam.up.copy(up); cam.position.copy(p); cam.lookAt(at); }
+function orbit(center, r, ang, h) { return V(center.x + Math.sin(ang) * r, center.y + h, center.z + Math.cos(ang) * r); }
+const HEAD = V(0, .13, -.72), BUB = bubble.position;
+const hide = (...objs) => objs.forEach(o => o.visible = false), show = (...objs) => objs.forEach(o => o.visible = true);
+const ROOM_PROPS = [ceiling, ad, tree, ringsA, nightstand, phone, toolsRing, band, screen, clock, ribbon, panel, sign, forty, ads, senders, pulseIn, pulseOut, traceOut, pages, word];
+
+function updatePoints(t) { ALLPTS.forEach(p => p.material.uniforms.uTime.value = t); sleeper.userData.body.material.uniforms.uBreath.value = Math.sin(t * 1.25) * .6 + .4; }
+function bubbleState(t, k = 1, tint = 0) {             // k: size 0..1, tint 0 = blue dream, 1 = red (the ad got in)
+  const s = .15 + .85 * eout(k); bubble.scale.setScalar(s * (1 + .03 * Math.sin(t * 2.1)));
+  const col = new THREE.Color(0xb9c8ff).lerp(new THREE.Color(0xff8a6a), tint); bubble.userData.shell.material.uniforms.uColor.value.copy(col);
+  bubble.userData.core.material.color.copy(new THREE.Color(0x6f86ff).lerp(RED, tint)); bubble.userData.shell.rotation.y = t * .25;
+  bubble.userData.th.material.uniforms.uAlpha.value = k; }
+function adFly(t, t0, t1, from, to, spin = 1) { const k = ease(prog(t, t0, t1)); ad.position.copy(vl(from, to, k)); ad.position.y += Math.sin(k * Math.PI) * .25;
+  ad.rotation.set(0, Math.sin(t * 1.3) * .3 * spin, Math.sin(t * 1.9) * .08); ad.scale.setScalar(lerp(1, .35, k * k)); }
+function eegLine(line, t, y, z, amp, freq, phase, w = 1.6) { const p = []; for (let i = 0; i <= 120; i++) { const x = -w / 2 + w * i / 120;
+  p.push(V(x, y + amp * (Math.sin(x * freq + t * 6 + phase) * .6 + Math.sin(x * freq * 2.3 - t * 4) * .4), z)); } line.geometry.setFromPoints(p); }
+function hypnogram(t, k) { const p = []; for (let i = 0; i <= 200; i++) { const x = i / 200; let y = .05 * Math.sin(x * 120 + t * 8) * (1 - x * .6);
+  if (x > .55) y = .025 * Math.sin(x * 30 + t * 3); p.push(V(-.6 + x * 1.2 * k, .35 + y, -.62)); } hypno.geometry.setFromPoints(p); }
+
+window.renderAt = function (t) {
+  const [name, t0, t1] = shotAt(t); const k = prog(t, t0, t1);
+  Object.values(SETS).forEach(s => s.visible = false); updatePoints(t);
+  rim.intensity = 6; key.intensity = 1.4; scene.fog.density = .06; bloom.strength = .75;
+  let setName = 'room';
+  if (['eye_open', 'eye_ear', 'eye_end'].includes(name)) setName = 'eye';
+  else if (['hand'].includes(name)) setName = 'glove';
+  else if (name === 'door') setName = 'door';
+  else if (name === 'head_xray') setName = 'head';
+  else if (name === 'empty') setName = 'proof';
+  else if (name.startsWith('map_')) setName = 'room';         // covered by a map insert in render.py; keep the room alive below it
+  SETS[setName].visible = true;
+  if (setName === 'room') { hide(...ROOM_PROPS); show(sleeper, bubble, floor, grid); sleeper.visible = true; bubbleState(t, 1); tree.visible = false; }
+
+  switch (name) {
+    // ---------------------------------------------------------------- COLD: the ad comes down through the ceiling
+    case 'bed_top': { show(ceiling, ad); bubbleState(t, prog(t, 1.2, 3.4));
+      const p = vl(V(0, 4.2, .9), V(0, 2.3, -.1), ease(k)); look(p, V(0, 0, -.55), V(0, 0, -1));
+      adFly(t, 0, C.DREAMS0 + .4, V(.32, 1.5, -.1), BUB.clone().add(V(0, .05, 0)), .6); ceiling.material.opacity = .5; rim.position.set(0, 1.2, -1); break; }
+    case 'bed_bubble': { show(ad); const tt = t - t0; bubbleState(t, 1, ease(prog(t, C.DREAMS0 + .2, C.DREAMS0 + .9)));
+      adFly(t, C.DREAMS0 - 1.0, C.DREAMS0 + .4, V(.32, 1.5, -.1), BUB.clone().add(V(0, .05, 0)), .6);
+      if (t > C.DREAMS0 + .4) { ad.position.copy(BUB); ad.scale.setScalar(.33); ad.rotation.y = t * .8; }
+      look(orbit(V(0, .3, -1.0), 1.9 - .25 * ease(k), .9 - .35 * k, .75), V(0, .3, -1.1));
+      show(ringsA); ringsA.userData.set(t, V(0, .5, -1.0).add(V(0, .9, 0)), HEAD.clone().add(V(0, .3, 0)), 1.2, .02, .12, ease(prog(t, C.SCIENCE - .2, C.SCIENCE + .3)));
+      rim.position.set(0, .8, -1.4); break; }
+    // ---------------------------------------------------------------- RECAP: in, out, then: who wants to send?
+    case 'bubble_in': { look(orbit(V(0, .2, -.9), 2.4, 1.35 + .25 * k, .55), V(0, .25, -1.0)); bubbleState(t, 1);
+      const kin = ease(prog(t, C.INTO - .5, C.INTO + .5)); show(pulseIn); pulseIn.position.copy(vl(V(-1.6, 1.2, -1.4), BUB, kin)); pulseIn.material.opacity = kin < 1 ? 1 : 0;
+      pulseIn.scale.setScalar(.35 + .1 * Math.sin(t * 20));
+      const ko = prog(t, C.OUTA - .2, C.OUTA + 1.2);
+      if (ko > 0) { show(traceOut, pulseOut); const pts = []; const n = Math.floor(ko * 80);
+        for (let i = 0; i <= n; i++) { const u = i / 80; pts.push(V(lerp(BUB.x, 1.9, u), BUB.y + .08 * ((i % 8) < 4 ? 1 : -1) * Math.min(1, u * 5) + u * .5, lerp(BUB.z, -1.0, u))); }
+        if (pts.length > 1) { traceOut.geometry.dispose(); traceOut.geometry = new THREE.BufferGeometry().setFromPoints(pts); } pulseOut.position.copy(pts[pts.length - 1]); pulseOut.scale.setScalar(.3); }
+      tree.visible = false; break; }
+    case 'senders': { show(senders); const up = ease(k); senders.children.forEach((m, i) => { m.position.y = (m.userData.h / 2 - .22) - (1 - ease(prog(t, t0 + i * .05, t0 + .6 + i * .05))) * m.userData.h; });
+      look(V(.2, .7 + .7 * up, 2.4 + .9 * up), V(0, .7, -1.6)); scene.fog.density = .04; break; }
+    // ---------------------------------------------------------------- MIT: the glove notices you drifting off
+    case 'map_mit': { look(orbit(V(0, .1, -.4), 2.2, .3 + .1 * k, 1.2), V(0, 0, -.4)); break; }
+    case 'hand': { const tt = prog(t, t0, t1); glove.userData.curl(lerp(.85, .15, ease(prog(t, C.DRIFT - .3, C.DRIFT + 1.2))));
+      glove.rotation.set(0, 0, 0); glove.position.set(0, .25, 0); hypnogram(t, ease(prog(t, t0, t0 + 1.5)));
+      glove.userData.led.material.color.copy(GOLD).multiplyScalar(t > C.DRIFT ? 2.6 + Math.sin(t * 18) * .8 : 1.4);
+      look(orbit(V(0, .25, -.35), 2.05 - .2 * tt, -1.55 + .3 * tt, .5), V(0, .22, -.4)); rim.position.set(-.5, .8, -.6); break; }
+    case 'whisper': { bubbleState(t, 1); show(ringsA, word, tree); const kw = prog(t, C.VOICE - .1, C.DREAMIT - .2);
+      word.position.copy(vl(V(.9, .55, -.4), BUB, ease(kw))); word.scale.setScalar(lerp(1, .3, ease(kw))); word.lookAt(cam.position); word.visible = kw < .98;
+      ringsA.userData.set(t, V(.9, .5, -.4), HEAD.clone().add(V(0, .05, 0)), .7, .03, .2, 1 - prog(t, C.DREAMIT, C.DREAMIT + .4));
+      tree.userData.c.material.uniforms.uGrow.value = 1 - ease(prog(t, C.DREAMIT - .3, C.DREAMIT + 1.4));
+      look(orbit(V(0, .3, -1.05), 2.3 - .2 * k, 1.2 + .2 * k, .4), V(0, .3, -1.2)); rim.position.set(0, .8, -1.4); break; }
+    // ---------------------------------------------------------------- the doorway
+    case 'door': { const z = lerp(7.5, .5, ease(k)); look(V(0, 1.0 + .1 * Math.sin(t), z), V(0, 1.0, z - 3)); scene.fog.density = .05;
+      ringsD.userData.set(t, V(0, 1.0, z + 1.2), V(0, 1.0, -3), 1.1, .2, 1.2, ease(prog(t, C.ROOM - .3, C.ROOM + .2)) * (1 - prog(t, t1 - .6, t1)));
+      tree2.userData.c.material.uniforms.uGrow.value = 1 - ease(prog(t, C.ALREADY - .5, t1)); doorLight.material.opacity = .12 + .06 * Math.sin(t * 3);
+      bloom.strength = .55; break; }
+    // ---------------------------------------------------------------- creative stories
+    case 'pages': case 'pages2': { bubbleState(t, 1); show(tree, pages); tree.userData.c.material.uniforms.uGrow.value = 0;
+      pages.children.forEach(p => { const u = ((t - C.S_CREATIVE) * .22 * p.userData.sp + p.userData.ph) % 1;
+        p.position.copy(BUB).add(p.userData.d.clone().multiplyScalar(.2 + u * 1.6)); p.rotation.set(t * p.userData.rot.x, t * p.userData.rot.y, t * .3); p.material.opacity = Math.sin(Math.PI * u); });
+      if (name === 'pages') look(orbit(BUB, 1.9 - .3 * k, -.4 + .3 * k, .2), BUB);
+      else look(orbit(V(0, .2, -1.0), 3.2 + .3 * k, .9 + .2 * k, 1.5), V(0, .1, -.9));
+      break; }
+    // ---------------------------------------------------------------- the app
+    case 'map_nw': case 'phone': { show(nightstand, phone, ringsA); phone.userData.draw(t, ease(prog(t, C.SOUND - .3, C.SOUND + .2)));
+      ringsA.userData.set(t, phone.position.clone().add(V(0, .05, 0)), HEAD.clone().add(V(0, .05, 0)), .8, .03, .16, ease(prog(t, C.SOUND - .1, C.SOUND + .3)));
+      look(orbit(V(.3, .1, -.8), 1.3 - .2 * k, 2.0 + .25 * k, .55), V(.35, .08, -.8)); rim.position.set(.7, .6, -.5); break; }
+    case 'week': { show(nightstand, phone, ringsA); phone.userData.draw(t, 1);
+      ringsA.userData.set(t, phone.position.clone().add(V(0, .05, 0)), HEAD.clone().add(V(0, .05, 0)), .8, .03, .16, 1);
+      look(orbit(V(0, .3, -.4), 3.2 + .3 * k, .55, 2.0), V(0, .1, -.4)); break; }
+    // ---------------------------------------------------------------- so: three tools
+    case 'orbit3': case 'tools4': { show(toolsRing); const four = name === 'tools4';
+      const cues = four ? [C.W_GLOVE, C.W_SOUND, C.W_APP, C.W_BAND] : [C.SO_GLOVE, C.SO_SOUND, C.SO_APP, 1e9];
+      const objs = [gloveS, ringsS, phoneS, bandS];
+      objs.forEach((o, i) => { const a = t * .35 + i * Math.PI * 2 / (four ? 4 : 3); const on = prog(t, cues[i] - .25, cues[i] + .1);
+        o.visible = i < 3 || four; const pos = V(Math.sin(a) * .62, .5 + .06 * Math.sin(t * 1.7 + i), Math.cos(a) * .62 - .35);
+        o.position.copy(pos); o.scale.setScalar([.6, 1.5, 1.6, 1.9][i] * (.6 + .4 * ease(on)) * (1 + .25 * Math.sin(Math.PI * clamp((t - cues[i] + .25) / .5))));
+        o.rotation.y = t * .6 + i; toolHalo[i].position.copy(pos); toolHalo[i].material.opacity = .65 * ease(on); toolHalo[i].visible = o.visible; });
+      ringsS.userData.set(t, ringsS.position.clone(), HEAD, .9, .02, .12, ease(prog(t, cues[1] - .2, cues[1] + .2)));
+      phoneS.userData.draw(t, ease(prog(t, cues[2] - .2, cues[2] + .2))); gloveS.userData.curl(.3);
+      if (four) { bandS.rotation.set(-Math.PI / 2, t * .6, 0); look(V(0, 3.3 - .3 * k, 2.0 - .2 * k), V(0, .15, -.6)); }
+      else { look(V(0, 3.0 - .3 * k, 2.4), V(0, .2, -.6)); }
+      bubbleState(t, 1, four ? .5 : 0); break; }
+    // ---------------------------------------------------------------- the ad: film, eight hours, inside
+    case 'film': { show(screen, ad); screen.position.set(0, .55, 1.45); screen.lookAt(HEAD); drawFilm(t, ease(prog(t, C.FILM - .4, C.FILM)));
+      ad.position.set(-.9 + .3 * k, 1.3, .3); ad.scale.setScalar(.8); ad.rotation.y = Math.sin(t) * .3;
+      look(V(.3 - .15 * k, 1.25 - .1 * k, -1.75 + .35 * ease(k)), V(0, .35, 1.2)); rim.position.set(0, .7, 1.2); break; }
+    case 'clock': { show(clock, ribbon); clock.position.set(0, 1.25, -.4); clock.lookAt(cam.position);
+      const kc = ease(prog(t, C.EIGHT - .1, C.PUTAD - .5)); hand.rotation.z = -kc * Math.PI * 2 * 8 / 12;
+      clock.remove(sweep); sweep.geometry.dispose(); sweep.geometry = new THREE.RingGeometry(.05, .36, 96, 1, Math.PI / 2 - kc * Math.PI * 2 * 8 / 12, Math.max(.001, kc * Math.PI * 2 * 8 / 12)); sweep.rotation.z = 0; clock.add(sweep);
+      ribbon.geometry.setDrawRange(0, Math.floor(kc * 800) * 6 * 3); look(orbit(V(0, .6, -.3), 3.0 - .3 * k, .35, 1.0), V(0, .65, -.4)); break; }
+    case 'adin': { show(ad, ribbon); ribbon.geometry.setDrawRange(0, Infinity); const ka = prog(t, C.PUTAD - .4, C.PUTAD + .45);
+      adFly(t, C.PUTAD - .4, C.PUTAD + .45, V(.8, 1.1, .2), BUB.clone(), 1); bubbleState(t, 1, ease(prog(t, C.PUTAD + .2, C.PUTAD + .9)));
+      if (ka >= 1) { ad.position.copy(BUB); ad.scale.setScalar(.33); ad.rotation.y = t * .8; }
+      look(orbit(V(0, .3, -1.0), 2.2 - .4 * ease(k), 1.0 + .2 * k, .7), V(0, .35, -1.2)); rim.position.set(0, .8, -1.4); break; }
+    // ---------------------------------------------------------------- no results; open for business
+    case 'nodata': { show(panel, ad); bubbleState(t, 1, 1); ad.position.copy(BUB); ad.scale.setScalar(.33); ad.rotation.y = t * .8;
+      panel.position.set(-.05, .45, .1); panel.lookAt(cam.position); panel.scale.setScalar(.45 + .1 * ease(prog(t, t0, t0 + .5)));
+      look(orbit(V(0, .7, -.7), 2.5 - .2 * k, .35 + .1 * k, .3), V(0, .75, -.8));
+      { const f = new THREE.Vector3(); cam.getWorldDirection(f); panel.position.copy(cam.position).addScaledVector(f, 1.7).add(V(0, .2, 0)); } break; }
+    case 'open': { show(sign, ad); bubbleState(t, 1, 1); ad.position.copy(BUB); ad.scale.setScalar(.33); ad.rotation.y = t * .8;
+      sign.position.copy(BUB).add(V(0, -.3, -.12)); sign.scale.setScalar(.7); const flip = ease(prog(t, C.BUSINESS - .35, C.BUSINESS + .15));
+      sign.rotation.set(0, Math.PI + Math.PI * flip + .12 * Math.sin(t * 2.2) * (1 - flip * .5), .04 * Math.sin(t * 1.7));
+      signClosed.visible = flip < .5; signOpen.visible = flip >= .5; signOpen.rotation.y = Math.PI;
+      signOpen.userData.m.material.color.setScalar(flip >= .5 ? 1.3 + .35 * Math.sin(t * 16) * (t < C.BUSINESS + .6 ? 1 : .2) : 1);
+      look(orbit(V(0, .1, -1.3), 1.9 - .2 * k, Math.PI - .15, .1), V(0, .1, -1.35)); rim.position.set(0, -.2, -2.0); break; }
+    // ---------------------------------------------------------------- the forty: a fence of lights
+    case 'forty': case 'letter': case 'fence': { show(forty); bubbleState(t, 1, name === 'fence' ? lerp(1, .3, ease(k)) : 1);
+      forty.children.forEach((s, i) => { const on = ease(prog(t, C.FORTY - .4 + i * .025, C.FORTY + .1 + i * .025)); s.scale.setScalar(on); s.visible = on > .01; });
+      if (name === 'forty') look(V(0, 3.4 - .5 * k, 2.6 - .3 * k), V(0, 0, -.3));
+      else if (name === 'letter') look(orbit(V(0, .2, -.2), 3.2, .4 + .3 * k, 1.1), V(0, .1, -.3));
+      else { show(ads); ads.children.forEach(a => { const ang = a.userData.a + t * .25, rr = 2.35 + .1 * Math.sin(t * 2 + a.userData.ph);
+          const bounce = Math.abs(Math.sin(t * 3 + a.userData.ph)); a.position.set(Math.sin(ang) * rr, .1 + bounce * .5, Math.cos(ang) * rr * 1.15 - .2);
+          a.lookAt(cam.position); });
+        look(orbit(V(0, .2, -.2), 4.6 - .4 * k, .2 + .25 * k, 2.2), V(0, .1, -.3)); }
+      break; }
+    // ---------------------------------------------------------------- the headband
+    case 'band_far': case 'band_on': case 'band_led': { show(band);
+      const kb = ease(prog(t, C.HEADBAND - .3, C.HEADBAND + .9)); band.position.copy(HEAD).add(V(0, .03 + (1 - kb) * .9, -.01)); band.scale.setScalar(.95);
+      band.rotation.set(-Math.PI / 2 + .25 * (1 - kb), 0, Math.PI + (1 - kb) * 1.5);
+      band.userData.leds.forEach((l, i) => l.material.color.copy(BLUE).multiplyScalar(t > C.ULTRA - .2 ? 1.6 + 1.4 * Math.max(0, Math.sin(t * 9 - i * .9)) : kb * 1.6));
+      if (name === 'band_far') look(orbit(V(0, .1, -.3), 3.6 - .5 * k, -.7 + .3 * k, 1.6), V(0, .05, -.4));
+      else if (name === 'band_on') look(orbit(HEAD, 1.15 - .15 * k, -1.0 + .4 * k, .45), HEAD.clone().add(V(0, .05, 0)));
+      else { show(ringsA); ringsA.userData.set(t, HEAD.clone().add(V(0, .45, 0)), HEAD.clone().add(V(0, .12, 0)), .6, .25, .05, 1);
+        look(orbit(HEAD, .85 - .1 * k, .7 + .3 * k, .35), HEAD.clone().add(V(0, .08, 0))); }
+      rim.position.copy(HEAD).add(V(0, .6, .4)); break; }
+    // ---------------------------------------------------------------- how: an x-ray head, sound aimed inside
+    case 'head_xray': { const kk = ease(k); look(orbit(V(0, .15, 0), 6.2 - .8 * kk, 1.25 + .25 * kk, .4), V(0, .2, 0));
+      headX.rotation.y = 0; bandX.children.slice(1).forEach((l, i) => l.material.color.copy(BLUE).multiplyScalar(1.6 + 1.4 * Math.max(0, Math.sin(t * 9 - i * .9))));
+      eegLines.forEach((l, i) => { l.visible = true; eegLine(l, t, 1.25 + i * .14, 0, .045 * ease(prog(t, C.WAVES - .3, C.WAVES + .2)), 9 + i * 3, i * 1.7, 1.4); l.lookAt(cam.position.x, l.position.y, cam.position.z); });
+      const ka = ease(prog(t, C.AIMS - .2, C.AIMS + .3));
+      usArcs.children.forEach((a, i) => { const u = ((t * .8 + i / 8) % 1); a.position.copy(focus.position); a.scale.setScalar(lerp(1.0, .06, u));
+        a.lookAt(cam.position); a.rotateZ(Math.PI * .72); a.material.opacity = ka * Math.sin(Math.PI * u); a.visible = ka > .01; });
+      focus.material.opacity = ease(prog(t, C.DEEP - .3, C.DEEP + .3)) * (.8 + .2 * Math.sin(t * 12)); focus.scale.setScalar(.35 + .15 * Math.sin(t * 6));
+      rim.position.set(1.5, 1.5, 1.5); break; }
+    // ---------------------------------------------------------------- proof: an empty case
+    case 'empty': { bandP.rotation.set(.3, t * .6, 0); bandP.position.y = .1 + .04 * Math.sin(t * 1.5);
+      look(orbit(V(0, 0, 0), 3.4 - .4 * ease(k), .25 * Math.sin(t * .3) - .2 + .3 * k, .5), V(0, -.05, 0)); break; }
+    // ---------------------------------------------------------------- final wide: the senders come back
+    case 'dark': { show(toolsRing, senders, ads); bubbleState(t, 1, .6);
+      [gloveS, ringsS, phoneS, bandS].forEach((o, i) => { const a = t * .35 + i * Math.PI / 2; o.visible = true; o.position.set(Math.sin(a) * 1.05, .45, Math.cos(a) * 1.05 - .35); toolHalo[i].position.copy(o.position); toolHalo[i].material.opacity = .65; });
+      ads.children.forEach(a => { const ang = a.userData.a + t * .25; a.position.set(Math.sin(ang) * 2.4, .2 + .3 * Math.abs(Math.sin(t * 3 + a.userData.ph)), Math.cos(ang) * 2.7 - .2); a.lookAt(cam.position); });
+      look(V(0, 4.8 + 1.2 * k, 4.2 + 1.2 * k), V(0, 0, -.5)); scene.fog.density = .035; break; }
+  }
+
+  // ---------------------------------------------------------------- the eye (stakes + finale)
+  if (setName === 'eye') {
+    const finale = name === 'eye_end';
+    let close = finale ? 1 : ease(prog(t, C.LOOK - .2, C.CLOSED + .1));
+    const look2 = finale ? V(0, 0, 0) : V(Math.sin(t * 1.7) * .25 * (1 - close), Math.sin(t * 1.1) * .1, 0);
+    eyeball.material.uniforms.uLook.value.set(look2.x, look2.y);
+    lidU.rotation.x = lerp(-1.05, 0, close); lidL.rotation.x = lerp(.55, 0, close);
+    const z0 = finale ? lerp(4.6, 7.2, ease(prog(t, t0, C.TOTAL))) : (name === 'eye_open' ? lerp(6.4, 5.0, ease(k)) : lerp(5.0, 5.8, ease(k)));
+    const ax = name === 'eye_ear' ? .55 * ease(k) : (finale ? .15 * Math.sin(t * .4) : .05);
+    look(V(Math.sin(ax) * z0, .15, Math.cos(ax) * z0), V(name === 'eye_ear' ? .5 * ease(k) : 0, 0, 0));
+    key.intensity = 1.3; rim.position.set(1.8, 1.4, 1.6); rim.intensity = 7; bloom.strength = .45;
+    ringsE.visible = name === 'eye_ear' || finale;
+    if (name === 'eye_ear') ringsE.userData.set(t, V(4.5, .2, .4), V(1.25, 0, -.2), .8, .1, .9, ease(prog(t, C.EARS - .2, C.EARS + .2)));
+    if (finale) ringsE.visible = false;
+    toolsE.visible = finale;
+    if (finale) toolsE.children.forEach(o => { if (o.userData.i === undefined) return; const a = t * .45 + o.userData.i * Math.PI / 2;
+      o.position.set(Math.sin(a) * .95, Math.cos(a) * 1.75, .9 + .3 * Math.sin(a)); o.rotation.y = t * .5 + o.userData.i; });
+    if (finale) { toolsE.userData.r2.userData.set(t, toolsE.userData.r2.position, toolsE.userData.r2.position.clone().add(V(0, 0, .5)), 1, .05, .25, 1); toolsE.userData.p2.userData.draw(t, 1); }
+  }
+  [ad, word, ...ads.children, panel, clock, sign].forEach(o => { if (o.visible && o !== sign) o.quaternion.copy(cam.quaternion); });
+  composer.render();
+};
+window.renderAt(0.5); window.isReady = true;
+</script></body></html>

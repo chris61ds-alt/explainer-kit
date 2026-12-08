@@ -1,0 +1,71 @@
+{
+ "episode": "ep196_dreamads",
+ "tts": "cached",
+ "asr_voice": [
+  "band: 1/23 | And now, startups want more. One company claims its headband brings lucid dreams on demand using focused ultrasound. Pre-orders open this year.",
+  "how: 2/13 | It reads your brainwaves, then aims sound energy deep inside your head."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 98.8,
+  "size_MiB": 62.2,
+  "black_intervals": [],
+  "loudness_LUFS": -14.2,
+  "true_peak_dBTP": -3.2,
+  "sha256": "5787c77d4b7869d0f4cf77696276a322b3981d9e95e7e02d8ade54b316ac47c2",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "3/301 = 1.0%",
+ "asr_final_issues": [
+  "band: 1/23 | And now, startups want more. One company claims its headband brings lucid dreams on demand using focused ultrasound. Pre-orders open this year.",
+  "how: 2/13 | It reads your brainwaves, then aims sound energy deep inside your head."
+ ],
+ "duration_s": 98.8,
+ "longest_calm_s": 4.65,
+ "rules_detail": [
+  "ok   E kind · kind = 'dokulong' (standard/stand/cliche/riddle/pour/race/map/story/doku/dokulong/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: ",
+  "ok   7 pause after key · ad: 0.85 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 98.8 s (allowed 90–135 s for dokulong)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 6.02",
+  "ok   13 nothing stands still · longest still stretch 0.1 s at 49.8 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, doku and the terminal / night-3D styles)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   V4 no answer early · the payoff line (last key beat) never starts in the first 10 s",
+  "ok   V5 real document · at least one real document: newspaper clipping, book/study title card or quote card",
+  "ok   D credits · every picture has a credit line (title · artist · licence)",
+  "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
+  "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
+  "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
+  "ok   23 plant & payoff · plant 'eyes' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X2 spoken hedge · the caption has a caveat, so the voice says one too (max ~6 words)",
+  "ok   X3 why adds a turn · why repeats 18% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 15 spoken beats for 99 s (≤ 15: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'One night before the big game a beer company'",
+  "ok   X10b hook review · reviewer 4/5: Fresh reviewer agent, 08.12.2026: concrete premise (beer ad invading dreams + re",
+  "ok   V6 variety · 5/6 kinds (photo, map, document, drawing, graphic); needs ≥ 5 incl. a drawing (Shot img 'name@sketch')",
+  "ok   V7 numbers shown · 7 number visuals; years / spans / amounts as pictures (year_strip, glass_grid …), not only spoken",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep196_dreamads_cover.png",
+ "caption": "ok"
+}
