@@ -103,8 +103,8 @@ Bausteine: `fx2.camera/cam_path/stamp/light_look`, `stand.shadowed/you_marker/da
 - Mehr Details: zu jedem Beat ein konkretes Bild-Detail (Gegenstand, Ort, Zahl), nicht nur Stimmungsbilder.
 
 ## Visuelle Debatte 30.11.2026 (4 Experten, 4 Runden, Chris OK) – siehe review2/debate/final_consensus.md
-- Hook: echtes Foto vollflächig, Ring 16 px #E8432A eng um EIN Detail (zeichnet sich 0,6 s, Overshoot 1,08→1,0), Hook-Text Roboto Condensed 120 px, max 2 Zeilen, y≈960.
-- ⚙ „The Pin“ (`doku.Pin`): Ring schrumpft zum Punkt oben rechts, fliegt bei der Auflösung nach VORNE zur Antwort und umkreist sie. Kein Rücksprung (Regel 9). Schlussbild ≥ 25 % weiter als Frame 0.
+- Hook: echtes Foto vollflächig (bzw. Animation), Hook-Text Roboto Condensed 120 px, max 2 Zeilen, y≈960. Kein roter Ring mehr (Chris 08.12.2026).
+- ~~„The Pin“ (`doku.Pin`)~~ **abgeschafft (Chris 08.12.2026: „Den roten Kreis nicht als Signatur lassen. Einfach entfernen und besser erklären“).** Kein roter Ring/Punkt mehr als Serien-Signatur. Die Auflösung wird im Bild selbst erklärt (Beschriftung, Bewegung zur Antwort, klarer Schlusssatz), nicht mit einem Kreis markiert. Kein Rücksprung (Regel 9). Schlussbild ≥ 25 % weiter als Frame 0.
 - Untertitel: kein Balken; 84 px, 3 px Kontur + Schatten; Zone y 1290–1480, x 60–900; Kasten nur bei unruhigem Hintergrund (Luma-Std > 0,18), pro Zeile entschieden.
 - ⚙ T1–T3: pro Bild ≤ 6 s am Stück (Schlussbild ausgenommen), ≤ 2 Einsätze, ≤ 25 % Laufzeit (Zeichnung „x@sketch/@lines“ = eigenes Bild). Ab No. 183 Pflicht.
 - Keine dunklen Kästen: Grafiken mit weichem Verlauf (`soft_scrim`) direkt aufs Bild. Kicker ≥ 34 px.
@@ -135,3 +135,6 @@ Für echtes 3D bevorzugt three.js statt Blender: Vorlage `ep192_phone/three/` (i
 
 ### Animierte Doku (dokulong ohne Archivbilder, 08.12.2026 – Chris: „eher wieder animiert … Erzählfluss im Vordergrund“)
 Vorlage `ep196_dreamads/`: eine durchgehende three.js-Szene (`three/index.html`, 720×1280, hochskaliert) statt Gemälden. `render.py` nutzt `AnimEpisode(DokuEpisode)`: jeder Kamera-Aufbau ist ein „Bild“ (Name aus `cues.SHOTS`, T1–T3 gelten), `name@sketch` zeigt die Szene als Bleistiftzeichnung (V6), Karten/Dokumentkarten/Zahlen-Grafiken wie gewohnt als Overlay. Ein Objekt trägt die ganze Folge (dort: der Schläfer aus Licht + Traumblase). Partikel-Bilder sind groß: `cute.CRF = 27` hält die Datei unter 95 MiB.
+
+### Pointe verständlich (Chris 08.12.2026)
+Der letzte Satz muss ohne Vorwissen verständlich sein: kein unklares „it“/„they“, die Folge für dich ausdrücklich sagen (z. B. „it sends your brain data to the company … someone may read your dream before you even wake up“) und im Bild zeigen, nicht nur andeuten.
