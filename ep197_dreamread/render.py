@@ -61,7 +61,7 @@ TAGS = dict(scan_in="A BRAIN SCANNER · KYOTO", scan_ring="WHAT IS HE DREAMING?"
             noname="A WORD, NOT A PICTURE", diffuse="OSAKA · 2023 · DRAWN, NOT A STUDY IMAGE", hours40="WEIZMANN INSTITUTE · 2026",
             next="NEXT TARGET: DREAMS", eegband="UNIVERSITY OF PAVIA · FROM OCT 2026", devices="30 BRAIN-TECH COMPANIES · 2024",
             server="29 CAN ACCESS THE DATA", globe="NEURAL DATA BY LAW", globe_us="NEURAL DATA BY LAW", tube_band="TUBE VS HEADBAND",
-            band_sleep="ALL IT NEEDS: SLEEP", bubble_end="WHO READS IT FIRST?")
+            band_sleep="ALL IT NEEDS: SLEEP", data_out="YOUR BRAIN DATA · TO THE COMPANY", read_first="READ BEFORE YOU WAKE UP?")
 SKETCH = {"paper"}
 def beat_of(t0):
     b = "cold"
@@ -78,7 +78,7 @@ def mp(name, lon, lat, label, z0=5.8, z1=10.0):
 MAPS = [mp("map_kyoto", 135.77, 35.02, "KYOTO · JAPAN"), mp("map_osaka", 135.52, 34.82, "OSAKA UNIVERSITY"),
         mp("map_israel", 34.81, 31.90, "WEIZMANN INSTITUTE · REHOVOT"), mp("map_pavia", 9.16, 45.19, "UNIVERSITY OF PAVIA")]
 EP.inserts = [(a, b, m, tg, MAPCREDIT) for (a, b, m), tg in zip(MAPS, ["ATR LAB · 2013", "OSAKA · 2023", "ISRAEL · 2026", "ITALY · DREAMCODE"])]
-EP.payoff = (C["WHO"] - .1, 1.16)
+EP.payoff = (C["ONEDAY"] - .1, 1.14)
 EP.hook_caption = dict(beat="cold", y=1000, size=112)
 
 
@@ -93,11 +93,8 @@ def bignum(img, t, t0, t1, text, sub="", y=640, size=240, col=WHITE):
 M200 = Meter([dict(t=C["K200"] - .2, to=200, dur=1.6, label="AWAKENINGS · EACH SLEEPER", unit="“WHAT DID YOU SEE?”", fmt=lambda v: f"{v:.0f}", **{"from": 0})],
              t_hide=C["ASKED"] - .2, y=300)
 EP.counter_list = [(C["K200"] - .2, 1.6, 200)]
-PIN = Pin(EP, hook=(0.0, C["COMPUTER"] - .45, .5, .43, .3, .09), payoff=(C["YOU"] - .4, .5, .37, .14, .08), t_end=TL.total,
-          hide=[(a, b) for a, b, _ in MAPS])
 
 def overlay(img, d, t):
-    PIN.draw(img, t)
     M200.draw(img, d, t)
     bignum(img, t, C["SIX"] - .2, C["NOTPERF"] - .35, "6 / 10", "DREAM CONTENTS GUESSED (ABOUT 60 %)", y=1080, size=200, col=GOLD)
     paper_card(img, t, C["NOTPERF"] - .3, C["E_SCORE"] + .3, "SCIENCE · VOL. 340 · APRIL 2013 · HORIKAWA ET AL.",
@@ -120,6 +117,6 @@ FX = [(0.05, whoosh(.5, .016), 0), (C["COMPUTER"] - .1, tick(.012), 0), (C["GUES
       (C["REDREW"] - .2, whoosh(.5, .015), 0), (C["ONEH"] - .2, boom(.3), 0), (C["FORTY"] - .3, thud(.22), 0),
       (C["NEXT"] - .1, boom(.25), 0), (C["EEG"] - .1, tick(.012), 0), (C["T29"] - .25, thud(.25), 0),
       (C["CHILE"] - .2, pop(.12), 0), (C["COLORADO"] - .2, pop(.12), 0), (C["CALI"] - .2, pop(.12), 0),
-      (C["TUBE"] - .1, thud(.2), 0), (C["BAND"] - .1, tick(.012), 0), (C["WHO"] - .2, boom(.35), 0)] \
+      (C["TUBE"] - .1, thud(.2), 0), (C["BAND"] - .1, tick(.012), 0), (C["SENDS"] - .1, whoosh(.5, .016), 0), (C["COMPANY"] - .1, thud(.22), 0), (C["WAKE"] - .2, boom(.35), 0)] \
      + EP.cut_fx(.06) + EP.shot_fx(whoosh(.25, .015)) + insert_fx(EP.inserts)
 if __name__ == "__main__": EP.run(FX)

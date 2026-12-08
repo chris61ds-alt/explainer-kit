@@ -2,22 +2,21 @@
  "episode": "ep197_dreamread",
  "tts": "cached",
  "asr_voice": [
-  "score: 3/18 | Back in their dreams, a guest write about 6 times out of 10. Not perfect. But not chance.",
+  "score: 3/18 | Back in their dreams, a guest write about six times out of ten. Not perfect. But not chance.",
   "paint: 2/22 | In 2023, a lab in Osaka linked brain scans to an image AI. It redrew pictures people had looked at.",
-  "eeg: 1/24 | In Italy, a new project tries it without a scanner. No tube, no lab, just EG, the kind of sensor inside a sleep headband. [BUZZER]",
-  "data: 1/21 | And who holds that data? A check of 30 brain tech companies found 29 could access their user's brain data.",
-  "law: 4/19 | only a few places protected by law, Chile, in its constitution. Colorado and California since 2024, (buzzer)"
+  "data: 1/21 | and who holds that data. A check of 30 brain tech companies found 29 could access their users brain data.",
+  "law: 4/19 | Only a few places protected by law. Chile, in its constitution. Colorado and California since 2024."
  ],
  "verify": "PASS",
  "verify_detail": {
   "video": "h264 1080x1920 yuv420p 30/1",
   "audio": "aac 48000 Hz 2ch",
-  "duration_s": 91.17,
-  "size_MiB": 51.7,
+  "duration_s": 92.57,
+  "size_MiB": 52.8,
   "black_intervals": [],
-  "loudness_LUFS": -14.0,
-  "true_peak_dBTP": -2.8,
-  "sha256": "bb35690dd03423186b3191f98e0079ed5534673432c87e0ea550238aeedddfec",
+  "loudness_LUFS": -13.9,
+  "true_peak_dBTP": -2.5,
+  "sha256": "1e6720fcc388a13b8a82ea157f14fc7433e264b38bf3b523f7d099aac0e3e66e",
   "checks": {
    "spec": true,
    "size<=95MiB": true,
@@ -26,14 +25,14 @@
    "true_peak<=-1": true
   }
  },
- "asr_final_wer": "9/278 = 3.2%",
+ "asr_final_wer": "10/287 = 3.5%",
  "asr_final_issues": [
-  "score: 3/18 | Back in their dreams, a guest write about 6 times out of 10. Not perfect. But not chance.",
-  "paint: 2/22 | In 2023, a lab in Osaka linked brain scans to an image AI. It redrew pictures people had looked at.",
-  "law: 4/19 | only a few places protected by law, Chile, in its constitution. Colorado and California since 2024"
+  "score: 3/18 | Back in their dreams, a guest write about six times out of ten. Not perfect. But not chance.",
+  "paint: 3/22 | In 2023, a lab in Osaka linked brain scans to an image AI. It redrew pictures people have looked at.",
+  "law: 4/19 | only a few places protected by law Chile in its constitution Colorado and California since 2024"
  ],
- "duration_s": 91.15,
- "longest_calm_s": 3.95,
+ "duration_s": 92.56,
+ "longest_calm_s": 3.84,
  "rules_detail": [
   "ok   E kind · kind = 'dokulong' (standard/stand/cliche/riddle/pour/race/map/story/doku/dokulong/mystery/board/top3/data)",
   "ok   1 sources · sources in script.json",
@@ -41,9 +40,9 @@
   "ok   7 pause after key · hour: 0.85 s (≥ 0.8)",
   "ok   7 key beat marked · one beat with \"key\": true",
   "ok   9 end beat · last beat 'end' = Not just you.",
-  "ok   10 length · 91.2 s (allowed 90–135 s for dokulong)",
-  "ok   11 motion from frame 0 · max change in the first 0.5 s: 7.02",
-  "ok   13 nothing stands still · longest still stretch 0.6 s at 68.4 s (≤ 1.5 s)",
+  "ok   10 length · 92.6 s (allowed 90–135 s for dokulong)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 6.26",
+  "ok   13 nothing stands still · longest still stretch 0.7 s at 68.4 s (≤ 1.5 s)",
   "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
   "ok   16 look · light look + shadows (dark only for race, provisional, doku and the terminal / night-3D styles)",
   "ok   18 caption · no hashtags · question + 👇 · Source:",
@@ -56,9 +55,9 @@
   "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
   "ok   23 plant & payoff · plant 'asleep' in the first two beats and in 'why'",
   "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
-  "ok   X3 why adds a turn · why repeats 8% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 why adds a turn · why repeats 11% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
   "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
-  "ok   X4 beats · 14 spoken beats for 91 s (≤ 14: ≤ 9 per 60 s)",
+  "ok   X4 beats · 14 spoken beats for 93 s (≤ 14: ≤ 9 per 60 s)",
   "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
   "ok   X6 doku says you · the stakes beat speaks to the viewer ('you')",
   "ok   X9 no date first · first sentence is the hook, not a date",

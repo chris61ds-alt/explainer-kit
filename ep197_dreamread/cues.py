@@ -22,7 +22,7 @@ C.update(dict(
     ITALY=cue("eeg", "Italy"), NOTUBE=cue("eeg", "tube"), EEG=cue("eeg", "EEG"), HEADBAND=cue("eeg", "headband"),
     HOLDS=cue("data", "holds"), THIRTY=cue("data", "thirty"), T29=cue("data", "twenty-nine"), ACCESS=cue("data", "access"),
     CHILE=cue("law", "Chile"), COLORADO=cue("law", "Colorado"), CALI=cue("law", "California"),
-    TUBE=cue("why", "tube"), BAND=cue("why", "headband"), FALL=cue("why", "fall"), WHO=cue("why", "who"), YOU=cue("why", "you,"), COMPANY=cue("why", "company"),
+    TUBE=cue("why", "tube"), BAND=cue("why", "headband"), FALL=cue("why", "fall"), SENDS=cue("why", "sends"), COMPANY=cue("why", "company."), ONEDAY=cue("why", "one"), READ=cue("why", "read"), WAKE=cue("why", "wake"),
     TOTAL=TL.total))
 _ = C
 SHOTS = [("scan_in", 0.0), ("scan_ring", _["COMPUTER"] - .15), ("bubble_dark", _["S_STAKES"] - .05), ("bubble_crack", _["PARTNER"] - .2),
@@ -37,7 +37,7 @@ SHOTS = [("scan_in", 0.0), ("scan_ring", _["COMPUTER"] - .15), ("bubble_dark", _
          ("map_pavia", _["ITALY"] - .2), ("eegband", _["NOTUBE"] - .2),
          ("devices", _["S_DATA"] - .05), ("server", _["T29"] - .3),
          ("globe", _["S_LAW"] - .05), ("globe_us", _["COLORADO"] - .3),
-         ("tube_band", _["S_WHY"] - .05), ("band_sleep", _["FALL"] - .3), ("bubble_end", _["WHO"] - .25)]
+         ("tube_band", _["S_WHY"] - .05), ("band_sleep", _["FALL"] - .3), ("data_out", _["SENDS"] - .2), ("read_first", _["ONEDAY"] - .2)]
 C["SHOTS"] = [[n, round(t, 3)] for n, t in SHOTS]
 if __name__ == "__main__":
     os.makedirs(os.path.join(HERE, "three"), exist_ok=True)
