@@ -1,0 +1,152 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "asleep",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Three people fell asleep inside a brain scanner. A computer watched, and guessed what they were dreaming."
+  },
+  {
+   "id": "stakes",
+   "text": "Your dreams are the one place nobody else can see. Not your partner, not your boss. At least, so far."
+  },
+  {
+   "id": "recap",
+   "text": "Last time, companies tried to send messages into dreams. This time, someone reads them out."
+  },
+  {
+   "id": "kyoto",
+   "text": "In Kyoto, the sleepers were woken about two hundred times each, again and again, and asked the same question: what did you just see?"
+  },
+  {
+   "id": "learn",
+   "text": "Then they looked at photos while awake. The computer learned which brain patterns meant a car, a man, a computer."
+  },
+  {
+   "id": "score",
+   "text": "Back in their dreams, it guessed right about six times out of ten. Not perfect. But not chance."
+  },
+  {
+   "id": "but",
+   "text": "But it could only name things. It couldn't paint them."
+  },
+  {
+   "id": "paint",
+   "text": "In twenty twenty-three, a lab in Osaka linked brain scans to an image AI. It redrew pictures people had looked at."
+  },
+  {
+   "id": "hour",
+   "text": "This year, a lab in Israel needed just one hour of scans to start reading a new person. Before, it took about forty.",
+   "key": true
+  },
+  {
+   "id": "so",
+   "text": "So what you see can already be rebuilt. Dreams are next, the researchers say."
+  },
+  {
+   "id": "eeg",
+   "text": "In Italy, a new project tries it without a scanner. No tube, no lab: just EEG, the kind of sensor inside a sleep headband."
+  },
+  {
+   "id": "data",
+   "text": "And who holds that data? A check of thirty brain-tech companies found twenty-nine could access their users' brain data."
+  },
+  {
+   "id": "law",
+   "text": "Only a few places protect it by law. Chile, in its constitution. Colorado and California, since twenty twenty-four."
+  },
+  {
+   "id": "why",
+   "text": "A scanner needs you to lie still in a tube. A headband only needs you to fall asleep. So who reads your dreams first: you, or the company that sold it?"
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Horikawa, Tamaki, Miyawaki, Kamitani: 'Neural Decoding of Visual Imagery During Sleep', Science 340 (2013): 3 participants, ≥200 awakenings with visual reports each, ~20 object categories, decoders trained on awake viewing of web images; reported ~60 % accuracy, above chance (Nature News, Smithsonian).",
+  "Takagi & Nishimoto (Osaka University), 'High-resolution image reconstruction with latent diffusion models from human brain activity', CVPR 2023 (Stable Diffusion, images people viewed).",
+  "Beliy, Zalcher, Kogman, Wasserman, Irani (Weizmann Institute): 'Brain-IT', ICLR 2026: with 1 hour of fMRI from a new subject, results comparable to methods trained on 40-hour recordings; researchers hope to reconstruct dreams (Weizmann, MIT Technology Review 2026).",
+  "DreamCode, ERC Proof of Concept, University of Pavia, 1 Oct 2026 – 31 Mar 2028: decoding dream content from sleep EEG (CORDIS).",
+  "Neurorights Foundation, 'Safeguarding Brain Data' (April 2024): 29 of 30 consumer neurotechnology companies appear to have access to users' neural data with no meaningful limits.",
+  "Chile constitutional amendment on neurorights (2021); Colorado HB 24-1058 (signed April 2024); California SB 1223 (signed Sept 2024, in force 1 Jan 2025). Montana followed in 2025.",
+  "All pictures: animation (three.js), schematic. Reconstructions on screen are drawn, not real study images."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "three people slept in an fMRI scanner; decoder predicted dream content",
+   "src": "Horikawa et al., Science 2013",
+   "url": "https://bicr.atr.jp/dni/en/research-projects/neural-decoding-of-visual-imagery-during-sleep/",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "kyoto",
+   "say": "at least 200 awakenings each",
+   "src": "ATR / Nature News 2012",
+   "url": "https://www.nature.com/articles/nature.2012.11625",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "learn",
+   "say": "categories like car, male, female, computer",
+   "src": "Nature News 2012",
+   "url": "https://www.nature.com/articles/nature.2012.11625",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "score",
+   "say": "about 60 % accuracy, above chance",
+   "src": "Smithsonian 2013",
+   "url": "https://www.smithsonianmag.com/science-nature/scientists-figure-out-what-you-see-while-youre-dreaming-15553304/",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "paint",
+   "say": "Osaka 2023 Stable Diffusion reconstruction of viewed images",
+   "src": "Takagi & Nishimoto, CVPR 2023",
+   "url": "https://cvpr.thecvf.com/virtual/2023/poster/21159",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "hour",
+   "say": "1 hour vs 40 hours of fMRI",
+   "src": "Brain-IT arXiv 2510.25976v2 / Weizmann 2026",
+   "url": "https://arxiv.org/abs/2510.25976",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "so",
+   "say": "researchers hope to reconstruct dreams",
+   "src": "MIT Technology Review 1 Oct 2026",
+   "url": "https://www.technologyreview.com/2026/10/01/1145588/ai-mind-reading-reconstructs-what-youre-looking-at/",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "eeg",
+   "say": "DreamCode: decode dream content from sleep EEG",
+   "src": "CORDIS 101289398",
+   "url": "https://cordis.europa.eu/project/id/101289398",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "data",
+   "say": "29 of 30 companies have access to neural data",
+   "src": "Neurorights Foundation 2024",
+   "url": "https://www.perseus-strategies.com/wp-content/uploads/2024/04/FINAL_Consumer_Neurotechnology_Report_Neurorights_Foundation_April-1.pdf",
+   "accessed": "2026-12-08"
+  },
+  {
+   "beat": "law",
+   "say": "Chile 2021 constitution; Colorado and California 2024 laws",
+   "src": "KFF Health News 2025; Arnold & Porter 2025",
+   "url": "https://www.arnoldporter.com/en/perspectives/advisories/2025/07/neural-data-privacy-regulation",
+   "accessed": "2026-12-08"
+  }
+ ]
+}

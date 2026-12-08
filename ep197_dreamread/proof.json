@@ -1,0 +1,11 @@
+{
+ "sources": [
+  "Horikawa, Tamaki, Miyawaki, Kamitani: 'Neural Decoding of Visual Imagery During Sleep', Science 340 (2013): 3 participants, \u2265200 awakenings with visual reports each, ~20 object categories, decoders trained on awake viewing of web images; reported ~60 % accuracy, above chance (Nature News, Smithsonian).",
+  "Takagi & Nishimoto (Osaka University), 'High-resolution image reconstruction with latent diffusion models from human brain activity', CVPR 2023 (Stable Diffusion, images people viewed).",
+  "Beliy, Zalcher, Kogman, Wasserman, Irani (Weizmann Institute): 'Brain-IT', ICLR 2026: with 1 hour of fMRI from a new subject, results comparable to methods trained on 40-hour recordings; researchers hope to reconstruct dreams (Weizmann, MIT Technology Review 2026).",
+  "DreamCode, ERC Proof of Concept, University of Pavia, 1 Oct 2026 \u2013 31 Mar 2028: decoding dream content from sleep EEG (CORDIS).",
+  "Neurorights Foundation, 'Safeguarding Brain Data' (April 2024): 29 of 30 consumer neurotechnology companies appear to have access to users' neural data with no meaningful limits.",
+  "Chile constitutional amendment on neurorights (2021); Colorado HB 24-1058 (signed April 2024); California SB 1223 (signed Sept 2024, in force 1 Jan 2025). Montana followed in 2025.",
+  "All pictures: animation (three.js), schematic. Reconstructions on screen are drawn, not real study images."
+ ]
+}
