@@ -1,0 +1,168 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "tiny",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "The words that predict whether you two will last aren't 'love' or 'sorry'. They're tiny ones, like 'the', 'a' and 'I'."
+  },
+  {
+   "id": "stakes",
+   "text": "It happens within seconds of meeting someone. And neither you nor they can hear it. Not even trained observers can."
+  },
+  {
+   "id": "glue",
+   "text": "Psychologists call them function words. There are fewer than five hundred of them, but they make up more than half of everything we say."
+  },
+  {
+   "id": "brain",
+   "text": "'I', 'you', 'the', 'but', 'about'. Your brain handles each one in under a fifth of a second, without you noticing."
+  },
+  {
+   "id": "speed",
+   "text": "In one study, forty speed dates were recorded, four minutes each. A program ignored every topic and counted only the tiny glue words."
+  },
+  {
+   "id": "match",
+   "text": "When two people's glue words matched, one in three pairs wanted to meet again. When they didn't, fewer than one in ten. The words predicted it better than the daters themselves.",
+   "key": true
+  },
+  {
+   "id": "chats",
+   "text": "Then eighty-six dating couples handed over ten days of their chats."
+  },
+  {
+   "id": "later",
+   "text": "Three months later, three in four of the in-sync couples were still together. Of the others, only about half."
+  },
+  {
+   "id": "poets",
+   "text": "It even works on the past. In the poems of a married couple, Sylvia Plath and Ted Hughes, the little words drifted apart toward the end."
+  },
+  {
+   "id": "freud",
+   "text": "Same with Sigmund Freud and Carl Jung: seven years of almost weekly letters, from admiration to contempt, visible in pronouns and prepositions."
+  },
+  {
+   "id": "but",
+   "text": "But there's a catch. Two people locked in a bitter fight match each other too, says one of the researchers."
+  },
+  {
+   "id": "so",
+   "text": "So matching doesn't measure love. It measures attention: how closely you follow each other."
+  },
+  {
+   "id": "why",
+   "text": "Next time a conversation feels effortless, it's not the big words doing it. It's the tiny ones, showing that someone is really listening. Even when you argue."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Ireland, Slatcher, Eastwick, Scissors, Finkel, Pennebaker, 'Language Style Matching Predicts Relationship Initiation and Stability', Psychological Science 22(1), 2011: 40 four-minute speed dates (Northwestern), mutual interest 33.3 % vs 9.1 %; 86 couples' instant messages over 10 days, still dating after 3 months 76.7 % vs 53.5 %. Correlational data; matching is undetectable by speakers and trained observers.",
+  "Pennebaker (UT Austin, 2011): fewer than 500 function words in English account for more than half of the words we speak, hear and read.",
+  "Ireland & Pennebaker, Journal of Personality and Social Psychology (Sept 2010): style words in the poems of Sylvia Plath and Ted Hughes (and Barrett/Browning) were more similar in happier periods and less synchronized toward each relationship's end.",
+  "Ireland & Pennebaker 2010 (UT Austin News): Freud and Jung's almost weekly letters over seven years, from joint admiration to mutual contempt, charted by style matching. Pennebaker (TEDxAustin): function words are processed in under 0.2 s, essentially non-consciously; NPR: the words predict matches better than the daters themselves.",
+  "Pennebaker in Science News (2011): two people locked in a bitter fight often show high style matching; Ireland and colleagues propose that matching reflects attention to what the other says.",
+  "All pictures: animation (three.js), schematic. Chats and words on screen are illustrative, not study data."
+ ],
+ "claims": [
+  {
+   "beat": "glue",
+   "say": "fewer than 500 function words, more than half of the words we use",
+   "src": "UT Austin News 2011 (Pennebaker)",
+   "url": "https://news.utexas.edu/2011/08/01/word-choice-detects-everything-from-love-to-lies-to-leadership-according-to-psychology-research/",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "stakes",
+   "say": "matching is undetectable by speakers and trained observers",
+   "src": "Ireland et al. 2011",
+   "url": "https://sites.socsci.uci.edu/~lpearl/courses/readings/IrelandEtAl2011_RelationshipPrediction.pdf",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "speed",
+   "say": "40 speed dates, 4 minutes each",
+   "src": "Ireland et al. 2011; MedicalXpress 2011",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/21149854/",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "match",
+   "say": "33.3 % vs 9.1 % mutually desired contact",
+   "src": "Ireland et al. 2011 (abstract)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/21149854/",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "chats",
+   "say": "86 couples, instant messages over 10 days",
+   "src": "ScienceDaily / APS 2011",
+   "url": "https://sciencedaily.com/releases/2011/01/110125104141.htm",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "later",
+   "say": "76.7 % vs 53.5 % still dating after 3 months",
+   "src": "Ireland et al. 2011 (abstract)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/21149854/",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "poets",
+   "say": "Plath & Hughes: less synchronized toward the end",
+   "src": "UT Austin News 2010",
+   "url": "https://news.utexas.edu/2010/10/04/what-mimicking-ones-language-style-may-mean-about-the-relationship/",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "but",
+   "say": "bitter fight: high matching (Pennebaker)",
+   "src": "Science News 2011",
+   "url": "https://sciencenews.org/?p=6761",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "so",
+   "say": "matching signifies attention",
+   "src": "Science News 2011",
+   "url": "https://sciencenews.org/?p=6761",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "stakes",
+   "say": "people begin talking alike within seconds",
+   "src": "UT Austin News 2010 (Pennebaker)",
+   "url": "https://news.utexas.edu/2010/10/04/what-mimicking-ones-language-style-may-mean-about-the-relationship/",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "brain",
+   "say": "function words processed in under 0.2 s, non-consciously",
+   "src": "Pennebaker, TEDxAustin (transcript)",
+   "url": "https://amara.org/subtitles/Z9xNDXA0ajjF/en/5/download/The%20Secret%20Life%20of%20Pronouns%20James%20Pennebaker%20at%20TEDxAustin.en.srt",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "match",
+   "say": "predicts matches better than the daters themselves (Pennebaker)",
+   "src": "NPR",
+   "url": "https://www.npr.org/transcripts/344043763",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "freud",
+   "say": "Freud & Jung, almost weekly letters for seven years, admiration to contempt",
+   "src": "UT Austin News 2010",
+   "url": "https://news.utexas.edu/2010/10/04/what-mimicking-ones-language-style-may-mean-about-the-relationship/",
+   "accessed": "2026-12-17"
+  }
+ ]
+}

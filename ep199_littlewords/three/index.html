@@ -1,0 +1,434 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- No. 199 "The little words": fully animated three.js film (720x1280, upscaled to 1080x1920), rendered frame by
+     frame via renderAt(t). Everything is schematic: people made of light, words as glowing tiles, the tiny function words
+     in gold, chats as streams. No brand logos, no real profiles. three.js: MIT (vendor/LICENSE-three.txt). -->
+<style>
+@font-face{font-family:RB;src:url(Roboto-Black.woff)}
+@font-face{font-family:RM;src:url(roboto-mono-latin-500.woff)}
+html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W = 720, H = 1280;
+const C = await (await fetch('cues.json')).json();
+await Promise.all([new FontFace('RB', 'url(Roboto-Black.woff)').load().then(f => document.fonts.add(f)),
+                   new FontFace('RM', 'url(roboto-mono-latin-500.woff)').load().then(f => document.fonts.add(f))]);
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060b); scene.fog = new THREE.FogExp2(0x05060b, .06);
+const cam = new THREE.PerspectiveCamera(42, W / H, .01, 200);
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0));
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const vl = (a, b, k) => a.clone().lerp(b, k);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GOLD = new THREE.Color(0xdeb25c), WARM = new THREE.Color(0xffe6c4), RED = new THREE.Color(0xe8432a), BLUE = new THREE.Color(0x7fa6ff);
+
+// ---------- glowing point clouds (soft round points, twinkle, alpha) ----------
+function pointsMat(color, size = 6, alpha = 1) {
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {uTime: {value: 0}, uSize: {value: size}, uAlpha: {value: alpha}, uColor: {value: color.clone()}, uGrow: {value: 1}, uBreath: {value: 0}},
+    vertexShader: `attribute float aRand; attribute float aGrow; attribute float aB; uniform float uTime,uSize,uGrow,uBreath; varying float vA;
+      void main(){ vec3 p=position; p.y+=aB*uBreath; p+=0.004*vec3(sin(uTime*1.7+aRand*40.),sin(uTime*1.3+aRand*30.),cos(uTime*1.1+aRand*20.));
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
+        float g=smoothstep(uGrow-.04,uGrow,aGrow); vA=(1.-g)*(.55+.45*sin(uTime*2.3+aRand*60.));
+        gl_PointSize=uSize*(.6+.8*aRand)*(1.-g)/max(.2,-mv.z)*4.2; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uAlpha; varying float vA;
+      void main(){ float d=length(gl_PointCoord-.5); if(d>.5)discard; float a=smoothstep(.5,0.,d); gl_FragColor=vec4(uColor*(.75+.6*a),a*vA*uAlpha*.8); }`});
+}
+function cloud(pts, color, size, alpha = 1, grow = null, breath = null) {
+  const g = new THREE.BufferGeometry(), r = [], gr = [], b = [];
+  pts.forEach((p, i) => { r.push(rnd()); gr.push(grow ? grow[i] : 0); b.push(breath ? breath[i] : 0); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(p => [p.x, p.y, p.z]), 3));
+  g.setAttribute('aRand', new THREE.Float32BufferAttribute(r, 1)); g.setAttribute('aGrow', new THREE.Float32BufferAttribute(gr, 1));
+  g.setAttribute('aB', new THREE.Float32BufferAttribute(b, 1));
+  return new THREE.Points(g, pointsMat(color, size, alpha));
+}
+const ALLPTS = []; function reg(o) { o.traverse(c => { if (c.isPoints) ALLPTS.push(c); }); return o; }
+function ellipsoidPts(n, c, r, shell = .85) {           // points in an ellipsoid shell (body parts)
+  const out = []; for (let i = 0; i < n; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const s = shell + (1 - shell) * rnd();
+    out.push(V(c.x + u.x * r.x * s, c.y + u.y * r.y * s, c.z + u.z * r.z * s)); } return out;
+}
+function capsulePts(n, a, b, r, rr = r) {
+  const out = []; for (let i = 0; i < n; i++) { const k = rnd(); const c = vl(a, b, k); const ang = rnd() * Math.PI * 2, s = .85 + .15 * rnd();
+    out.push(V(c.x + Math.cos(ang) * r * s, c.y + Math.sin(ang) * rr * s, c.z)); } return out;
+}
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.ctx = x; t.userData.canvas = c; return t; }
+const glowTex = canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(.3, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+function glowSprite(color, s, a = 1) { const m = new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending});
+  const sp = new THREE.Sprite(m); sp.scale.setScalar(s); return sp; }
+const basic = (c, k = 1) => new THREE.MeshBasicMaterial({color: c.clone().multiplyScalar(k), toneMapped: false, transparent: true});
+
+// ---------- lights ----------
+scene.add(new THREE.AmbientLight(0x404a68, .5));
+const key = new THREE.DirectionalLight(0xffe2b8, 1.4); key.position.set(-2, 4, 2); scene.add(key);
+const rim = new THREE.PointLight(0xdeb25c, 6, 8, 1.6); scene.add(rim);
+const blueRim = new THREE.DirectionalLight(0x6f8cff, .9); blueRim.position.set(3, 1, -3); scene.add(blueRim);
+
+// ---------- dust in the air (always there, nothing ever stands still) ----------
+{ const p = []; for (let i = 0; i < 1800; i++) p.push(V((rnd() - .5) * 14, (rnd() - .5) * 8, (rnd() - .5) * 14)); scene.add(reg(cloud(p, new THREE.Color(0x8a96c0), 2.2, .45))); }
+
+// =====================================================================================================================
+// THE SLEEPER (the one object that carries the film): lying along z, head at z = -.72, on a bed of light
+// =====================================================================================================================
+function makeSleeper() {
+  const g = new THREE.Group(), pts = [], br = [];
+  const add = (arr, b = 0) => arr.forEach(p => { pts.push(p); br.push(b); });
+  add(ellipsoidPts(1300, V(0, .13, -.72), V(.105, .1, .12)), 0);                // head
+  add(ellipsoidPts(260, V(0, .08, -.6), V(.05, .045, .05)), 0);                 // neck
+  add(ellipsoidPts(1600, V(0, .08, -.33), V(.2, .09, .24), .8), .04);           // chest (breathes)
+  add(ellipsoidPts(900, V(0, .07, -.02), V(.17, .075, .14), .8), .02);          // belly
+  for (const s of [-1, 1]) {
+    add(capsulePts(420, V(.22 * s, .07, -.5), V(.25 * s, .05, -.2), .045, .04), 0);   // upper arm
+    add(capsulePts(360, V(.25 * s, .05, -.2), V(.22 * s, .06, .06), .04, .035), 0);   // forearm
+    add(ellipsoidPts(140, V(.21 * s, .06, .1), V(.04, .02, .055)), 0);               // hand
+  }
+  // blanket: a soft sheet over hips and legs, a little wave in it
+  for (let i = 0; i < 4200; i++) { const x = (rnd() - .5) * .86, z = -.12 + rnd() * 1.05;
+    const body = Math.exp(-Math.pow(x / .2, 2)) * .1 + (Math.abs(x) < .25 ? .04 : 0);
+    const edge = 1 - Math.pow(Math.abs(x) / .43, 6); pts.push(V(x, .035 + body * edge + .012 * Math.sin(z * 14 + x * 9), z)); br.push(.015); }
+  const body = cloud(pts, WARM, 3.2, .95, null, br); body.name = 'body'; g.add(body);
+  // pillow + mattress as faint outlines
+  const pil = cloud(ellipsoidPts(900, V(0, .02, -.75), V(.28, .05, .13), .7), new THREE.Color(0x9aa8d8), 2.4, .5); g.add(pil);
+  const bed = new THREE.LineSegments(new THREE.EdgesGeometry(new RoundedBoxGeometry(1.0, .22, 1.95, 3, .05)), basic(new THREE.Color(0x6b7bb5), .55));
+  bed.position.set(0, -.11, .02); g.add(bed);
+  const mat = new THREE.Mesh(new RoundedBoxGeometry(.98, .2, 1.93, 3, .05), new THREE.MeshStandardMaterial({color: 0x0d1020, roughness: .9}));
+  mat.position.copy(bed.position); g.add(mat);
+  g.userData.body = body; return reg(g);
+}
+
+// the dream: a bubble of particles beyond the head, linked to it by a thread of small dots
+function makeBubble() {
+  const g = new THREE.Group(), p = []; const n = 1500;
+  for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996; p.push(V(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(.34)); }
+  const shell = cloud(p, new THREE.Color(0xb9c8ff), 3.6, .8); g.add(shell);
+  const core = glowSprite(new THREE.Color(0x6f86ff), 1.0, .2); g.add(core);
+  const thread = []; for (let i = 0; i < 9; i++) thread.push(V(0, -.18 - i * .05, .35 + i * .055));
+  const th = cloud(thread, new THREE.Color(0xb9c8ff), 7, .9); g.add(th);
+  g.userData = {shell, core, th}; return reg(g);
+}
+
+// a word or "AD" as a glowing tile
+function tile(text, bg = '#e8432a', fg = '#ffffff', w = .5, h = .28, font = 'RB') {
+  const tex = canvasTex(512, Math.round(512 * h / w), (x, cw, ch) => { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, 40); x.fill();
+    x.fillStyle = fg; x.font = `${Math.round(ch * .62)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cw / 2, ch / 2 + ch * .04); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.35)}));
+  const g = new THREE.Group(); let gl = null; if (!bg.startsWith('rgba')) { gl = glowSprite(new THREE.Color(bg), w * 2.6, .45); gl.position.z = -.01; g.add(gl); } g.add(m); g.userData = {m, gl}; return g;
+}
+
+// sound: a pool of thin rings that travel and fade
+function makeRings(color, n = 6) {
+  const g = new THREE.Group(); for (let i = 0; i < n; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1, .018, 8, 96), basic(color, 1.6)); g.add(r); }
+  g.userData.set = (t, from, to, period = .9, r0 = .05, r1 = .35, alive = 1) => {
+    g.children.forEach((r, i) => { const k = ((t / period + i / n) % 1); r.position.copy(vl(from, to, k)); r.scale.setScalar(lerp(r0, r1, k));
+      r.lookAt(to); r.material.opacity = Math.sin(Math.PI * k) * alive; r.visible = alive > .01; }); };
+  return g;
+}
+
+// the dream content: a tree of light that grows (aGrow = order of drawing)
+function makeTree(scale = .26) {
+  const pts = [], gr = [];
+  function branch(a, dir, len, depth, t0) {
+    const b = a.clone().add(dir.clone().multiplyScalar(len)); const n = Math.round(len * 900);
+    for (let i = 0; i < n; i++) { const k = i / n; pts.push(vl(a, b, k).add(V((rnd() - .5) * .006, (rnd() - .5) * .006, (rnd() - .5) * .006))); gr.push(t0 + k * .18); }
+    if (depth > 0) for (let j = 0; j < 3; j++) { const d = dir.clone().applyAxisAngle(V(0, 1, 0), j * 2.1 + rnd()).applyAxisAngle(V(1, 0, 0), .5 + rnd() * .3);
+      d.lerp(V(0, 1, 0), .35).normalize(); branch(b, d, len * .66, depth - 1, t0 + .18); }
+    else for (let j = 0; j < 30; j++) { pts.push(b.clone().add(V((rnd() - .5) * .08, (rnd() - .5) * .06, (rnd() - .5) * .08))); gr.push(t0 + .2 + rnd() * .1); }
+  }
+  branch(V(0, -1, 0), V(0, 1, 0), .7, 4, 0);
+  const mx = Math.max(...gr); const g = new THREE.Group();
+  const c = cloud(pts.map(p => p.multiplyScalar(scale)), GOLD, 2.6, .45, gr.map(x => x / mx)); g.add(c); g.userData.c = c; return reg(g);
+}
+
+// tools ------------------------------------------------------------------------------------------------------------
+const fabric = new THREE.MeshStandardMaterial({color: 0x2c2f3a, roughness: .85, metalness: .05});
+function makeGlove() {
+  const g = new THREE.Group(); const palm = new THREE.Mesh(new RoundedBoxGeometry(.46, .1, .5, 4, .05), fabric); g.add(palm);
+  const fingers = []; const xs = [-.165, -.055, .055, .165], ls = [.15, .18, .17, .13];
+  xs.forEach((x, i) => { let parent = g, z = -.25; const segs = [];
+    for (let s = 0; s < 3; s++) { const j = new THREE.Group(); j.position.set(s ? 0 : x, 0, s ? -ls[i] * (s === 1 ? 1 : .8) : z); parent.add(j);
+      const seg = new THREE.Mesh(new THREE.CapsuleGeometry(.042 - s * .004, ls[i] * (s ? .6 : .8), 6, 12), fabric); seg.rotation.x = Math.PI / 2; seg.position.z = -ls[i] * .45; j.add(seg);
+      segs.push(j); parent = j; }
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.022, 12, 12), basic(GOLD, 2.2)); tip.position.z = -.1; segs[2].add(tip); fingers.push(segs); });
+  const th = new THREE.Group(); th.position.set(-.24, 0, .02); th.rotation.y = .9; g.add(th);
+  const ts = new THREE.Mesh(new THREE.CapsuleGeometry(.045, .16, 6, 12), fabric); ts.rotation.x = Math.PI / 2; ts.position.z = -.1; th.add(ts);
+  const band = new THREE.Mesh(new RoundedBoxGeometry(.5, .14, .14, 3, .04), new THREE.MeshStandardMaterial({color: 0x15171f, roughness: .5})); band.position.z = .3; g.add(band);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(.02, 12, 12), basic(GOLD, 2.4)); led.position.set(.12, .075, .3); g.add(led);
+  // sensor wires: palm to band
+  for (const x of [-.1, .05]) { const c = new THREE.CatmullRomCurve3([V(x, .055, -.15), V(x + .03, .07, .05), V(x * .5, .075, .24)]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 20, .006, 6), basic(GOLD, 1.4))); }
+  g.userData = {fingers, led, th}; g.userData.curl = k => { fingers.forEach(f => f.forEach((j, s) => { j.rotation.x = -k * (s === 0 ? .7 : .9); })); th.rotation.x = -k * .5; };
+  return g;
+}
+function makePhone() {
+  const g = new THREE.Group(); g.add(new THREE.Mesh(new RoundedBoxGeometry(.17, .34, .022, 4, .02), new THREE.MeshStandardMaterial({color: 0x101218, roughness: .3, metalness: .4})));
+  const tex = canvasTex(170, 340, () => {}); const scr = new THREE.Mesh(new THREE.PlaneGeometry(.155, .32), new THREE.MeshBasicMaterial({map: tex, toneMapped: false}));
+  scr.position.z = .0115; g.add(scr); g.userData = {tex, scr};
+  g.userData.draw = (t, on) => { const x = tex.userData.ctx; x.fillStyle = '#05070d'; x.fillRect(0, 0, 170, 340);
+    if (on > 0) { x.fillStyle = `rgba(222,178,92,${on})`; x.font = '18px RM'; x.textAlign = 'center'; x.fillText('SLEEP CUE', 85, 70);
+      x.strokeStyle = `rgba(222,178,92,${on})`; x.lineWidth = 4; x.beginPath();
+      for (let i = 0; i <= 60; i++) { const xx = 15 + i * 2.33, a = Math.sin(i * .5 + t * 9) * Math.sin(i / 60 * Math.PI) * 38 * on; i ? x.lineTo(xx, 170 + a) : x.moveTo(xx, 170 + a); } x.stroke();
+      x.beginPath(); x.arc(85, 270, 26, 0, Math.PI * 2); x.stroke(); }
+    tex.needsUpdate = true; };
+  return g;
+}
+function makeHeadband() {
+  const g = new THREE.Group(); const arc = new THREE.Mesh(new THREE.TorusGeometry(.135, .022, 12, 64, Math.PI * 1.25), new THREE.MeshStandardMaterial({color: 0x1b1d26, roughness: .35, metalness: .5}));
+  arc.rotation.z = -Math.PI * .125; g.add(arc); const leds = [];
+  for (let i = 0; i < 7; i++) { const a = -Math.PI * .125 + Math.PI * 1.25 * (i + .5) / 7; const l = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 10), basic(BLUE, 2.4));
+    l.position.set(Math.cos(a) * .15, Math.sin(a) * .15, 0); g.add(l); leds.push(l); }
+  g.userData.leds = leds; return g;
+}
+
+
+// ---- helpers shared with No. 198 ----
+const SETS = {};
+function set(name, ...objs) { const g = new THREE.Group(); objs.forEach(o => g.add(o)); g.visible = false; scene.add(g); SETS[name] = g; return g; }
+const PINK = new THREE.Color(0xff9a8a);
+function personPts(n = 1) {                     // a standing person of points, feet at y = 0, about 1.7 high
+  const p = [];
+  p.push(...ellipsoidPts(900 * n, V(0, 1.58, 0), V(.1, .12, .1)));
+  p.push(...ellipsoidPts(1500 * n, V(0, 1.15, 0), V(.19, .3, .11), .8));
+  p.push(...ellipsoidPts(700 * n, V(0, .84, 0), V(.16, .1, .1), .8));
+  for (const s of [-1, 1]) { p.push(...capsulePts(420 * n, V(.22 * s, 1.38, 0), V(.27 * s, .95, .04), .045));
+    p.push(...capsulePts(320 * n, V(.27 * s, .95, .04), V(.25 * s, .66, .1), .04));
+    p.push(...capsulePts(700 * n, V(.09 * s, .78, 0), V(.1 * s, .02, 0), .065)); }
+  return p; }
+function person(col) { const c = cloud(personPts(), col, 2.8, .95); return reg(c); }
+function numTile(w = .9, h = .42) { const tex = canvasTex(512, Math.round(512 * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.3, 1.3, 1.3)}));
+  m.userData.draw = (txt, col = '#deb25c', sub = '') => { const x = tex.userData.ctx, cw = 512, ch = tex.userData.canvas.height; x.clearRect(0, 0, cw, ch);
+    x.fillStyle = col; x.font = `${Math.round(ch * (sub ? .62 : .8))}px RB`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cw / 2, ch * (sub ? .42 : .52));
+    if (sub) { x.font = `${Math.round(ch * .18)}px RM`; x.fillStyle = '#e9e2d2'; x.fillText(sub, cw / 2, ch * .87); } tex.needsUpdate = true; };
+  return m; }
+function threadLine(col = GOLD, k = 1.8) { const l = new THREE.Line(new THREE.BufferGeometry(), basic(col, k)); return l; }
+function setThread(l, a, b, prog_ = 1, sag = .12, wob = 0, t = 0) { const pts = []; const n = 40, m = Math.max(1, Math.floor(n * prog_));
+  for (let i = 0; i <= m; i++) { const u = i / n; const p = vl(a, b, u); p.y -= Math.sin(Math.PI * u) * sag; p.y += Math.sin(u * 18 + t * 6) * wob; pts.push(p); }
+  l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(pts); }
+
+
+// =====================================================================================================================
+// SETS (No. 199 – the little words)
+// =====================================================================================================================
+const RED2 = new THREE.Color(0xff5a4a);
+const A = person(WARM), B = person(new THREE.Color(0xbcd0ff));
+const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({color: 0x07080f, roughness: .95})); floor.rotation.x = -Math.PI / 2;
+const grid = new THREE.PolarGridHelper(6, 16, 12, 64, 0x1d2442, 0x141a33); grid.position.y = .005;
+
+// ---- word tiles (cached by text + style) ------------------------------------------------------------------------
+const TINYW = new Set(['the', 'a', 'I', 'you', 'but', 'about', 'and', 'it', 'to', 'of', 'we', 'so', 'in', 'my', 'that', 'is', 'just', 'on', 'me', 'your']);
+function wordTile(w, tiny) { const len = Math.max(2, w.length); const t = tile(w, 'rgba(0,0,0,0)', tiny ? '#deb25c' : '#c9cfe0', .07 * len + .08, .14, tiny ? 'RB' : 'RM');
+  return t; }
+const SENT = "the pizza I you trip but a later about traffic and the weekend I it so".split(' ');
+const words = SENT.map(w => { const tiny = TINYW.has(w); const t = wordTile(w, tiny); t.userData = Object.assign(t.userData, {w, tiny}); return t; });
+const big = ['LOVE', 'SORRY'].map(w => { const t = tile(w, 'rgba(0,0,0,0)', '#ffffff', .62, .22); return t; });
+const tinyBig = ['the', 'a', 'I'].map(w => { const t = tile(w, 'rgba(0,0,0,0)', '#deb25c', .5, .3); return t; });
+// stream: words fly along an arc between two mouths; tiny ones glow, content words fade when `fade` > 0
+function streamWords(t, a, b, {rate = .2, fade = 0, tinyBoost = 1, lift = .35, alive = 1, list = words} = {}) {
+  list.forEach((wt, i) => { const dir = i % 3 === 2; const u = ((t * rate + i / list.length) % 1); const p = vl(dir ? b : a, dir ? a : b, u);
+    p.y += Math.sin(Math.PI * u) * lift + ((i * 3) % 5 - 2) * .11; p.z += ((i * 2) % 3 - 1) * .18; wt.position.copy(p); wt.visible = alive > .01;
+    const tiny = wt.userData.tiny; const s = Math.sin(Math.PI * u); wt.scale.setScalar(s * (tiny ? 1 + .6 * tinyBoost : 1) * alive);
+    wt.userData.m.material.opacity = tiny ? 1 : (1 - fade); }); }
+// two waveforms (A warm, B blue) whose phase gap shows (mis)matching
+const waveA = threadLine(WARM, 1.6), waveB = threadLine(new THREE.Color(0xbcd0ff), 1.6);
+function waves(t, c, w, amp, gap, {jag = 0, col = null, z = 0} = {}) { for (const [l, ph] of [[waveA, 0], [waveB, gap]]) { const p = [];
+    for (let i = 0; i <= 160; i++) { const u = i / 160; const x = c.x - w / 2 + w * u; let y = Math.sin(u * 14 + t * 3 + ph) * amp;
+      if (jag) y = (Math.abs(((u * 14 + t * 3 + ph) / Math.PI) % 2 - 1) * 2 - 1) * amp * 1.3; p.push(V(x, c.y + y, c.z + z)); }
+    l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(p); l.visible = true;
+    if (col) l.material.color.copy(col).multiplyScalar(1.6); else l.material.color.copy(l === waveA ? WARM : new THREE.Color(0xbcd0ff)).multiplyScalar(1.6); } }
+
+// ---- vocabulary cloud: tens of thousands of words (grey) vs < 500 function words (gold) -----------------------------
+const vocab = (() => { const p = []; seed = 3; for (let i = 0; i < 9000; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1); if (u.length() > 1) { i--; continue; } p.push(u.multiplyScalar(1.5)); }
+  return reg(cloud(p, new THREE.Color(0xaab3d0), 3.6, .9)); })();
+const goldCore = (() => { const p = []; seed = 5; for (let i = 0; i < 260; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1); if (u.length() > 1) { i--; continue; } p.push(u.multiplyScalar(.16)); }
+  return reg(cloud(p, GOLD, 5, 1)); })();
+const coreWords = ['the', 'a', 'I', 'you', 'but', 'and', 'it', 'to', 'of', 'we', 'so', 'in'].map(w => { const t = wordTile(w, true); return t; });
+
+// ---- brain: a head of points, words flying in, a timer ring -----------------------------------------------------
+const head = (() => { const p = []; p.push(...ellipsoidPts(4200, V(0, 0, 0), V(.62, .74, .7), .96)); p.push(...ellipsoidPts(900, V(0, -.62, .22), V(.36, .22, .4), .95));
+  p.push(...ellipsoidPts(300, V(0, -.05, .72), V(.08, .16, .08), .9)); return reg(cloud(p, new THREE.Color(0xb8c8ff), 3.4, 1)); })();
+const brainWords = ['I', 'you', 'the', 'but', 'about'].map(w => wordTile(w, true));
+const ring = new THREE.Mesh(new THREE.RingGeometry(.88, .92, 96, 1, Math.PI / 2, .001), basic(GOLD, 2)); const ringNum = numTile(.8, .3);
+
+// ---- the date: a table, a four-minute timer -----------------------------------------------------------------------
+const table = new THREE.Group(); { const top = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .04, 48), new THREE.MeshStandardMaterial({color: 0x1a1e2c, roughness: .5}));
+  top.position.y = .78; const leg = new THREE.Mesh(new THREE.CylinderGeometry(.03, .05, .78, 12), new THREE.MeshStandardMaterial({color: 0x1a1e2c})); leg.position.y = .39; table.add(top, leg); }
+const timer = numTile(.8, .32); const scanBox = new THREE.Mesh(new RoundedBoxGeometry(.6, .4, .3, 3, .04), new THREE.MeshStandardMaterial({color: 0x161a28, roughness: .4, metalness: .4}));
+const scanScreen = new THREE.Mesh(new THREE.PlaneGeometry(.5, .3), basic(GOLD, .6)); scanScreen.position.z = .151; scanBox.add(scanScreen);
+
+// ---- pairs (speed-date outcome) ------------------------------------------------------------------------------------
+function pairGrid(n, cols, lit) { const g = new THREE.Group(); const lines = [];
+  for (let i = 0; i < n; i++) { const x = (i % cols - (cols - 1) / 2) * .3, y = -Math.floor(i / cols) * .3; const d1 = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 12), basic(WARM, 1.1));
+    const d2 = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 12), basic(new THREE.Color(0xbcd0ff), 1.1)); d1.position.set(x - .07, y, 0); d2.position.set(x + .07, y, 0);
+    const ln = new THREE.Mesh(new THREE.BoxGeometry(.14, .03, .03), basic(GOLD, 2.2)); ln.position.set(x, y, 0); g.add(d1, d2, ln); lines.push(ln); }
+  g.userData = {lines, lit}; return g; }
+const hiGrid = pairGrid(9, 3, [0, 4, 8]), loGrid = pairGrid(11, 3, [5]);
+const labHi = tile('MATCHING', '#0a0e1a', '#deb25c', .8, .13, 'RM'), labLo = tile('NOT MATCHING', '#0a0e1a', '#9aa8d8', 1.1, .13, 'RM');
+[labHi, labLo].forEach(l => l.children[0].visible = false);
+const qA = numTile(.4, .3), qB = numTile(.4, .3);
+
+// ---- chats: two phones + 10 days ----------------------------------------------------------------------------------
+function chatPhone(side) { const g = new THREE.Group(); g.add(new THREE.Mesh(new RoundedBoxGeometry(.5, 1.0, .04, 4, .05), new THREE.MeshStandardMaterial({color: 0x0e1018, roughness: .3, metalness: .4})));
+  const tex = canvasTex(250, 500, () => {}); const scr = new THREE.Mesh(new THREE.PlaneGeometry(.46, .94), new THREE.MeshBasicMaterial({map: tex, toneMapped: false})); scr.position.z = .021; g.add(scr);
+  g.userData.draw = (t) => { const x = tex.userData.ctx; x.fillStyle = '#0a0c14'; x.fillRect(0, 0, 250, 500); const off = (t * 40) % 60;
+    for (let i = 0; i < 10; i++) { const y = 470 - i * 60 + off; const mine = (i + side) % 2; const w = 90 + ((i * 37) % 70);
+      x.fillStyle = mine ? '#3b4a7a' : '#2a2f3e'; x.beginPath(); x.roundRect(mine ? 240 - w : 10, y - 40, w, 40, 14); x.fill();
+      x.fillStyle = '#deb25c'; for (let k = 0; k < 3; k++) x.fillRect((mine ? 250 - w : 20) + k * 22, y - 25, 10, 6);
+      x.fillStyle = '#9aa3bd'; x.fillRect((mine ? 250 - w : 20) + 70, y - 25, w - 90, 6); }
+    tex.needsUpdate = true; };
+  return g; }
+const phone1 = chatPhone(0), phone2 = chatPhone(1);
+const days = new THREE.Group(); for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new RoundedBoxGeometry(.13, .13, .02, 2, .02), basic(new THREE.Color(0x3a4160), 1)); m.position.set((i - 4.5) * .16, 0, 0); days.add(m); }
+
+// ---- 86 couples, three months later ------------------------------------------------------------------------------
+const c86a = pairGrid(43, 5, null), c86b = pairGrid(43, 5, null); seed = 17;
+const keepA = new Set([...Array(43).keys()].sort(() => rnd() - .5).slice(0, 33)), keepB = new Set([...Array(43).keys()].sort(() => rnd() - .5).slice(0, 23));
+
+// ---- poems + letters ----------------------------------------------------------------------------------------------
+function page(seedv, poem = true) { const tex = canvasTex(256, 340, x => { x.fillStyle = '#efe6d2'; x.fillRect(0, 0, 256, 340); x.fillStyle = '#5a4a36'; seed = seedv;
+    for (let l = 0; l < (poem ? 14 : 18); l++) { const w = poem ? 60 + rnd() * 130 : 200 - rnd() * 30; if (poem && l % 5 === 4) continue; x.fillRect(28, 30 + l * 17, w, 4); } });
+  return new THREE.Mesh(new THREE.PlaneGeometry(.55, .73), new THREE.MeshBasicMaterial({map: tex, side: THREE.DoubleSide, toneMapped: false, color: new THREE.Color(.95, .95, .95)})); }
+const pageA = page(11), pageB = page(29); const labP1 = tile('PLATH', '#0a0e1a', '#ffe6c4', .6, .13, 'RM'), labP2 = tile('HUGHES', '#0a0e1a', '#bcd0ff', .6, .13, 'RM');
+const labF1 = tile('FREUD', '#0a0e1a', '#ffe6c4', .6, .13, 'RM'), labF2 = tile('JUNG', '#0a0e1a', '#bcd0ff', .5, .13, 'RM');
+[labP1, labP2, labF1, labF2].forEach(l => l.children[0].visible = false);
+const letters = []; for (let i = 0; i < 10; i++) { const m = page(100 + i, false); m.scale.setScalar(.35); letters.push(m); }
+const deskA = new THREE.Mesh(new RoundedBoxGeometry(.7, .5, .4, 3, .03), new THREE.MeshStandardMaterial({color: 0x241c16, roughness: .7})), deskB = deskA.clone();
+const bangs = ['!', '!', '?!'].map(w => { const t = tile(w, 'rgba(0,0,0,0)', '#ff5a4a', .3, .3); return t; });
+const ears = [glowSprite(GOLD, .4, 0), glowSprite(GOLD, .4, 0)]; const bond = threadLine(GOLD, 2);
+
+const world = set('world', A, B, floor, grid, ...words, ...big, ...tinyBig, waveA, waveB, vocab, goldCore, ...coreWords, head, ...brainWords, ring, ringNum, table, timer, scanBox,
+  hiGrid, loGrid, labHi, labLo, qA, qB, phone1, phone2, days, c86a, c86b, pageA, pageB, labP1, labP2, labF1, labF2, ...letters, deskA, deskB, ...bangs, ...ears, bond);
+const PROPS = [A, B, ...words, ...big, ...tinyBig, waveA, waveB, vocab, goldCore, ...coreWords, head, ...brainWords, ring, ringNum, table, timer, scanBox, hiGrid, loGrid, labHi, labLo,
+  qA, qB, phone1, phone2, days, c86a, c86b, pageA, pageB, labP1, labP2, labF1, labF2, ...letters, deskA, deskB, ...bangs, ...ears, bond];
+
+// ---------- bloom ----------
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .7, .55, .8); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+// =====================================================================================================================
+// TIMELINE
+// =====================================================================================================================
+const SH = C.SHOTS; const shotAt = t => { let i = 0; SH.forEach((s, j) => { if (t >= s[1]) i = j; }); return [SH[i][0], SH[i][1], i + 1 < SH.length ? SH[i + 1][1] : C.TOTAL]; };
+function look(p, at, up = V(0, 1, 0)) { cam.up.copy(up); cam.position.copy(p); cam.lookAt(at); }
+function orbit(c, r, ang, h) { return V(c.x + Math.sin(ang) * r, c.y + h, c.z + Math.cos(ang) * r); }
+const hide = (...o) => o.forEach(x => x.visible = false), show = (...o) => o.forEach(x => x.visible = true);
+const MOUTH_A = () => A.position.clone().add(V(.08, 1.52, .08)), MOUTH_B = () => B.position.clone().add(V(-.08, 1.52, .08));
+function pair(gap, rot = .55) { A.position.set(-gap / 2, 0, 0); B.position.set(gap / 2, 0, 0); A.rotation.set(0, rot, 0); B.rotation.set(0, -rot, 0); show(A, B);
+  A.material.uniforms.uColor.value.copy(WARM); B.material.uniforms.uColor.value.copy(new THREE.Color(0xbcd0ff)); }
+function gridLight(g, t, t0, n, order = null) { g.visible = true; g.userData.lines.forEach((l, i) => { const on = (order ? order(i) : g.userData.lit.includes(i)) && t > t0 + i * .03;
+  l.material.color.copy(GOLD).multiplyScalar(on ? 2.4 : .06); }); }
+
+window.renderAt = function (t) {
+  const [name, t0, t1] = shotAt(t); const k = prog(t, t0, t1);
+  world.visible = true; hide(...PROPS); show(floor, grid); ALLPTS.forEach(p => p.material.uniforms.uTime.value = t);
+  rim.intensity = 6; key.intensity = 1.4; scene.fog.density = .05; bloom.strength = .7; const bill = [];
+
+  switch (name) {
+    // ------------------------------------------------------------- COLD: big words fall, tiny words light up
+    case 'bubbles': case 'tinyw': { pair(1.3); const tinyOn = ease(prog(t, C.TINY - .3, C.TINY + .4));
+      streamWords(t, MOUTH_A(), MOUTH_B(), {fade: tinyOn * .8, tinyBoost: tinyOn * 1.5}); bill.push(...words);
+      [C.LOVE, C.SORRY].forEach((c, i) => { const b = big[i]; const u = prog(t, c - .2, c + 1.6); b.visible = u > 0 && u < 1; b.position.set((i - .5) * .7, 2.25 - ease(u) * 1.2, .2);
+        b.scale.setScalar(Math.min(1, u * 6)); b.userData.m.material.opacity = 1 - ease(prog(u, .4, 1)); bill.push(b); });
+      [C.THE, C.A, C.I].forEach((c, i) => { const tb = tinyBig[i]; const u = ease(prog(t, c - .25, c + .1)); tb.visible = u > 0; tb.position.set((i - 1) * .48, 2.3 + .04 * Math.sin(t * 3 + i), .2);
+        tb.scale.setScalar(u * (1 + .2 * Math.sin(Math.PI * clamp((t - c + .25) / .4)))); bill.push(tb); });
+      if (name === 'bubbles') look(V(.3 - .2 * k, 1.6, 4.6 - .9 * ease(k)), V(0, 1.6, 0)); else look(V(0, 1.85, 3.5 - .3 * k), V(0, 1.85, 0));
+      rim.position.set(0, 2.5, 1); break; }
+    // ------------------------------------------------------------- STAKES: within seconds, unheard
+    case 'seconds': case 'unheard': { pair(1.4); const sync = ease(prog(t, C.S_STAKES, C.SECONDS + .6));
+      waves(t, V(0, 2.25, 0), 1.6, .08, lerp(2.4, .05, sync)); streamWords(t, MOUTH_A(), MOUTH_B(), {tinyBoost: 1}); bill.push(...words);
+      if (name === 'unheard') { const ear = A.position.clone().add(V(.1, 1.55, 0)); show(ears[0]); ears[0].position.copy(ear); ears[0].material.opacity = .15 + .1 * Math.sin(t * 6);
+        look(orbit(V(-.4, 1.5, 0), 1.9, -.9 + .3 * k, .2), V(-.2, 1.6, 0)); }
+      else look(V(.2, 1.8, 4.2 - .4 * ease(k)), V(0, 1.75, 0)); break; }
+    // ------------------------------------------------------------- GLUE: a sea of words, a gold core
+    case 'pile': case 'pile2': { hide(floor, grid); show(vocab, goldCore); vocab.position.set(0, 1.4, 0); goldCore.position.set(0, 1.4, 0); vocab.rotation.y = t * .1; goldCore.rotation.y = -t * .3;
+      const kg = ease(prog(t, C.HALF - .5, C.HALF + .4)); goldCore.scale.setScalar(1 + 5.5 * kg); goldCore.material.uniforms.uAlpha.value = 1 - .4 * kg;
+      coreWords.forEach((w, i) => { show(w); const a = i / coreWords.length * Math.PI * 2 + t * .4; const r = .25 + .55 * kg; w.position.set(Math.cos(a) * r, 1.4 + Math.sin(a * 2) * .2, Math.sin(a) * r);
+        w.scale.setScalar(ease(prog(t, C.FUNCTION - .3 + i * .05, C.FUNCTION + i * .05)) * 1.2); bill.push(w); });
+      look(V(0, 1.4, (name === 'pile' ? 4.6 - .9 * ease(k) : 3.6 - .2 * k)), V(0, 1.4, 0)); break; }
+    // ------------------------------------------------------------- BRAIN: under a fifth of a second
+    case 'brain': case 'brain2': { hide(floor, grid); show(head, ring, ringNum); head.position.set(0, 1.4, 0); head.rotation.y = -1.2 + .2 * Math.sin(t * .4);
+      [C.B_I, C.B_YOU, C.B_THE, C.B_BUT, C.B_ABOUT].forEach((c, i) => { const w = brainWords[i]; const u = prog(t, c - .4, c + .35); w.visible = u > 0 && u < 1;
+        w.position.copy(vl(V(1.6, 1.9 - i * .12, .4), V(0, 1.5, 0), ease(u))); w.scale.setScalar(1.6 * (1 - u * .8)); bill.push(w); });
+      const kr = name === 'brain2' ? ease(prog(t, C.FIFTH - .4, C.FIFTH + .4)) : 0; ring.position.set(0, 1.4, .1);
+      ring.geometry.dispose(); ring.geometry = new THREE.RingGeometry(.88, .93, 96, 1, Math.PI / 2, -Math.max(.001, kr * Math.PI * 2 * .2));
+      ringNum.position.set(0, 2.45, 0); ringNum.userData.draw(kr > .02 ? `${(kr * .2).toFixed(2)} S` : '', '#deb25c'); bill.push(ringNum);
+      look(V(0, 1.55, 5.0 - .4 * k), V(0, 1.6, 0)); break; }
+    // ------------------------------------------------------------- SPEED DATE: four minutes, topics ignored
+    case 'map_nw': case 'date': case 'date2': { pair(.95, .9); show(table); A.position.z = .05; B.position.z = .05; const fadeTopic = ease(prog(t, C.IGNORED - .3, C.GLUEW + .3));
+      streamWords(t, MOUTH_A(), MOUTH_B(), {fade: fadeTopic * .9, tinyBoost: fadeTopic * 1.2, lift: .25}); bill.push(...words);
+      const secs = Math.max(0, 240 - Math.floor((t - C.FOURMIN + .3) * 60)); timer.visible = true; timer.position.set(0, 2.02, 0); timer.scale.setScalar(.8);
+      timer.userData.draw(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, '#e9e2d2', 'SPEED DATE'); bill.push(timer);
+      if (t > C.PROGRAM - .3) { show(scanBox); scanBox.position.set(.65, 1.05, -.6); scanScreen.material.color.copy(GOLD).multiplyScalar(.6 + .5 * Math.sin(t * 9)); }
+      look(orbit(V(0, 1.35, 0), 3.4 - .3 * k, .35 + .15 * k, .45), V(0, 1.45, 0)); break; }
+    // ------------------------------------------------------------- MATCH: one in three vs fewer than one in ten
+    case 'pairs_hi': case 'pairs_lo': { hide(floor, grid); hiGrid.position.set(-.42, 2.05, 0); loGrid.position.set(.42, 2.05, 0); hiGrid.scale.setScalar(.85); loGrid.scale.setScalar(.85); show(labHi, labLo);
+      labHi.position.set(-.42, 2.32, 0); labLo.position.set(.42, 2.32, 0); labHi.scale.setScalar(.45); labLo.scale.setScalar(.45); bill.push(labHi, labLo);
+      gridLight(hiGrid, t, C.ONETHREE - .5); gridLight(loGrid, t, name === 'pairs_lo' ? C.ONETEN - .5 : 1e9);
+      look(V(0, 1.5, 3.4 - .3 * ease(k)), V(0, 1.5, 0)); break; }
+    case 'predict': { pair(1.4); show(scanBox, qA, qB); scanBox.position.set(0, 2.25, -.3); scanBox.scale.setScalar(1);
+      scanScreen.material.color.copy(GOLD).multiplyScalar(1 + .6 * Math.sin(t * 7)); qA.position.copy(MOUTH_A()).add(V(-.1, .35, 0)); qB.position.copy(MOUTH_B()).add(V(.1, .35, 0));
+      qA.userData.draw('?', '#9aa8d8'); qB.userData.draw('?', '#9aa8d8'); bill.push(qA, qB); look(V(0, 1.75, 3.9 - .3 * k), V(0, 1.8, 0)); break; }
+    // ------------------------------------------------------------- CHATS: 86 couples, 10 days
+    case 'chats': { hide(floor, grid); show(phone1, phone2, days); phone1.position.set(-.33, 1.55, 0); phone2.position.set(.33, 1.55, 0); phone1.rotation.y = .18; phone2.rotation.y = -.18;
+      phone1.userData.draw(t); phone2.userData.draw(t + .7); days.position.set(0, .82, .1);
+      days.children.forEach((d, i) => d.material.color.copy(GOLD).multiplyScalar(t > C.TENDAYS - .3 + i * .08 ? 1.6 : .15));
+      look(V(0, 1.4, 2.9 - .3 * k), V(0, 1.35, 0)); break; }
+    // ------------------------------------------------------------- THREE MONTHS LATER
+    case 'months': case 'months2': { hide(floor, grid); c86a.position.set(-.52, 2.55, 0); c86b.position.set(.52, 2.55, 0); c86a.scale.setScalar(.55); c86b.scale.setScalar(.55);
+      show(labHi, labLo); labHi.position.set(-.52, 2.75, 0); labLo.position.set(.52, 2.75, 0); labHi.scale.setScalar(.45); labLo.scale.setScalar(.45); bill.push(labHi, labLo);
+      const brk = ease(prog(t, C.MONTHS - .2, C.HALFL));
+      gridLight(c86a, t, -1, 0, i => !(brk > .05 && !keepA.has(i) && brk > (i % 10) / 10)); gridLight(c86b, t, -1, 0, i => !(brk > .05 && !keepB.has(i) && brk > (i % 10) / 10));
+      look(V(0, 1.85, 4.2 - .3 * ease(k)), V(0, 1.85, 0)); break; }
+    // ------------------------------------------------------------- POEMS: two pages, two waves drifting apart
+    case 'poems': case 'poems2': { hide(floor, grid); show(pageA, pageB, labP1, labP2); pageA.position.set(-.33, 1.2, 0); pageB.position.set(.33, 1.2, 0);
+      pageA.rotation.set(0, .2, .03 * Math.sin(t)); pageB.rotation.set(0, -.2, -.03 * Math.sin(t * 1.1)); labP1.position.set(-.33, 1.65, .05); labP2.position.set(.33, 1.65, .05);
+      labP1.scale.setScalar(.6); labP2.scale.setScalar(.6); bill.push(labP1, labP2);
+      const drift = ease(prog(t, C.DRIFTED - .4, C.END_P + .3)); waves(t, V(0, 2.1, 0), 1.3, .09, lerp(.05, 2.6, drift), {col: drift > .6 ? null : null});
+      look(V(0, 1.6, 3.0 - .2 * k), V(0, 1.6, 0)); break; }
+    // ------------------------------------------------------------- LETTERS: Freud and Jung
+    case 'letters': case 'letters2': { show(deskA, deskB, labF1, labF2); deskA.position.set(-.85, .25, 0); deskB.position.set(.85, .25, 0);
+      labF1.position.set(-.85, .75, 0); labF2.position.set(.85, .75, 0); labF1.scale.setScalar(.6); labF2.scale.setScalar(.6); bill.push(labF1, labF2);
+      letters.forEach((m, i) => { show(m); const dir = i % 2; const u = ((t * .45 + i / letters.length) % 1); const p = vl(dir ? V(.85, .6, 0) : V(-.85, .6, 0), dir ? V(-.85, .6, 0) : V(.85, .6, 0), u);
+        p.y += Math.sin(Math.PI * u) * .7; m.position.copy(p); m.rotation.set(t + i, t * 1.3 + i, 0); m.scale.setScalar(.3 * Math.sin(Math.PI * u)); });
+      const apart = ease(prog(t, C.ADMIRATION, C.CONTEMPT + .3)); waves(t, V(0, 1.85, 0), 1.6, .08, lerp(.05, 2.8, apart), {col: apart > .7 ? RED2 : null});
+      if (apart > .7) waveB.material.color.copy(RED2).multiplyScalar(1.3);
+      look(V(0, 1.15, 3.6 - .3 * k), V(0, 1.15, 0)); break; }
+    // ------------------------------------------------------------- BUT: a fight is in sync too
+    case 'fight': { pair(1.0, .7); A.material.uniforms.uColor.value.copy(new THREE.Color(0xff9a8a)); B.material.uniforms.uColor.value.copy(new THREE.Color(0xff9a8a));
+      waves(t, V(0, 2.2, 0), 1.4, .09, .05, {jag: 1, col: RED2}); bangs.forEach((b, i) => { show(b); b.position.set((i - 1) * .55, 2.6 + .05 * Math.sin(t * 9 + i), 0); b.scale.setScalar(.8 + .2 * Math.abs(Math.sin(t * 6 + i))); bill.push(b); });
+      look(V(.2 * Math.sin(t * 5) * .1, 1.8, 3.6 - .3 * k), V(0, 1.85, 0)); rim.color.set(0xff6a5a); break; }
+    // ------------------------------------------------------------- SO: attention
+    case 'listen': { pair(.9, .75); A.rotation.x = .08; B.rotation.x = .08; show(...ears, bond);
+      ears[0].position.copy(A.position).add(V(.1, 1.56, 0)); ears[1].position.copy(B.position).add(V(-.1, 1.56, 0)); ears.forEach(e => e.material.opacity = .5 + .3 * Math.sin(t * 4));
+      setThread(bond, ears[0].position, ears[1].position, ease(prog(t, C.ATTENTION - .3, C.FOLLOW + .3)), -.05, .006, t);
+      waves(t, V(0, 2.25, 0), 1.2, .06, .02); look(orbit(V(0, 1.55, 0), 2.6 - .3 * k, .4, .1), V(0, 1.6, 0)); break; }
+    // ------------------------------------------------------------- WHY: the river of tiny words
+    case 'stream': case 'pullback': { pair(1.6, .5); streamWords(t, MOUTH_A(), MOUTH_B(), {fade: ease(prog(t, C.BIG, C.TINY2 + .3)) * .85, tinyBoost: 1.5, rate: .3}); bill.push(...words);
+      waves(t, V(0, 2.3, 0), 1.6, .07, .02);
+      if (name === 'stream') look(V(.2, 1.65, 3.6 - .3 * k), V(0, 1.7, 0));
+      else { const kk = ease(prog(t, t0, C.TOTAL)); look(V(.4 * (1 - kk), lerp(1.7, 2.6, kk), lerp(3.4, 7.2, kk)), V(0, lerp(1.7, 1.5, kk), 0)); }
+      break; }
+  }
+  if (name !== 'fight') rim.color.set(0xdeb25c);
+  bill.forEach(o => o.quaternion.copy(cam.quaternion));
+  composer.render();
+};
+window.renderAt(0.5); window.isReady = true;
+</script></body></html>
