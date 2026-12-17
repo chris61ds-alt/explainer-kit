@@ -1,0 +1,166 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "stranger",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "You've probably heard that couples grow to look alike. Maybe you've seen it in your own parents. A computer checked five hundred and seventeen couples, and found something stranger."
+  },
+  {
+   "id": "stakes",
+   "text": "And it says a lot about why you fell for your partner in the first place."
+  },
+  {
+   "id": "idea",
+   "text": "The idea went scientific in nineteen eighty-seven. Robert Zajonc, a psychologist in Michigan, put wedding photos next to photos taken twenty-five years later."
+  },
+  {
+   "id": "judges",
+   "text": "Strangers rated the older pairs as more alike than the newlyweds. And the happier the marriage, the stronger the resemblance."
+  },
+  {
+   "id": "theory",
+   "text": "His explanation: years of mirroring each other's expressions carve the same lines into two faces."
+  },
+  {
+   "id": "tenet",
+   "text": "It became one of psychology's favourite stories, retold again and again for more than thirty years."
+  },
+  {
+   "id": "but",
+   "text": "But it rested on just twelve couples, a tiny sample. And for thirty-three years, nobody repeated it."
+  },
+  {
+   "id": "redo",
+   "text": "So in twenty twenty, two Stanford researchers gathered photos of five hundred and seventeen couples: one near the wedding, one twenty to sixty-nine years later."
+  },
+  {
+   "id": "judged",
+   "text": "Human judges and a face-recognition algorithm compared them. The lead researcher was sure they'd find the effect easily."
+  },
+  {
+   "id": "result",
+   "text": "They didn't. After decades together, the faces were no more alike than on the wedding day. Not even a little.",
+   "key": true
+  },
+  {
+   "id": "start",
+   "text": "But on the wedding day, they already looked alike."
+  },
+  {
+   "id": "others",
+   "text": "Personality, values, intelligence, even well-being: same pattern. Couples start out similar, and simply stay that way."
+  },
+  {
+   "id": "why",
+   "text": "So look at an old wedding photo again: the resemblance was there from day one. Maybe you didn't fall for a stranger at all. Maybe you fell for a familiar face."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Zajonc, Adelmann, Murphy & Niedenthal, 'Convergence in the physical appearance of spouses', Motivation and Emotion 11(4), 1987 (University of Michigan): photos of 12 couples at the wedding and about 25 years later; judges saw more similarity later; increase in resemblance associated with marital happiness; explanation via emotional mimicry.",
+  "Tea-makorn & Kosinski, 'Spouses' faces are similar but do not become more similar with time', Scientific Reports 10:17001 (2020), Stanford: 517 couples from a public genealogy website, photos within 2 years of the wedding and 20 to 69 years later; human judges and a facial recognition algorithm; faces similar at the start, no convergence; Zajonc's study was never replicated. The lead author expected to find evidence easily (Stanford press note).",
+  "Same paper: couples are similar from the outset in personality, intelligence, attitudes, values and well-being, and do not become more similar.",
+  "All pictures: animation (three.js), schematic. Faces on screen are invented particle portraits, not study photos."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "517 couples checked, no convergence",
+   "src": "Tea-makorn & Kosinski 2020",
+   "url": "https://www.nature.com/articles/s41598-020-73971-8",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "idea",
+   "say": "1987, University of Michigan, wedding photos vs ~25 years later",
+   "src": "Zajonc et al. 1987 (Deep Blue)",
+   "url": "https://deepblue.lib.umich.edu/items/e04dcdf0-1058-46ec-a8aa-9e2807ef40b1",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "judges",
+   "say": "increase in similarity; associated with marital happiness",
+   "src": "Zajonc et al. 1987",
+   "url": "https://deepblue.lib.umich.edu/items/e04dcdf0-1058-46ec-a8aa-9e2807ef40b1",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "theory",
+   "say": "emotional mimicry → similar wrinkles",
+   "src": "Tea-makorn & Kosinski 2020 (PMC)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7550338",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "tenet",
+   "say": "one of the tenets of psychological science, widely disseminated",
+   "src": "Tea-makorn & Kosinski 2020",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7550338",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "but",
+   "say": "12 couples, never replicated",
+   "src": "Tea-makorn & Kosinski 2020 (Nature)",
+   "url": "https://www.nature.com/articles/s41598-020-73971-8",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "redo",
+   "say": "517 couples, within 2 years of the wedding and 20-69 years later",
+   "src": "Tea-makorn & Kosinski 2020",
+   "url": "https://www.nature.com/articles/s41598-020-73971-8",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "judged",
+   "say": "human judges + facial recognition algorithm; lead author expected easy evidence",
+   "src": "Stanford GSB / press note",
+   "url": "https://docs.google.com/document/d/1v6UlWCTUMP_33XXjKgSYoctpcateiA7zalxOAy-GlRs/export?format=pdf",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "result",
+   "say": "no convergence over time",
+   "src": "Stanford GSB",
+   "url": "https://www.gsb.stanford.edu/index.php/node/501333",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "start",
+   "say": "similar at the beginning of marriage",
+   "src": "Stanford GSB",
+   "url": "https://www.gsb.stanford.edu/index.php/node/501333",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "others",
+   "say": "personality, intelligence, attitudes, values: initial similarity, no convergence",
+   "src": "Stanford GSB",
+   "url": "https://www.gsb.stanford.edu/index.php/node/501333",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "tenet",
+   "say": "retold for more than thirty years (1987 to 2020)",
+   "src": "Tea-makorn & Kosinski 2020",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7550338",
+   "accessed": "2026-12-17"
+  },
+  {
+   "beat": "but",
+   "say": "12 couples; not replicated until 2020 (33 years)",
+   "src": "Tea-makorn & Kosinski 2020 (Nature)",
+   "url": "https://www.nature.com/articles/s41598-020-73971-8",
+   "accessed": "2026-12-17"
+  }
+ ]
+}

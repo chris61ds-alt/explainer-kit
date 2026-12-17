@@ -1,0 +1,8 @@
+{
+ "sources": [
+  "Zajonc, Adelmann, Murphy & Niedenthal, 'Convergence in the physical appearance of spouses', Motivation and Emotion 11(4), 1987 (University of Michigan): photos of 12 couples at the wedding and about 25 years later; judges saw more similarity later; increase in resemblance associated with marital happiness; explanation via emotional mimicry.",
+  "Tea-makorn & Kosinski, 'Spouses' faces are similar but do not become more similar with time', Scientific Reports 10:17001 (2020), Stanford: 517 couples from a public genealogy website, photos within 2 years of the wedding and 20 to 69 years later; human judges and a facial recognition algorithm; faces similar at the start, no convergence; Zajonc's study was never replicated. The lead author expected to find evidence easily (Stanford press note).",
+  "Same paper: couples are similar from the outset in personality, intelligence, attitudes, values and well-being, and do not become more similar.",
+  "All pictures: animation (three.js), schematic. Faces on screen are invented particle portraits, not study photos."
+ ]
+}
