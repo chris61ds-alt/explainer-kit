@@ -1,0 +1,377 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- No. 201 "Curves of life": fully animated three.js film (720x1280, upscaled to 1080x1920), rendered frame by
+     frame via renderAt(t). Everything is schematic: curves of light drawn after published findings (not plotted data),
+     a walker of light, simple bars and an invented survey sheet. No brand logos. three.js: MIT (vendor/LICENSE-three.txt). -->
+<style>
+@font-face{font-family:RB;src:url(Roboto-Black.woff)}
+@font-face{font-family:RM;src:url(roboto-mono-latin-500.woff)}
+html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W = 720, H = 1280;
+const C = await (await fetch('cues.json')).json();
+await Promise.all([new FontFace('RB', 'url(Roboto-Black.woff)').load().then(f => document.fonts.add(f)),
+                   new FontFace('RM', 'url(roboto-mono-latin-500.woff)').load().then(f => document.fonts.add(f))]);
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060b); scene.fog = new THREE.FogExp2(0x05060b, .06);
+const cam = new THREE.PerspectiveCamera(42, W / H, .01, 200);
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0));
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const vl = (a, b, k) => a.clone().lerp(b, k);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GOLD = new THREE.Color(0xdeb25c), WARM = new THREE.Color(0xffe6c4), RED = new THREE.Color(0xe8432a), BLUE = new THREE.Color(0x7fa6ff);
+
+// ---------- glowing point clouds (soft round points, twinkle, alpha) ----------
+function pointsMat(color, size = 6, alpha = 1) {
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {uTime: {value: 0}, uSize: {value: size}, uAlpha: {value: alpha}, uColor: {value: color.clone()}, uGrow: {value: 1}, uBreath: {value: 0}},
+    vertexShader: `attribute float aRand; attribute float aGrow; attribute float aB; uniform float uTime,uSize,uGrow,uBreath; varying float vA;
+      void main(){ vec3 p=position; p.y+=aB*uBreath; p+=0.004*vec3(sin(uTime*1.7+aRand*40.),sin(uTime*1.3+aRand*30.),cos(uTime*1.1+aRand*20.));
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
+        float g=smoothstep(uGrow-.04,uGrow,aGrow); vA=(1.-g)*(.55+.45*sin(uTime*2.3+aRand*60.));
+        gl_PointSize=uSize*(.6+.8*aRand)*(1.-g)/max(.2,-mv.z)*4.2; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uAlpha; varying float vA;
+      void main(){ float d=length(gl_PointCoord-.5); if(d>.5)discard; float a=smoothstep(.5,0.,d); gl_FragColor=vec4(uColor*(.75+.6*a),a*vA*uAlpha*.8); }`});
+}
+function cloud(pts, color, size, alpha = 1, grow = null, breath = null) {
+  const g = new THREE.BufferGeometry(), r = [], gr = [], b = [];
+  pts.forEach((p, i) => { r.push(rnd()); gr.push(grow ? grow[i] : 0); b.push(breath ? breath[i] : 0); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(p => [p.x, p.y, p.z]), 3));
+  g.setAttribute('aRand', new THREE.Float32BufferAttribute(r, 1)); g.setAttribute('aGrow', new THREE.Float32BufferAttribute(gr, 1));
+  g.setAttribute('aB', new THREE.Float32BufferAttribute(b, 1));
+  return new THREE.Points(g, pointsMat(color, size, alpha));
+}
+const ALLPTS = []; function reg(o) { o.traverse(c => { if (c.isPoints) ALLPTS.push(c); }); return o; }
+function ellipsoidPts(n, c, r, shell = .85) {           // points in an ellipsoid shell (body parts)
+  const out = []; for (let i = 0; i < n; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const s = shell + (1 - shell) * rnd();
+    out.push(V(c.x + u.x * r.x * s, c.y + u.y * r.y * s, c.z + u.z * r.z * s)); } return out;
+}
+function capsulePts(n, a, b, r, rr = r) {
+  const out = []; for (let i = 0; i < n; i++) { const k = rnd(); const c = vl(a, b, k); const ang = rnd() * Math.PI * 2, s = .85 + .15 * rnd();
+    out.push(V(c.x + Math.cos(ang) * r * s, c.y + Math.sin(ang) * rr * s, c.z)); } return out;
+}
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.ctx = x; t.userData.canvas = c; return t; }
+const glowTex = canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(.3, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+function glowSprite(color, s, a = 1) { const m = new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending});
+  const sp = new THREE.Sprite(m); sp.scale.setScalar(s); return sp; }
+const basic = (c, k = 1) => new THREE.MeshBasicMaterial({color: c.clone().multiplyScalar(k), toneMapped: false, transparent: true});
+
+// ---------- lights ----------
+scene.add(new THREE.AmbientLight(0x404a68, .5));
+const key = new THREE.DirectionalLight(0xffe2b8, 1.4); key.position.set(-2, 4, 2); scene.add(key);
+const rim = new THREE.PointLight(0xdeb25c, 6, 8, 1.6); scene.add(rim);
+const blueRim = new THREE.DirectionalLight(0x6f8cff, .9); blueRim.position.set(3, 1, -3); scene.add(blueRim);
+
+// ---------- dust in the air (always there, nothing ever stands still) ----------
+{ const p = []; for (let i = 0; i < 1800; i++) p.push(V((rnd() - .5) * 14, (rnd() - .5) * 8, (rnd() - .5) * 14)); scene.add(reg(cloud(p, new THREE.Color(0x8a96c0), 2.2, .45))); }
+
+// a word or "AD" as a glowing tile
+function tile(text, bg = '#e8432a', fg = '#ffffff', w = .5, h = .28, font = 'RB') {
+  const tex = canvasTex(512, Math.round(512 * h / w), (x, cw, ch) => { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, 40); x.fill();
+    x.fillStyle = fg; x.font = `${Math.round(ch * .62)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cw / 2, ch / 2 + ch * .04); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.35)}));
+  const g = new THREE.Group(); let gl = null; if (!bg.startsWith('rgba')) { gl = glowSprite(new THREE.Color(bg), w * 2.6, .45); gl.position.z = -.01; g.add(gl); } g.add(m); g.userData = {m, gl}; return g;
+}
+// ---- helpers shared with No. 198 ----
+const SETS = {};
+function set(name, ...objs) { const g = new THREE.Group(); objs.forEach(o => g.add(o)); g.visible = false; scene.add(g); SETS[name] = g; return g; }
+const PINK = new THREE.Color(0xff9a8a);
+function personPts(n = 1) {                     // a standing person of points, feet at y = 0, about 1.7 high
+  const p = [];
+  p.push(...ellipsoidPts(900 * n, V(0, 1.58, 0), V(.1, .12, .1)));
+  p.push(...ellipsoidPts(1500 * n, V(0, 1.15, 0), V(.19, .3, .11), .8));
+  p.push(...ellipsoidPts(700 * n, V(0, .84, 0), V(.16, .1, .1), .8));
+  for (const s of [-1, 1]) { p.push(...capsulePts(420 * n, V(.22 * s, 1.38, 0), V(.27 * s, .95, .04), .045));
+    p.push(...capsulePts(320 * n, V(.27 * s, .95, .04), V(.25 * s, .66, .1), .04));
+    p.push(...capsulePts(700 * n, V(.09 * s, .78, 0), V(.1 * s, .02, 0), .065)); }
+  return p; }
+function person(col) { const c = cloud(personPts(), col, 2.8, .95); return reg(c); }
+function numTile(w = .9, h = .42) { const tex = canvasTex(512, Math.round(512 * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.3, 1.3, 1.3)}));
+  m.userData.draw = (txt, col = '#deb25c', sub = '') => { const x = tex.userData.ctx, cw = 512, ch = tex.userData.canvas.height; x.clearRect(0, 0, cw, ch);
+    x.fillStyle = col; x.font = `${Math.round(ch * (sub ? .62 : .8))}px RB`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cw / 2, ch * (sub ? .42 : .52));
+    if (sub) { x.font = `${Math.round(ch * .18)}px RM`; x.fillStyle = '#e9e2d2'; x.fillText(sub, cw / 2, ch * .87); } tex.needsUpdate = true; };
+  return m; }
+function threadLine(col = GOLD, k = 1.8) { const l = new THREE.Line(new THREE.BufferGeometry(), basic(col, k)); return l; }
+function setThread(l, a, b, prog_ = 1, sag = .12, wob = 0, t = 0) { const pts = []; const n = 40, m = Math.max(1, Math.floor(n * prog_));
+  for (let i = 0; i <= m; i++) { const u = i / n; const p = vl(a, b, u); p.y -= Math.sin(Math.PI * u) * sag; p.y += Math.sin(u * 18 + t * 6) * wob; pts.push(p); }
+  l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(pts); }
+
+
+
+// =====================================================================================================================
+// SETS (No. 201 – curves of life). The one object that carries the film: a chart of light + "YOU", a walker that draws
+// =====================================================================================================================
+const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({color: 0x07080f, roughness: .95})); floor.rotation.x = -Math.PI / 2;
+const BLUE2 = new THREE.Color(0x8fb0ff), WHITE = new THREE.Color(0xf3ece0);
+
+// chart space: u (0..1, left → right), v (0..1, bottom → top) → local position
+const X = u => -.64 + 1.3 * u, Y = v => 1.0 + 1.3 * v;
+
+// a text card whose canvas is redrawn on demand (labels, tiles, sheet)
+function card(w, h, px = 512, br = 1.3) {
+  const tex = canvasTex(px, Math.round(px * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(br, br, br)}));
+  m.userData.ctx = tex.userData.ctx; m.userData.cw = px; m.userData.ch = tex.userData.canvas.height; m.userData.tex = tex; m.userData.key = '';
+  m.userData.text = (txt, col = '#e9e2d2', font = 'RM', fs = .62, bg = null, align = 'center') => {
+    const key = [txt, col, font, fs, bg, align].join('|'); if (key === m.userData.key) return; m.userData.key = key;
+    const x = m.userData.ctx, cw = m.userData.cw, ch = m.userData.ch; x.clearRect(0, 0, cw, ch);
+    if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, ch * .25); x.fill(); }
+    x.fillStyle = col; let fpx = Math.round(ch * fs); x.font = `${fpx}px ${font}`; const tw = x.measureText(txt).width; if (tw > cw - ch * .3) { fpx = Math.floor(fpx * (cw - ch * .3) / tw); x.font = `${fpx}px ${font}`; } x.textAlign = align; x.textBaseline = 'middle';
+    x.fillText(txt, align === 'left' ? ch * .15 : align === 'right' ? cw - ch * .15 : cw / 2, ch * .54); tex.needsUpdate = true; };
+  return m;
+}
+
+// a curve of light: n points, drawn left → right (aGrow), positions recomputed from a function each frame
+function makeCurve(col, size = 3.4, n = 1100, thick = .011) {
+  const pts = [], gr = [], jit = [];
+  for (let i = 0; i < n; i++) { pts.push(V(0, 0, 0)); gr.push(i / n); jit.push([(rnd() - .5) * .004, (rnd() - .5) * thick, (rnd() - .5) * thick]); }
+  const c = cloud(pts, col, size, 1, gr); c.frustumCulled = false; reg(c);
+  c.userData.set = (fn, grow = 1, dashed = false, alpha = 1) => {
+    const pos = c.geometry.attributes.position;
+    for (let i = 0; i < n; i++) { const u = i / (n - 1); const j = jit[i];
+      if (dashed && Math.floor(i / (n / 46)) % 2) { pos.setXYZ(i, 0, -50, 0); continue; }
+      pos.setXYZ(i, X(u) + j[0], Y(clamp(fn(u), -.05, 1.05)) + j[1], j[2]); }
+    pos.needsUpdate = true; c.material.uniforms.uGrow.value = grow * 1.06; c.material.uniforms.uAlpha.value = alpha; c.visible = true;
+    const g = clamp(grow); return V(X(g), Y(clamp(fn(g), -.05, 1.05)), 0); };
+  return c;
+}
+
+// a chart: axes + labels + curves
+function makeChart(nc = 4) {
+  const g = new THREE.Group();
+  const ax = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([V(X(0) - .03, Y(0), 0), V(X(1) + .04, Y(0), 0), V(X(0), Y(0) - .03, 0), V(X(0), Y(1) + .06, 0)]), basic(new THREE.Color(0x8a96c0), 1.0));
+  g.add(ax);
+  const ticks = []; for (let i = 0; i < 5; i++) { const tk = new THREE.Mesh(new THREE.PlaneGeometry(.004, .03), basic(new THREE.Color(0x8a96c0), 1)); tk.position.set(X(i / 4), Y(0) - .015, 0); g.add(tk); ticks.push(tk); }
+  const xl = card(.4, .07), xr = card(.4, .07), xt = card(1.2, .07), yt = card(.9, .07);
+  xl.position.set(X(0) + .17, Y(0) - .08, 0); xr.position.set(X(1) - .17, Y(0) - .08, 0); xt.position.set(0, Y(0) - .17, 0); yt.position.set(X(0) + .42, Y(1) + .1, 0);
+  g.add(xl, xr, xt, yt);
+  const curves = []; const cols = [GOLD, BLUE2, WARM, WHITE];
+  for (let i = 0; i < nc; i++) { const c = makeCurve(cols[i % 4]); g.add(c); curves.push(c); }
+  g.userData = {ax, xl, xr, xt, yt, curves, ticks};
+  g.userData.axes = (l, r, title, ytitle) => { xl.userData.text(l, '#e9e2d2', 'RM', .62, null, 'left'); xr.userData.text(r, '#e9e2d2', 'RM', .62, null, 'right');
+    xt.userData.text(title, '#9aa8d8', 'RM', .6); yt.userData.text(ytitle, '#deb25c', 'RM', .62, null, 'left'); };
+  return g;
+}
+const main = makeChart(4);
+const minis = [0, 1, 2, 3].map(() => makeChart(1));
+const miniLab = ['KIDS', 'NO KIDS', 'PARTNER', 'SINGLE'].map(w => { const c = card(1.1, .16); c.userData.text(w, '#deb25c', 'RB', .75); return c; });
+
+// the walker: "YOU", a light that draws the curve
+const walker = new THREE.Group(); { const s = glowSprite(GOLD, .32, .9); const core = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 16), basic(WARM, 2.4)); walker.add(s, core); }
+const youTag = card(.3, .1, 512, 1.0); youTag.userData.text('YOU', '#ffffff', 'RB', .74, '#e8432a');
+const walker2 = new THREE.Group(); { const s = glowSprite(BLUE2, .28, .8); const core = new THREE.Mesh(new THREE.SphereGeometry(.02, 16, 16), basic(BLUE2, 2.2)); walker2.add(s, core); }
+
+// pool of tiles
+const tiles = []; for (let i = 0; i < 6; i++) tiles.push(card(.9, .14, 512, 1.1));
+const big = card(.9, .3); const big2 = card(.9, .3);
+const vlines = []; for (let i = 0; i < 4; i++) vlines.push(threadLine(new THREE.Color(0x9aa8d8), 1.2));
+const brk = threadLine(GOLD, 2.0);
+
+// bars (single vs married risk)
+function bar(col) { const m = new THREE.Mesh(new THREE.BoxGeometry(.34, 1, .06), basic(col, 1.2)); m.geometry.translate(0, .5, 0); return m; }
+const barM = bar(GOLD), barS = bar(BLUE2);
+
+// the survey sheet (invented, schematic) + stamp
+const sheet = card(1.0, 1.25, 640, .62);
+function drawSheet(k, tick) {
+  const x = sheet.userData.ctx, cw = sheet.userData.cw, ch = sheet.userData.ch; x.clearRect(0, 0, cw, ch);
+  x.fillStyle = '#ece6d8'; x.beginPath(); x.roundRect(0, 0, cw, ch, 18); x.fill();
+  x.fillStyle = '#2a2d38'; x.font = '30px RM'; x.textAlign = 'left'; x.fillText('TIME-USE SURVEY · SCHEMATIC', 40, 70);
+  x.fillStyle = '#9a9488'; for (let i = 0; i < 4; i++) x.fillRect(40, 120 + i * 46, 560 - i * 60, 12);
+  x.fillStyle = '#1a1c24'; x.font = '44px RB'; x.fillText('SPOUSE PRESENT?', 40, 390);
+  x.font = '38px RM'; x.fillText('YES', 90, 470); x.fillText('NO', 330, 470);
+  x.strokeStyle = '#1a1c24'; x.lineWidth = 5; x.strokeRect(40, 446, 40, 40); x.strokeRect(280, 446, 40, 40);
+  if (tick > 0) { x.strokeStyle = '#c0392b'; x.lineWidth = 9; x.beginPath(); x.moveTo(284, 466); x.lineTo(284 + 14 * tick, 466 + 16 * tick); if (tick > .5) x.lineTo(284 + 14 + 30 * (tick - .5) * 2, 482 - 50 * (tick - .5) * 2); x.stroke(); }
+  if (k > 0) { x.globalAlpha = k; x.fillStyle = '#c0392b'; x.font = '34px RB'; x.fillText('READ AS: NOT IN THE ROOM', 40, 590);
+    x.fillStyle = '#1a6b4a'; x.fillText('MEANT: DOESN\'T LIVE HERE', 40, 650); x.globalAlpha = 1; }
+  x.fillStyle = '#9a9488'; for (let i = 0; i < 3; i++) x.fillRect(40, 700 + i * 46, 520 - i * 90, 12);
+  sheet.userData.tex.needsUpdate = true;
+}
+const stampT = card(.95, .2); stampT.userData.text('MISREAD', '#ffffff', 'RB', .7, '#e8432a');
+const headline = card(1.3, .46, 700, .95);
+function drawHeadline(a) { const x = headline.userData.ctx, cw = headline.userData.cw, ch = headline.userData.ch; x.clearRect(0, 0, cw, ch);
+  x.globalAlpha = a; x.fillStyle = '#0a0e1a'; x.beginPath(); x.roundRect(0, 0, cw, ch, 22); x.fill(); x.strokeStyle = '#deb25c'; x.lineWidth = 4; x.stroke();
+  x.fillStyle = '#9aa8d8'; x.font = '26px RM'; x.textAlign = 'center'; x.fillText('2019 · A FAMOUS CLAIM', cw / 2, 52);
+  x.fillStyle = '#ffffff'; x.font = '50px RB'; x.fillText('"SINGLE, CHILDLESS WOMEN', cw / 2, 128); x.fillText('ARE THE HAPPIEST"', cw / 2, 188);
+  x.globalAlpha = 1; headline.userData.tex.needsUpdate = true; }
+
+// check boxes for the punchline
+const boxes = ['KIDS', 'NO KIDS', 'PARTNER', 'SINGLE'].map(w => { const c = card(.62, .13); return [c, w]; });
+function drawBox(c, w, on, a) { const x = c.userData.ctx, cw = c.userData.cw, ch = c.userData.ch; x.clearRect(0, 0, cw, ch); x.globalAlpha = a;
+  x.strokeStyle = '#e9e2d2'; x.lineWidth = 6; x.strokeRect(ch * .2, ch * .2, ch * .6, ch * .6);
+  if (on) { x.fillStyle = '#deb25c'; x.fillRect(ch * .3, ch * .3, ch * .4, ch * .4); }
+  x.fillStyle = '#e9e2d2'; x.font = `${Math.round(ch * .5)}px RB`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(w, ch * 1.05, ch * .54);
+  x.globalAlpha = 1; c.userData.tex.needsUpdate = true; c.userData.key = ''; }
+
+const world = set('world', floor, main, ...minis, ...miniLab, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk, barM, barS, sheet, stampT, headline, ...boxes.map(b => b[0]));
+const PROPS = [main, ...minis, ...miniLab, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk, barM, barS, sheet, stampT, headline, ...boxes.map(b => b[0])];
+
+// ---------- bloom ----------
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+// =====================================================================================================================
+// CURVES (schematic shapes after the published findings)
+// =====================================================================================================================
+const U = u => .35 + 1.3 * Math.pow(u - .47, 2);                   // classic happiness U, low at ~47 (age 18 → 80)
+const N = u => .22 + .45 * u;                                       // 2025: young lowest, rising with age
+const gauss = (x, m, s) => Math.exp(-Math.pow((x - m) / s, 2));
+const yrK = u => -4 + 14 * u;                                       // kids chart: years around first birth (−4 … +10)
+const KID = u => .42 + .3 * gauss(yrK(u), .3, 1.4);
+const KID3 = u => .42 + .3 * gauss(yrK(u), -2.2, 1.1) + .15 * gauss(yrK(u), 2.2, 1.1) + .02 * gauss(yrK(u), 6.6, 1.1);
+const yrM = u => -2 + 12 * u;                                       // money: years after first child (−2 … +10)
+const sm0 = y => clamp((y + .3) / .6);
+const MOM = u => { const y = yrM(u); return .78 * (1 - sm0(y) * (.61 + .22 * Math.exp(-Math.max(0, y) / 1.8))); };
+const DAD = u => .78 + .006 * Math.sin(u * 20);
+const ageL = u => 60 + 40 * u;                                      // longevity: age 60 → 100
+const SURV = (u, sh) => 1 / (1 + Math.exp((ageL(u) - 80 - sh) / 3.6)) * .9;
+const MAR = u => .55 * U(u) + .34, BF = u => Math.min(.98, 2 * MAR(u) - U(u));
+const OWN = u => .5 + .1 * Math.sin(u * 9.0) + .06 * Math.sin(u * 23 + 1) + .12 * u;   // "your" curve: nobody's average
+
+// =====================================================================================================================
+// TIMELINE
+// =====================================================================================================================
+const SH = C.SHOTS; const shotAt = t => { let i = 0; SH.forEach((s, j) => { if (t >= s[1]) i = j; }); return [SH[i][0], SH[i][1], i + 1 < SH.length ? SH[i + 1][1] : C.TOTAL]; };
+function look(p, at, up = V(0, 1, 0)) { cam.up.copy(up); cam.position.copy(p); cam.lookAt(at); }
+const hide = (...o) => o.forEach(x => x.visible = false), show = (...o) => o.forEach(x => x.visible = true);
+const OV = V(0, 1.62, 0);
+function overview(k, d0 = 4.15, d1 = 3.85, dx = 0) { look(V(dx, 1.62, lerp(d0, d1, ease(k))), OV); }
+function tileAt(i, txt, x, y, a = 1, col = '#e9e2d2', font = 'RB', bg = 'rgba(10,14,26,.85)', w = .9) { const c = tiles[i]; show(c); c.userData.text(txt, col, font, .6, bg);
+  c.scale.set(w / .9 * Math.max(.01, a), Math.max(.01, a), 1); c.position.set(x, y, .05); return c; }
+function vline(i, u, v0, v1, k = 1) { const l = vlines[i]; show(l); setThread(l, V(X(u), Y(v0), 0), V(X(u), Y(v1), 0), k, 0); }
+function walk(p, tag = true, s = 1) { show(walker); walker.position.copy(p).add(main.position); walker.scale.setScalar(s); if (tag) { show(youTag); youTag.position.copy(walker.position).add(V(0, .13, .02)); } }
+
+window.renderAt = function (t) {
+  const [name, t0, t1] = shotAt(t); const k = prog(t, t0, t1);
+  world.visible = true; hide(...PROPS); show(floor, main); ALLPTS.forEach(p => p.material.uniforms.uTime.value = t);
+  main.position.set(0, 0, 0); main.scale.setScalar(1); main.userData.curves.forEach(c => c.visible = false); main.userData.ax.visible = true;
+  rim.intensity = 6; rim.position.set(0, 2.6, 1.5); scene.fog.density = .03; bloom.strength = .55; const bill = [];
+  const [c0, c1, c2, c3] = main.userData.curves; const A = main.userData.axes;
+
+  switch (name) {
+    // ------------------------------------------------------------- COLD: your curve, drawn as a smile; low at 47
+    case 'smile': case 'low47': { A('AGE 18', '80', '', 'HAPPINESS');
+      const gr = .12 + .88 * eout(prog(t, 0, 1.4)); const fl = ease(prog(t, C.CHANGED - .55, C.CHANGED)) * (1 - ease(prog(t, C.SMILE - .9, C.SMILE - .15)));
+      const f = u => lerp(U(u), N(u), fl); c1.userData.set(U, 1, true, .35 * fl); c0.userData.set(f, gr);
+      walk(V(X(.04), Y(f(.04)), 0));
+      tileAt(1, 'YOUNG: FLIPPED TO THE BOTTOM', X(.5), Y(1.02), fl, '#ffffff', 'RB', 'rgba(232,67,42,.9)', .95);
+      tileAt(2, 'BEFORE 2025', X(.78), Y(1.0), ease(prog(t, C.SMILE - .5, C.SMILE)), '#9aa8d8', 'RB', 'rgba(10,14,26,.85)', .5);
+      if (name === 'low47') { const kk = ease(prog(t, C.F47 - .3, C.F47 + .2)); vline(0, .47, 0, U(.47), kk); tileAt(0, '47', X(.47), Y(U(.47)) - .14, kk, '#deb25c', 'RB', 'rgba(10,14,26,.85)', .4); }
+      const kc = ease(prog(t, 0, C.E_COLD)); look(V(-.12 + .12 * kc, 1.38, 3.7 + .5 * kc), V(-.08 + .08 * kc, 1.38, 0)); break; }
+    // ------------------------------------------------------------- STAKES: 2025 – the smile is gone
+    case 'gone': case 'young': { A('AGE 18', '80', '', 'HAPPINESS'); const m = ease(prog(t, C.Y2025 - .2, C.GONE + .2));
+      c1.userData.set(U, 1, true, .45 * m); const h = c0.userData.set(u => lerp(U(u), N(u), m), 1);
+      tileAt(0, '2025', X(.82), Y(.95), ease(prog(t, C.Y2025 - .3, C.Y2025 + .1)), '#deb25c', 'RB', 'rgba(10,14,26,.85)', .45);
+      if (name === 'young') { const ky = ease(prog(t, C.YOUNG - .2, C.YOUNG + .3)); walk(V(X(.04), Y(lerp(U(.04), N(.04), m)), 0), true);
+        tileAt(1, 'YOUNG: NOW AT THE BOTTOM', X(.42), Y(.08), ky, '#ffffff', 'RB', 'rgba(232,67,42,.9)', .95); look(V(-.1 + .1 * k, 1.38, 4.0), V(-.1, 1.38, 0)); }
+      else { walk(V(X(.04), Y(lerp(U(.04), N(.04), m)), 0)); look(V(0, 1.38, 4.2 - .2 * ease(k)), V(0, 1.38, 0)); } break; }
+    // ------------------------------------------------------------- QUESTION: four curves to draw
+    case 'four': case 'four2': { hide(main); const on = [C.KIDSQ, C.KIDSQ + .5, C.PARTNER, C.PARTNER + .5];
+      minis.forEach((g, i) => { const a = Math.max(.35 * ease(prog(t, t0 + i * .12, t0 + .4 + i * .12)), ease(prog(t, on[i] - .4, on[i]))); if (a <= 0) return; show(g); const px = i % 2 ? .43 : -.43, py = i < 2 ? .62 : -.28;
+        g.position.set(px * 1.0, py, 0); g.scale.setScalar(.52 * (.85 + .15 * a)); g.userData.axes('', '', '', '');
+        const fns = [KID, u => .42, MAR, U]; g.userData.curves[0].userData.set(fns[i], ease(prog(t, on[i], on[i] + 1.6)), i === 1, a);
+        const lb = miniLab[i]; show(lb); lb.position.set(px, py + 1.72 * .52 + .03, .02); lb.scale.setScalar(.42 * a); });
+      look(V(0, 1.55, 4.0 - .3 * ease(prog(t, C.S_QUESTION, C.E_QUESTION))), V(0, 1.5, 0)); break; }
+    // ------------------------------------------------------------- KIDS: a bump around the first birth, then back
+    case 'birth': case 'slid': { A('−4 YEARS', '+10', 'AROUND THE FIRST CHILD', 'HAPPINESS'); const gr = name === 'birth' ? .05 + .45 * ease(prog(t, t0 + .3, t1)) : .5 + .5 * ease(prog(t, t0, C.E_KIDS));
+      c1.userData.set(u => .42, 1, true, .6); const h = c0.userData.set(KID, gr); walk(h);
+      const kb = ease(prog(t, C.BIRTH - .4, C.BIRTH + .1)); vline(0, 4 / 14, 0, .95, kb); tileAt(0, 'FIRST CHILD', X(4 / 14), Y(1.0), kb, '#deb25c', 'RB', 'rgba(10,14,26,.85)', .6);
+      tileAt(1, 'BEFORE', X(.06), Y(.42) + .08, .8, '#9aa8d8', 'RM', null, .4);
+      if (name === 'slid') tileAt(2, 'BACK TO BEFORE', X(.8), Y(.42) + .12, ease(prog(t, C.BEFORE - .4, C.BEFORE)), '#ffffff', 'RB', 'rgba(10,14,26,.85)', .7);
+      overview(prog(t, C.S_KIDS, C.E_KIDS), 4.1, 3.8); break; }
+    // ------------------------------------------------------------- SECOND: half the bump; third: almost nothing (sketch)
+    case 'second': { A('', '', '1ST · 2ND · 3RD CHILD · SCHEMATIC', 'HAPPINESS'); c1.userData.set(u => .42, 1, true, .6);
+      const gr = .15 + .85 * ease(prog(t, t0, C.E_SECOND)); walk(c0.userData.set(KID3, gr));
+      const lab = [['1ST', .13, C.S_SECOND], ['2ND · HALF', .44, C.HALF - .4], ['3RD · ~0', .76, C.THIRD - .3]];
+      lab.forEach(([w, u, tc], i) => tileAt(i, w, X(u), Y(.86), ease(prog(t, tc - .2, tc + .2)), '#deb25c', 'RB', 'rgba(10,14,26,.85)', i ? .62 : .32));
+      overview(k, 3.95, 3.75); break; }
+    // ------------------------------------------------------------- COUNTRY: the parent gap closes where policy is strong
+    case 'map_world': case 'policy': { A('AGE 25', '60', 'PARENTS VS NON-PARENTS · SCHEMATIC', 'HAPPINESS'); const m = ease(prog(t, C.VANISHED - .3, C.LEAVE + .6));
+      c1.userData.set(u => .6 + .03 * Math.sin(u * 6), 1); const gap = .2 * (1 - m); c0.userData.set(u => .6 + .03 * Math.sin(u * 6) - gap, 1);
+      tileAt(0, 'NON-PARENTS', X(.2), Y(.6) + .1, 1, '#9aa8d8', 'RM', null, .55); tileAt(1, 'PARENTS', X(.2), Y(.6 - gap) - .09, 1, '#deb25c', 'RM', null, .45);
+      tileAt(2, m < .5 ? 'WEAK LEAVE + CHILDCARE' : 'STRONG LEAVE + CHILDCARE', 0, Y(1.05), 1, '#ffffff', 'RB', m < .5 ? 'rgba(232,67,42,.9)' : 'rgba(30,120,80,.9)', 1.15);
+      tileAt(3, m < .7 ? 'GAP' : 'NO GAP', X(.8), Y(.6 - gap / 2), 1, '#deb25c', 'RB', 'rgba(10,14,26,.85)', .45);
+      walk(V(X(.6 + .05 * Math.sin(t)), Y(.6 + .03 * Math.sin((.6) * 6) - gap), 0), false, .7); overview(k, 3.95, 3.75); break; }
+    // ------------------------------------------------------------- MONEY: mothers' earnings fall ~61 % (Germany), fathers' don't
+    case 'money': case 'money61': case 'money2': { A('−2 YEARS', '+10', 'AFTER THE FIRST CHILD · GERMANY', 'EARNINGS'); const gr = .05 + .95 * ease(prog(t, C.S_MONEY, C.SIXTY + .2));
+      const hd = c1.userData.set(DAD, gr), hm = c0.userData.set(MOM, gr); walk(hm, false); show(walker2); walker2.position.copy(hd);
+      tileAt(0, 'MOTHERS', X(.08), Y(.78) - .1, 1, '#deb25c', 'RM', null, .42); tileAt(1, 'FATHERS', X(.08), Y(.78) + .1, 1, '#9aa8d8', 'RM', null, .42);
+      const kb = ease(prog(t, C.SIXTY - .3, C.SIXTY + .4)); if (kb > 0) { show(brk); setThread(brk, V(X(.85), Y(.78), .02), V(X(.85), Y(MOM(.85)), .02), kb, 0); }
+      if (name === 'money2') { const kf = ease(prog(t, C.FATHER - .2, C.FATHER + .3)); tileAt(2, 'FATHERS: BARELY MOVE', X(.6), Y(.78) + .14, kf, '#ffffff', 'RB', 'rgba(10,14,26,.85)', .9);
+        c1.material.uniforms.uSize.value = 3.4 * (1 + .5 * kf); } else c1.material.uniforms.uSize.value = 3.4;
+      if (name === 'money61') look(V(.25, 1.45, 3.3 - .2 * k), V(.25, 1.45, 0)); else overview(k, 3.95, 3.8); break; }
+    // ------------------------------------------------------------- LONGER: parents live up to two years longer (from 60)
+    case 'longer': case 'longer2': { A('AGE 60', '100', 'SWEDEN · BORN 1911–1925 · SCHEMATIC', 'STILL ALIVE'); const gr = .1 + .9 * ease(prog(t, C.S_LONGER, C.TWOYRS));
+      c1.userData.set(u => SURV(u, 0), gr); const hp = c0.userData.set(u => SURV(u, 2), gr); walk(hp, false);
+      tileAt(0, 'CHILDLESS', X(.22), Y(.62), 1, '#9aa8d8', 'RM', null, .5); tileAt(1, 'PARENTS', X(.72), Y(.62), 1, '#deb25c', 'RM', null, .4);
+      if (name === 'longer2') { const ka = ease(prog(t, C.TWOYRS - .3, C.TWOYRS + .4)); show(brk); const ua = (80 - 60) / 40, ub = (82 - 60) / 40;
+        setThread(brk, V(X(ua), Y(.45), .02), V(X(ub), Y(.45), .02), ka, 0); tileAt(2, 'UP TO +2 YEARS', X(.62), Y(.32), ka, '#ffffff', 'RB', 'rgba(10,14,26,.85)', .8);
+        look(V(.05, 1.6, 3.4 - .2 * k), V(.05, 1.6, 0)); } else overview(k, 3.95, 3.75); break; }
+    // ------------------------------------------------------------- COUPLE: married above single, into old age
+    case 'couple': case 'married': case 'old': { A('AGE 18', '80', 'LIFE SATISFACTION · SCHEMATIC', 'HAPPINESS'); const gr = .05 + .95 * ease(prog(t, C.S_COUPLE + .3, C.LASTS + 1.2));
+      c1.userData.set(U, gr, true, .7); const hm = c0.userData.set(MAR, gr);
+      const kj = ease(prog(t, C.S_COUPLE, C.MARRIED)); walk(hm, true); show(walker2); walker2.position.copy(vl(V(hm.x, hm.y - .25, 0), V(hm.x + .03, hm.y, 0), kj)); walker2.scale.setScalar(1 - .5 * kj);
+      if (name !== 'couple') { tileAt(0, 'MARRIED', X(.85), Y(MAR(.85)) + .1, 1, '#deb25c', 'RB', null, .45); tileAt(1, 'SINGLE', X(.85), Y(U(.85)) - .12, 1, '#9aa8d8', 'RB', null, .4); }
+      if (name === 'old') tileAt(2, 'STILL HIGHER IN OLD AGE', 0, Y(1.02), ease(prog(t, C.LASTS - .2, C.LASTS + .3)), '#ffffff', 'RB', 'rgba(10,14,26,.85)', 1.0);
+      overview(prog(t, C.S_COUPLE, C.E_COUPLE), 4.0, 3.8); break; }
+    // ------------------------------------------------------------- FRIEND: twice the lift if your partner is your best friend
+    case 'friend': case 'dip': { A('AGE 18', '80', 'LIFE SATISFACTION · SCHEMATIC', 'HAPPINESS'); c1.userData.set(U, 1, true, .55); c0.userData.set(MAR, 1, false, .7);
+      const gr = .05 + .95 * ease(prog(t, C.TWICE - .4, C.DIP + .4)); walk(c2.userData.set(BF, gr));
+      tileAt(0, 'PARTNER = BEST FRIEND: ×2', 0, Y(1.08), ease(prog(t, C.BESTF - .3, C.BESTF + .2)), '#ffffff', 'RB', 'rgba(10,14,26,.85)', 1.15);
+      if (name === 'dip') { const kd = ease(prog(t, C.DIP - .3, C.DIP + .3)); vline(0, .47, U(.47), BF(.47), kd); tileAt(1, 'SHALLOWER DIP', X(.47) + .3, Y(.42), kd, '#deb25c', 'RB', 'rgba(10,14,26,.85)', .65);
+        look(V(0, 1.55, 3.4 - .2 * k), V(0, 1.55, 0)); } else overview(k, 3.95, 3.8); break; }
+    // ------------------------------------------------------------- SINGLE: risk of death about a quarter higher
+    case 'single': case 'risk': { hide(main); const kb = ease(prog(t, C.S_SINGLE + .2, C.QUARTER + .3));
+      show(barM, barS); barM.position.set(-.33, .95, 0); barS.position.set(.33, .95, 0); barM.scale.y = .02 + .98 * ease(prog(t, C.S_SINGLE, C.EARLIER)); barS.scale.y = .02 + 1.22 * kb;
+      tileAt(0, 'MARRIED', -.33, .83, 1, '#deb25c', 'RM', null, .5); tileAt(1, 'NEVER MARRIED', .33, .83, 1, '#9aa8d8', 'RM', null, .6);
+      tileAt(2, 'RISK OF DEATH', 0, 2.42, 1, '#e9e2d2', 'RM', null, .7);
+      tileAt(3, '1.00', -.33, .95 + barM.scale.y + .09, ease(prog(t, C.EARLIER - .2, C.EARLIER + .2)), '#deb25c', 'RB', null, .3);
+      tileAt(4, '1.24', .33, .95 + barS.scale.y + .09, ease(prog(t, C.QUARTER - .2, C.QUARTER + .2)), '#ffffff', 'RB', null, .3);
+      look(V(0, 1.6, 3.6 - .25 * ease(prog(t, C.S_SINGLE, C.E_SINGLE))), V(0, 1.6, 0)); break; }
+    // ------------------------------------------------------------- MYTH: a famous claim from a misread survey item
+    case 'headline': case 'claim': case 'misread': { hide(main); const kh = ease(prog(t, C.S_MYTH, C.Y2019 + .2)); show(headline); drawHeadline(kh);
+      headline.position.set(0, name === 'headline' ? 1.75 : 2.62, .1); headline.scale.setScalar(name === 'headline' ? 1 : .7);
+      if (name !== 'headline') { show(sheet); const ks = ease(prog(t, C.HAPPIEST - .8, C.HAPPIEST)); drawSheet(name === 'misread' ? ease(prog(t, C.MISREAD, C.MISREAD + .5)) : 0, ease(prog(t, C.HAPPIEST - .3, C.HAPPIEST + .3)));
+        sheet.position.set(0, 1.68, 0); sheet.scale.setScalar(.75 + .25 * ks); sheet.rotation.z = .03 * (1 - ks); }
+      if (name === 'misread') { show(stampT); const km = ease(prog(t, C.MISREAD - .2, C.MISREAD + .15)); stampT.position.set(.2, 2.1, .12); stampT.scale.setScalar(.01 + km * (1.25 - .25 * km)); stampT.rotation.z = -.12; }
+      look(V(0, 1.7, 3.3 - .25 * ease(prog(t, C.S_MYTH, C.E_MYTH))), V(0, 1.7, 0)); break; }
+    // ------------------------------------------------------------- WHY: no life wins every curve; you draw your own
+    case 'all': case 'all2': case 'inside': { A('AGE 18', '80', '', 'YOUR LIFE');
+      const dim = name === 'inside' ? 1 - .7 * ease(prog(t, C.BOX - .3, C.INSIDE)) : 1;
+      c1.userData.set(U, 1, true, .5 * dim); c0.userData.set(MAR, 1, false, .5 * dim); c3.userData.set(N, 1, true, .4 * dim);
+      c2.userData.set(BF, 1, false, (name === 'all' ? .5 : 1) * dim); c2.material.uniforms.uSize.value = name === 'all2' ? 4.2 : 3.4;
+      boxes.forEach(([c, w], i) => { show(c); const ka = ease(prog(t, C.S_WHY + .2 + i * .15, C.S_WHY + .6 + i * .15)); drawBox(c, w, name === 'inside' ? (C.BOX < t && i % 2 === 0 && t < C.INSIDE) : false, ka * (name === 'inside' ? lerp(1, .35, ease(prog(t, C.INSIDE - .2, C.INSIDE + .6))) : 1));
+        c.position.set(-.48 + (i % 2) * .96 - .05, 2.62 - Math.floor(i / 2) * .15, .02); c.scale.setScalar(.85); });
+      if (name === 'inside') { const kw = ease(prog(t, C.BOX - .2, C.E_WHY)); const h = main.userData.curves[3].userData.set(OWN, .03 + .97 * kw, false, 1);
+        main.userData.curves[3].material.uniforms.uColor.value.copy(WARM); main.userData.curves[3].material.uniforms.uSize.value = 4.6; walk(h);
+        tileAt(0, 'YOUR CURVE', X(.5), Y(.12), ease(prog(t, C.INSIDE - .2, C.INSIDE + .4)), '#ffffff', 'RB', 'rgba(232,67,42,.9)', .55);
+        const kp = ease(prog(t, t0, C.TOTAL)); look(V(0, 1.75, lerp(3.9, 4.6, kp)), V(0, 1.75, 0)); }
+      else { main.userData.curves[3].material.uniforms.uColor.value.copy(WHITE); main.userData.curves[3].material.uniforms.uSize.value = 3.4; look(V(0, 1.75, 3.9 + .1 * Math.sin(t * .5)), V(0, 1.75, 0)); }
+      break; }
+  }
+  bill.forEach(o => o.quaternion.copy(cam.quaternion));
+  composer.render();
+};
+window.renderAt(0.5); window.isReady = true;
+</script></body></html>

@@ -1,0 +1,165 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "curve",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "If you're young, your happiness curve just flipped. For decades it was a smile: high when young, lowest around forty-seven."
+  },
+  {
+   "id": "stakes",
+   "text": "But in twenty twenty-five, researchers said the smile is gone. If you're young, you now start at the bottom."
+  },
+  {
+   "id": "question",
+   "text": "So what bends your curve? Kids or no kids, a partner or none? Let's draw all four."
+  },
+  {
+   "id": "kids",
+   "text": "Kids first. In big German and British surveys, happiness rose around the first birth, then slid back to where it was before."
+  },
+  {
+   "id": "second",
+   "text": "A second child brought about half that bump. A third, almost nothing."
+  },
+  {
+   "id": "country",
+   "text": "Whether parents end up less happy than non-parents depends on the country. Across twenty-two nations, the gap vanished where parental leave and childcare were strong."
+  },
+  {
+   "id": "money",
+   "text": "Money bends harder. In Germany, a mother's earnings fall by about sixty percent in the long run after her first child. A father's barely move.",
+   "key": true
+  },
+  {
+   "id": "longer",
+   "text": "But late in life, the curve turns: in Sweden, parents lived up to two years longer than childless people, counted from age sixty."
+  },
+  {
+   "id": "couple",
+   "text": "Now partners. Married people report higher life satisfaction, and not just on the honeymoon. The lift lasts into old age."
+  },
+  {
+   "id": "friend",
+   "text": "It's about twice as big when your partner is also your best friend. And their midlife dip is shallower."
+  },
+  {
+   "id": "single",
+   "text": "Never-married people die earlier on average: their risk of death is about a quarter higher than for married people."
+  },
+  {
+   "id": "myth",
+   "text": "But beware the headlines. In twenty nineteen, a famous claim said single, childless women are the happiest of all. It came from a misread survey question."
+  },
+  {
+   "id": "why",
+   "text": "So no life wins on every curve. Kids cost money and may add years. A partner who is your friend lifts the most. Your curve depends less on which box you tick than on how you live inside it."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Blanchflower, 'Is happiness U-shaped everywhere?', NBER WP 26641 (2020): U-shape in age in 132 countries, average minimum 47.2 (advanced) / 48.2 (developing).",
+  "Blanchflower, Bryson & Xu, PLOS ONE 20(8), 27 Aug 2025: the midlife unhappiness hump has disappeared; ill-being now decreases with age, driven by worsening mental health of the young (US, UK, 44 countries 2020-2025).",
+  "Myrskylä & Margolis, 'Happiness: Before and After the Kids', Demography 51 (2014): German SOEP and British BHPS; happiness rises around the first birth, then returns to pre-child levels; second child about half the gain, third negligible.",
+  "Glass, Simon & Andersson, American Journal of Sociology 122 (2016): 22 OECD countries; parenthood happiness gap largest in the US; fully explained by work-family policies (paid leave, childcare).",
+  "Kleven, Landais, Posch, Steinhauer & Zweimüller, AEA P&P 109 (2019): long-run child penalty in women's earnings Germany 61 % (Austria 51 %, Denmark 21 %); fathers' long-run earnings unaffected.",
+  "Modig et al., Journal of Epidemiology & Community Health 71 (2017): Sweden, 1.4 million people born 1911-1925; at 60, life expectancy about 2 years longer for fathers and 1.5 years for mothers than for the childless.",
+  "Grover & Helliwell, Journal of Happiness Studies 20 (2019): married people more satisfied even after controlling for pre-marital well-being, persisting into old age; effect about twice as large when the spouse is the best friend; shallower midlife dip.",
+  "Roelfs et al., American Journal of Epidemiology 174 (2011): meta-analysis of 95 publications, >500 million people; never-married vs currently married, mortality hazard ratio 1.24.",
+  "2019: Paul Dolan's claim that unmarried, childless women are happiest relied on American Time Use Survey data where 'spouse absent' meant not living in the household; Dolan acknowledged the error (Vox; Kimbrough).",
+  "All curves on screen are schematic illustrations of these findings, not plotted study data. Averages, not destinies; most findings are correlational."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "U-shape, minimum around 47",
+   "src": "Blanchflower NBER 2020",
+   "url": "https://www.nber.org/papers/w26641",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "stakes",
+   "say": "2025: U-shape gone; wellbeing now rises with age, young lowest",
+   "src": "Blanchflower, Bryson & Xu, PLOS ONE 2025 (UCL)",
+   "url": "https://www.ucl.ac.uk/news/2025/aug/unhappiness-hump-aging-may-have-disappeared",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "kids",
+   "say": "happiness rises around first birth, returns to pre-child level",
+   "src": "Myrskylä & Margolis 2014",
+   "url": "https://eprints.lse.ac.uk/55434/",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "second",
+   "say": "second child about half, third negligible",
+   "src": "Medical News Today 2014 (Margolis)",
+   "url": "https://www.medicalnewstoday.com/releases/284690",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "country",
+   "say": "22 countries, gap explained by family policies",
+   "src": "UT Austin PRC brief",
+   "url": "https://liberalarts.utexas.edu/prc/our-research/prc-research-brief-series/family-demography-and-human-development/parenthood-happiness-penalty.html",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "money",
+   "say": "Germany long-run child penalty 61 %, fathers unaffected",
+   "src": "Kleven et al. (LSE slides); Glogowsky et al. 2025",
+   "url": "https://econ.lse.ac.uk/staff/clandais/cgi-bin/Articles/GenderAustria_Slides_2020-11.pdf",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "longer",
+   "say": "parents ~2 (men) / 1.5 (women) years longer from 60",
+   "src": "Modig et al. 2017 (PubMed)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/28292784/",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "couple",
+   "say": "married more satisfied, persists into old age",
+   "src": "EurekAlert 2017 (Grover & Helliwell)",
+   "url": "https://www.eurekalert.org/news-releases/731254",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "friend",
+   "say": "twice as large with spouse as best friend; shallower U",
+   "src": "NBER w20794",
+   "url": "https://www.nber.org/papers/w20794",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "single",
+   "say": "never-married HR 1.24 vs married",
+   "src": "Roelfs et al. 2011 (PubMed)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/21715646/",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "myth",
+   "say": "Dolan 2019 claim based on misread ATUS question",
+   "src": "Catholic World Report / CNA 2019; Washington Examiner",
+   "url": "https://www.catholicworldreport.com/?p=126678",
+   "accessed": "2026-12-20"
+  },
+  {
+   "beat": "why",
+   "say": "recap: parents' earnings penalty, longevity; best-friend spouse",
+   "src": "Kleven et al.; Modig et al.; Grover & Helliwell",
+   "url": "https://www.nber.org/papers/w20794",
+   "accessed": "2026-12-20"
+  }
+ ]
+}
