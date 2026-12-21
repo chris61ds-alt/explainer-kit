@@ -138,3 +138,17 @@ Vorlage `ep196_dreamads/`: eine durchgehende three.js-Szene (`three/index.html`,
 
 ### Pointe verständlich (Chris 08.12.2026)
 Der letzte Satz muss ohne Vorwissen verständlich sein: kein unklares „it“/„they“, die Folge für dich ausdrücklich sagen (z. B. „it sends your brain data to the company … someone may read your dream before you even wake up“) und im Bild zeigen, nicht nur andeuten.
+
+### Erfolgsmuster No. 201 „Curves of life“ (Chris 21.12.2026: „das bisher erfolgreichste Video überhaupt“)
+Was dort funktioniert hat, gilt als Vorlage für Lebens- und Beziehungsthemen (`ep201_lifecurves/`):
+- **Thema = Lebensentscheidung im Vergleich:** Optionen, die jede:r selbst wählt (Kinder/keine Kinder, Paar/Single), über mehrere Achsen (Glück, Geld, Gesundheit). Viele kurze, gut belegte Befunde statt einer einzelnen Studie.
+- **Ein „YOU“-Element trägt den Film:** ein Licht mit rotem Schild „YOU“ auf der Kurve, vom ersten Bild bis zur Pointe. Am Ende zeichnet es seine eigene Kurve.
+- **Ein Diagramm als Bühne:** dieselben Achsen (Alter → Wert) durch alle Kapitel; die Kurven verwandeln sich, statt dass die Szene wechselt. Alles als „SCHEMATIC“ beschriftet.
+- **Hook = Umbruch, den man sofort sieht:** „If you're young, your happiness curve just flipped“. Das Kippen ist in Sekunde 1–2 im Bild, erst danach kommt die alte Erklärung (Rückblende). Die Grafik sitzt über der Einstiegsschrift.
+- **Ein Mythos-Twist in der zweiten Hälfte:** eine bekannte Schlagzeile, die widerlegt wird (dort: falsch gelesene Umfragefrage, Stempel „MISREAD“).
+- **Pointe ohne Gewinner:** keine Lebensform gewinnt auf allen Kurven, entscheidend ist das Wie, mit Ankreuz-Boxen im Bild.
+- **Caption endet mit A/B/C/D-Frage** („Which curve would you bet on?“).
+- Hook-Prüfung brauchte 5 Runden: früh prüfen und das Bild umbauen, nicht nur den Text.
+
+### Externe Ideen (ab 22.12.2026)
+Vor jeder neuen Folge `IDEEN_EXTERN.md` lesen: ein täglicher Recherche-Task sammelt dort, was andere mit Claude bauen (Animation, Datenvisualisierung, Video-Techniken). Pro Woche mindestens eine Technik daraus ausprobieren.
