@@ -1,0 +1,364 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- No. 202 "The friendship curve": fully animated three.js film (720x1280, upscaled to 1080x1920), rendered frame by
+     frame via renderAt(t). Everything is schematic: a network of light (invented, not real people), curves drawn after published findings (not plotted data),
+     rings and hour counters. No brand logos. three.js: MIT (vendor/LICENSE-three.txt). -->
+<style>
+@font-face{font-family:RB;src:url(Roboto-Black.woff)}
+@font-face{font-family:RM;src:url(roboto-mono-latin-500.woff)}
+html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W = 720, H = 1280;
+const C = await (await fetch('cues.json')).json();
+await Promise.all([new FontFace('RB', 'url(Roboto-Black.woff)').load().then(f => document.fonts.add(f)),
+                   new FontFace('RM', 'url(roboto-mono-latin-500.woff)').load().then(f => document.fonts.add(f))]);
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060b); scene.fog = new THREE.FogExp2(0x05060b, .06);
+const cam = new THREE.PerspectiveCamera(42, W / H, .01, 200);
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0));
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const vl = (a, b, k) => a.clone().lerp(b, k);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GOLD = new THREE.Color(0xdeb25c), WARM = new THREE.Color(0xffe6c4), RED = new THREE.Color(0xe8432a), BLUE = new THREE.Color(0x7fa6ff);
+
+// ---------- glowing point clouds (soft round points, twinkle, alpha) ----------
+function pointsMat(color, size = 6, alpha = 1) {
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {uTime: {value: 0}, uSize: {value: size}, uAlpha: {value: alpha}, uColor: {value: color.clone()}, uGrow: {value: 1}, uBreath: {value: 0}},
+    vertexShader: `attribute float aRand; attribute float aGrow; attribute float aB; uniform float uTime,uSize,uGrow,uBreath; varying float vA;
+      void main(){ vec3 p=position; p.y+=aB*uBreath; p+=0.004*vec3(sin(uTime*1.7+aRand*40.),sin(uTime*1.3+aRand*30.),cos(uTime*1.1+aRand*20.));
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
+        float g=smoothstep(uGrow-.04,uGrow,aGrow); vA=(1.-g)*(.55+.45*sin(uTime*2.3+aRand*60.));
+        gl_PointSize=uSize*(.6+.8*aRand)*(1.-g)/max(.2,-mv.z)*4.2; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uAlpha; varying float vA;
+      void main(){ float d=length(gl_PointCoord-.5); if(d>.5)discard; float a=smoothstep(.5,0.,d); gl_FragColor=vec4(uColor*(.75+.6*a),a*vA*uAlpha*.8); }`});
+}
+function cloud(pts, color, size, alpha = 1, grow = null, breath = null) {
+  const g = new THREE.BufferGeometry(), r = [], gr = [], b = [];
+  pts.forEach((p, i) => { r.push(rnd()); gr.push(grow ? grow[i] : 0); b.push(breath ? breath[i] : 0); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(p => [p.x, p.y, p.z]), 3));
+  g.setAttribute('aRand', new THREE.Float32BufferAttribute(r, 1)); g.setAttribute('aGrow', new THREE.Float32BufferAttribute(gr, 1));
+  g.setAttribute('aB', new THREE.Float32BufferAttribute(b, 1));
+  return new THREE.Points(g, pointsMat(color, size, alpha));
+}
+const ALLPTS = []; function reg(o) { o.traverse(c => { if (c.isPoints) ALLPTS.push(c); }); return o; }
+function ellipsoidPts(n, c, r, shell = .85) {           // points in an ellipsoid shell (body parts)
+  const out = []; for (let i = 0; i < n; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const s = shell + (1 - shell) * rnd();
+    out.push(V(c.x + u.x * r.x * s, c.y + u.y * r.y * s, c.z + u.z * r.z * s)); } return out;
+}
+function capsulePts(n, a, b, r, rr = r) {
+  const out = []; for (let i = 0; i < n; i++) { const k = rnd(); const c = vl(a, b, k); const ang = rnd() * Math.PI * 2, s = .85 + .15 * rnd();
+    out.push(V(c.x + Math.cos(ang) * r * s, c.y + Math.sin(ang) * rr * s, c.z)); } return out;
+}
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.ctx = x; t.userData.canvas = c; return t; }
+const glowTex = canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(.3, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+function glowSprite(color, s, a = 1) { const m = new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending});
+  const sp = new THREE.Sprite(m); sp.scale.setScalar(s); return sp; }
+const basic = (c, k = 1) => new THREE.MeshBasicMaterial({color: c.clone().multiplyScalar(k), toneMapped: false, transparent: true});
+
+// ---------- lights ----------
+scene.add(new THREE.AmbientLight(0x404a68, .5));
+const key = new THREE.DirectionalLight(0xffe2b8, 1.4); key.position.set(-2, 4, 2); scene.add(key);
+const rim = new THREE.PointLight(0xdeb25c, 6, 8, 1.6); scene.add(rim);
+const blueRim = new THREE.DirectionalLight(0x6f8cff, .9); blueRim.position.set(3, 1, -3); scene.add(blueRim);
+
+// ---------- dust in the air (always there, nothing ever stands still) ----------
+{ const p = []; for (let i = 0; i < 1800; i++) p.push(V((rnd() - .5) * 14, (rnd() - .5) * 8, (rnd() - .5) * 14)); scene.add(reg(cloud(p, new THREE.Color(0x8a96c0), 2.2, .45))); }
+
+// a word or "AD" as a glowing tile
+function tile(text, bg = '#e8432a', fg = '#ffffff', w = .5, h = .28, font = 'RB') {
+  const tex = canvasTex(512, Math.round(512 * h / w), (x, cw, ch) => { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, 40); x.fill();
+    x.fillStyle = fg; x.font = `${Math.round(ch * .62)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cw / 2, ch / 2 + ch * .04); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.35)}));
+  const g = new THREE.Group(); let gl = null; if (!bg.startsWith('rgba')) { gl = glowSprite(new THREE.Color(bg), w * 2.6, .45); gl.position.z = -.01; g.add(gl); } g.add(m); g.userData = {m, gl}; return g;
+}
+// ---- helpers shared with No. 198 ----
+const SETS = {};
+function set(name, ...objs) { const g = new THREE.Group(); objs.forEach(o => g.add(o)); g.visible = false; scene.add(g); SETS[name] = g; return g; }
+const PINK = new THREE.Color(0xff9a8a);
+function personPts(n = 1) {                     // a standing person of points, feet at y = 0, about 1.7 high
+  const p = [];
+  p.push(...ellipsoidPts(900 * n, V(0, 1.58, 0), V(.1, .12, .1)));
+  p.push(...ellipsoidPts(1500 * n, V(0, 1.15, 0), V(.19, .3, .11), .8));
+  p.push(...ellipsoidPts(700 * n, V(0, .84, 0), V(.16, .1, .1), .8));
+  for (const s of [-1, 1]) { p.push(...capsulePts(420 * n, V(.22 * s, 1.38, 0), V(.27 * s, .95, .04), .045));
+    p.push(...capsulePts(320 * n, V(.27 * s, .95, .04), V(.25 * s, .66, .1), .04));
+    p.push(...capsulePts(700 * n, V(.09 * s, .78, 0), V(.1 * s, .02, 0), .065)); }
+  return p; }
+function person(col) { const c = cloud(personPts(), col, 2.8, .95); return reg(c); }
+function numTile(w = .9, h = .42) { const tex = canvasTex(512, Math.round(512 * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.3, 1.3, 1.3)}));
+  m.userData.draw = (txt, col = '#deb25c', sub = '') => { const x = tex.userData.ctx, cw = 512, ch = tex.userData.canvas.height; x.clearRect(0, 0, cw, ch);
+    x.fillStyle = col; x.font = `${Math.round(ch * (sub ? .62 : .8))}px RB`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cw / 2, ch * (sub ? .42 : .52));
+    if (sub) { x.font = `${Math.round(ch * .18)}px RM`; x.fillStyle = '#e9e2d2'; x.fillText(sub, cw / 2, ch * .87); } tex.needsUpdate = true; };
+  return m; }
+function threadLine(col = GOLD, k = 1.8) { const l = new THREE.Line(new THREE.BufferGeometry(), basic(col, k)); return l; }
+function setThread(l, a, b, prog_ = 1, sag = .12, wob = 0, t = 0) { const pts = []; const n = 40, m = Math.max(1, Math.floor(n * prog_));
+  for (let i = 0; i <= m; i++) { const u = i / n; const p = vl(a, b, u); p.y -= Math.sin(Math.PI * u) * sag; p.y += Math.sin(u * 18 + t * 6) * wob; pts.push(p); }
+  l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(pts); }
+
+
+
+// =====================================================================================================================
+// SETS (No. 201 – curves of life). The one object that carries the film: a chart of light + "YOU", a walker that draws
+// =====================================================================================================================
+const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({color: 0x07080f, roughness: .95})); floor.rotation.x = -Math.PI / 2;
+const BLUE2 = new THREE.Color(0x8fb0ff), WHITE = new THREE.Color(0xf3ece0);
+
+// chart space: u (0..1, left → right), v (0..1, bottom → top) → local position
+const X = u => -.64 + 1.3 * u, Y = v => 1.0 + 1.3 * v;
+
+// a text card whose canvas is redrawn on demand (labels, tiles, sheet)
+function card(w, h, px = 512, br = 1.3) {
+  const tex = canvasTex(px, Math.round(px * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(br, br, br)}));
+  m.userData.ctx = tex.userData.ctx; m.userData.cw = px; m.userData.ch = tex.userData.canvas.height; m.userData.tex = tex; m.userData.key = '';
+  m.userData.text = (txt, col = '#e9e2d2', font = 'RM', fs = .62, bg = null, align = 'center') => {
+    const key = [txt, col, font, fs, bg, align].join('|'); if (key === m.userData.key) return; m.userData.key = key;
+    const x = m.userData.ctx, cw = m.userData.cw, ch = m.userData.ch; x.clearRect(0, 0, cw, ch);
+    if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, ch * .25); x.fill(); }
+    x.fillStyle = col; let fpx = Math.round(ch * fs); x.font = `${fpx}px ${font}`; const tw = x.measureText(txt).width; if (tw > cw - ch * .3) { fpx = Math.floor(fpx * (cw - ch * .3) / tw); x.font = `${fpx}px ${font}`; } x.textAlign = align; x.textBaseline = 'middle';
+    x.fillText(txt, align === 'left' ? ch * .15 : align === 'right' ? cw - ch * .15 : cw / 2, ch * .54); tex.needsUpdate = true; };
+  return m;
+}
+
+// a curve of light: n points, drawn left → right (aGrow), positions recomputed from a function each frame
+function makeCurve(col, size = 3.4, n = 1100, thick = .011) {
+  const pts = [], gr = [], jit = [];
+  for (let i = 0; i < n; i++) { pts.push(V(0, 0, 0)); gr.push(i / n); jit.push([(rnd() - .5) * .004, (rnd() - .5) * thick, (rnd() - .5) * thick]); }
+  const c = cloud(pts, col, size, 1, gr); c.frustumCulled = false; reg(c);
+  c.userData.set = (fn, grow = 1, dashed = false, alpha = 1) => {
+    const pos = c.geometry.attributes.position;
+    for (let i = 0; i < n; i++) { const u = i / (n - 1); const j = jit[i];
+      if (dashed && Math.floor(i / (n / 46)) % 2) { pos.setXYZ(i, 0, -50, 0); continue; }
+      pos.setXYZ(i, X(u) + j[0], Y(clamp(fn(u), -.05, 1.05)) + j[1], j[2]); }
+    pos.needsUpdate = true; c.material.uniforms.uGrow.value = grow * 1.06; c.material.uniforms.uAlpha.value = alpha; c.visible = true;
+    const g = clamp(grow); return V(X(g), Y(clamp(fn(g), -.05, 1.05)), 0); };
+  return c;
+}
+
+// a chart: axes + labels + curves
+function makeChart(nc = 4) {
+  const g = new THREE.Group();
+  const ax = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([V(X(0) - .03, Y(0), 0), V(X(1) + .04, Y(0), 0), V(X(0), Y(0) - .03, 0), V(X(0), Y(1) + .06, 0)]), basic(new THREE.Color(0x8a96c0), 1.0));
+  g.add(ax);
+  const ticks = []; for (let i = 0; i < 5; i++) { const tk = new THREE.Mesh(new THREE.PlaneGeometry(.004, .03), basic(new THREE.Color(0x8a96c0), 1)); tk.position.set(X(i / 4), Y(0) - .015, 0); g.add(tk); ticks.push(tk); }
+  const xl = card(.4, .07), xr = card(.4, .07), xt = card(1.2, .07), yt = card(.9, .07);
+  xl.position.set(X(0) + .17, Y(0) - .08, 0); xr.position.set(X(1) - .17, Y(0) - .08, 0); xt.position.set(0, Y(0) - .17, 0); yt.position.set(X(0) + .42, Y(1) + .1, 0);
+  g.add(xl, xr, xt, yt);
+  const curves = []; const cols = [GOLD, BLUE2, WARM, WHITE];
+  for (let i = 0; i < nc; i++) { const c = makeCurve(cols[i % 4]); g.add(c); curves.push(c); }
+  g.userData = {ax, xl, xr, xt, yt, curves, ticks};
+  g.userData.axes = (l, r, title, ytitle) => { xl.userData.text(l, '#e9e2d2', 'RM', .62, null, 'left'); xr.userData.text(r, '#e9e2d2', 'RM', .62, null, 'right');
+    xt.userData.text(title, '#9aa8d8', 'RM', .6); yt.userData.text(ytitle, '#deb25c', 'RM', .62, null, 'left'); };
+  return g;
+}
+const main = makeChart(4);
+// the walker: "YOU", a light that draws the curve
+const walker = new THREE.Group(); { const s = glowSprite(GOLD, .32, .9); const core = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 16), basic(WARM, 2.4)); walker.add(s, core); }
+const youTag = card(.3, .1, 512, 1.0); youTag.userData.text('YOU', '#ffffff', 'RB', .74, '#e8432a');
+const walker2 = new THREE.Group(); { const s = glowSprite(BLUE2, .28, .8); const core = new THREE.Mesh(new THREE.SphereGeometry(.02, 16, 16), basic(BLUE2, 2.2)); walker2.add(s, core); }
+
+// pool of tiles
+const tiles = []; for (let i = 0; i < 6; i++) tiles.push(card(.9, .14, 512, 1.1));
+const big = card(.9, .3); const big2 = card(.9, .3);
+const vlines = []; for (let i = 0; i < 4; i++) vlines.push(threadLine(new THREE.Color(0x9aa8d8), 1.2));
+const brk = threadLine(GOLD, 2.0);
+
+// ---------- the circle: a network of light around YOU (invented, schematic) ----------
+function makeNet(seedOff = 0) {
+  const g = new THREE.Group(); const nodes = []; const N = 50;
+  const lineGeo = new THREE.BufferGeometry(); const lp = new Float32Array(N * 6), lc = new Float32Array(N * 6);
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lineGeo.setAttribute('color', new THREE.BufferAttribute(lc, 3));
+  const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  g.add(lines);
+  for (let i = 0; i < N; i++) {
+    const layer = i < 5 ? 0 : i < 20 ? 1 : 2; const cnt = [5, 15, 30][layer], j = layer === 0 ? i : layer === 1 ? i - 5 : i - 20;
+    const h = Math.sin((i + 1 + seedOff) * 12.9898) * 43758.5453, fr = h - Math.floor(h);
+    const ang = (j / cnt) * Math.PI * 2 + layer * .4 + (fr - .5) * .25, r = [.24, .45, .7][layer] * (1 + (fr - .5) * .16);
+    const base = V(Math.cos(ang) * r, Math.sin(ang) * r * 1.0, (fr - .5) * .2);
+    const sp = glowSprite(layer === 0 ? GOLD : WARM, layer === 0 ? .2 : .14, .9);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(layer === 0 ? .024 : .016, 12, 12), new THREE.MeshBasicMaterial({color: WARM.clone(), transparent: true, toneMapped: false}));
+    const nd = new THREE.Group(); nd.add(sp, core); g.add(nd); nodes.push({nd, sp, core, base, layer, fr});
+  }
+  const you = new THREE.Group(); { const s = glowSprite(GOLD, .34, .95); const c = new THREE.Mesh(new THREE.SphereGeometry(.03, 16, 16), basic(WARM, 2.6)); you.add(s, c); } g.add(you);
+  // set: count = visible nodes (0..50, fractional), grey = show lost ones grey, closeK = brightness of close layer, t = time for drift
+  g.userData.set = (count, t, o = {}) => {
+    const grey = o.grey || 0, closeK = o.closeK ?? 1, drift = o.drift || 0, gold = o.gold || 0;
+    for (let i = 0; i < N; i++) { const n = nodes[i]; const vis = clamp(count - i, 0, 1); const lost = 1 - vis;
+      const w = .015 * Math.sin(t * .9 + i * 1.7); const out = 1 + drift * lost * (.6 + n.fr * .5);
+      const p = V(n.base.x * out + w, n.base.y * out + .012 * Math.cos(t * .7 + i), n.base.z); n.nd.position.copy(p);
+      let a = vis + grey * lost * .35; let col = n.layer === 0 ? GOLD.clone().multiplyScalar(closeK) : WARM.clone();
+      if (lost > .5 && grey) col = new THREE.Color(0x6a7088);
+      if (gold && n.layer === 0) col = GOLD.clone().multiplyScalar(1 + gold);
+      n.nd.visible = a > .01; n.sp.material.opacity = .9 * a; n.sp.material.color.copy(col); n.core.material.color.copy(col); n.core.material.opacity = a;
+      const lw = (n.layer === 0 ? .9 : n.layer === 1 ? .45 : .25) * a * (n.layer === 0 ? closeK : 1);
+      lp.set([0, 0, 0, p.x, p.y, p.z], i * 6); lc.set([col.r * lw, col.g * lw, col.b * lw, col.r * lw * .3, col.g * lw * .3, col.b * lw * .3], i * 6); }
+    lineGeo.attributes.position.needsUpdate = true; lineGeo.attributes.color.needsUpdate = true; };
+  g.userData.nodes = nodes; g.userData.you = you;
+  return g;
+}
+const net = makeNet(0), net2 = makeNet(7);
+const ageTag = card(.62, .13);
+// rings for the hours scene
+function ring(r, col) { const m = new THREE.Mesh(new THREE.RingGeometry(r - .006, r + .006, 96), new THREE.MeshBasicMaterial({color: col, transparent: true, toneMapped: false, side: THREE.DoubleSide})); return m; }
+const rings = [ring(.72, new THREE.Color(0x58607a)), ring(.48, new THREE.Color(0x9aa8d8)), ring(.3, WARM), ring(.14, GOLD)];
+const mover = new THREE.Group(); { const s = glowSprite(WARM, .26, 1); const c = new THREE.Mesh(new THREE.SphereGeometry(.026, 16, 16), basic(WARM, 2.4)); mover.add(s, c); }
+const stampT = card(.95, .2); stampT.userData.text('MYTH', '#ffffff', 'RB', .7, '#e8432a');
+
+const world = set('world', floor, main, net, net2, ageTag, ...rings, mover, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk, stampT);
+const PROPS = [main, net, net2, ageTag, ...rings, mover, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk, stampT];
+// ---------- bloom ----------
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+
+// =====================================================================================================================
+// CURVES (schematic shapes after the published findings)
+// =====================================================================================================================
+const gauss = (x, m, s) => Math.exp(-Math.pow((x - m) / s, 2));
+function interp(pts) { return a => { if (a <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (a <= pts[i][0]) { const [a0, v0] = pts[i - 1], [a1, v1] = pts[i]; const s = ease((a - a0) / (a1 - a0)); return v0 + (v1 - v0) * s; } return pts[pts.length - 1][1]; }; }
+const ageC = u => 20 + 70 * u;                                         // contacts chart: age 20 → 90
+const CONTa = interp([[20, .78], [25, .92], [45, .52], [55, .5], [90, .14]]);
+const CONT = u => CONTa(ageC(u));
+const DIFF = u => .1 * Math.tanh((39 - ageC(u)) / 7);
+const MEN = u => CONT(u) + DIFF(u) / 2, WOMEN = u => CONT(u) - DIFF(u) / 2;
+const ageL = u => 18 + 72 * u;                                         // loneliness: age 18 → 90
+const LONE = u => .2 + 1.25 * Math.pow(u - .55, 2) + .1 * Math.max(0, u - .85) * 4;
+const ageS = u => 50 + 45 * u;
+const SURV = (u, sh) => 1 / (1 + Math.exp((ageS(u) - 78 - sh) / 4)) * .9;
+const netCount = age => 6 + 44 * (CONTa(age) - .14) / (.92 - .14);    // visible nodes for a given age
+// TIMELINE
+// =====================================================================================================================
+const SH = C.SHOTS; const shotAt = t => { let i = 0; SH.forEach((s, j) => { if (t >= s[1]) i = j; }); return [SH[i][0], SH[i][1], i + 1 < SH.length ? SH[i + 1][1] : C.TOTAL]; };
+function look(p, at, up = V(0, 1, 0)) { cam.up.copy(up); cam.position.copy(p); cam.lookAt(at); }
+const hide = (...o) => o.forEach(x => x.visible = false), show = (...o) => o.forEach(x => x.visible = true);
+const OV = V(0, 1.62, 0);
+function overview(k, d0 = 4.15, d1 = 3.85, dx = 0) { look(V(dx, 1.62, lerp(d0, d1, ease(k))), OV); }
+function tileAt(i, txt, x, y, a = 1, col = '#e9e2d2', font = 'RB', bg = 'rgba(10,14,26,.85)', w = .9) { const c = tiles[i]; show(c); c.userData.text(txt, col, font, .6, bg);
+  c.scale.set(w / .9 * Math.max(.01, a), Math.max(.01, a), 1); c.position.set(x, y, .05); return c; }
+function vline(i, u, v0, v1, k = 1) { const l = vlines[i]; show(l); setThread(l, V(X(u), Y(v0), 0), V(X(u), Y(v1), 0), k, 0); }
+function walk(p, tag = true, s = 1) { show(walker); walker.position.copy(p).add(main.position); walker.scale.setScalar(s); if (tag) { show(youTag); youTag.position.copy(walker.position).add(V(0, .13, .02)); } }
+
+window.renderAt = function (t) {
+  const [name, t0, t1] = shotAt(t); const k = prog(t, t0, t1);
+  world.visible = true; hide(...PROPS); show(floor, main); ALLPTS.forEach(p => p.material.uniforms.uTime.value = t);
+  main.position.set(0, 0, 0); main.scale.setScalar(1); main.userData.curves.forEach(c => c.visible = false); main.userData.ax.visible = true;
+  rim.intensity = 6; rim.position.set(0, 2.6, 1.5); scene.fog.density = .03; bloom.strength = .55; const bill = [];
+  const [c0, c1, c2, c3] = main.userData.curves; const A = main.userData.axes;
+
+  const NC = V(0, 1.9, 0);
+  function netAt(g, p, s = 1) { show(g); g.position.copy(p); g.scale.setScalar(s); }
+  function age(txt, a = 1, y = 2.7) { show(ageTag); ageTag.userData.text(txt, '#ffffff', 'RB', .62, 'rgba(10,14,26,.85)'); ageTag.position.set(0, y, .1); ageTag.scale.setScalar(Math.max(.01, a)); }
+  const netLook = (d0 = 3.9, d1 = 3.7, kk = k) => look(V(0, 1.58, lerp(d0, d1, ease(kk))), V(0, 1.58, 0));
+
+  switch (name) {
+    // ------------------------------------------------------------- COLD: your circle now – then the years take it
+    case 'crowd': case 'fade': { hide(main); netAt(net, NC);
+      const fwd = ease(prog(t, C.AFTER0 - .1, C.E_COLD + .2)); const a = lerp(25, 80, fwd); const cnt = netCount(a);
+      net.userData.set(cnt, t, {drift: 1}); age(`AGE ${Math.round(a)} · ${Math.round(cnt)} PEOPLE`, 1, 2.48);
+      tileAt(0, 'PEAK · AROUND 25', 0, 1.0, ease(prog(t, 0, .3)) * (1 - fwd), '#ffffff', 'RB', 'rgba(232,67,42,.9)', .8);
+      if (name === 'fade') tileAt(1, 'SHRINKING', 0, 1.0, ease(prog(t, C.EVER - .2, C.EVER + .3)), '#c8cbe0', 'RB', 'rgba(60,64,84,.9)', .55);
+      const kz = ease(prog(t, 0, C.E_COLD)); look(V(.1 - .1 * kz, 1.62, lerp(3.55, 3.95, kz)), V(0, 1.62, 0)); break; }
+    // ------------------------------------------------------------- STAKES: older people are more satisfied with the smaller circle
+    case 'shrink': case 'satis': { hide(main); netAt(net, NC); const cnt = netCount(80);
+      const glow = ease(prog(t, C.SATIS - .5, C.SATIS + .4));
+      net.userData.set(cnt, t, {drift: 1, closeK: 1 + 1.1 * glow}); age(`AGE 80 · ${Math.round(cnt)} PEOPLE`, 1, 2.48);
+      tileAt(0, 'MORE SATISFIED WITH IT', 0, 1.2, glow, '#ffffff', 'RB', 'rgba(222,140,40,.92)', .9);
+      tileAt(1, 'THE STRANGE PART', 0, 1.2, ease(prog(t, C.STRANGE - .2, C.STRANGE + .2)) * (1 - ease(prog(t, C.SATIS - .9, C.SATIS - .5))), '#ffffff', 'RB', 'rgba(232,67,42,.9)', .7);
+      look(V(0, 1.56, 3.6 - .5 * ease(prog(t, C.S_STAKES, C.E_STAKES))), V(0, 1.6, 0)); break; }
+    // ------------------------------------------------------------- QUESTION: a loss or a filter?
+    case 'lossfilter': { hide(main); netAt(net, NC); net.userData.set(14, t, {grey: 1, drift: .5, closeK: 1.6});
+      tileAt(0, 'A LOSS?', -.42, 2.5, ease(prog(t, C.LOSS - .2, C.LOSS + .2)), '#c8cbe0', 'RB', 'rgba(60,64,84,.9)', .45);
+      tileAt(1, 'A FILTER?', .4, 2.5, ease(prog(t, C.FILTER - .2, C.FILTER + .2)), '#ffffff', 'RB', 'rgba(222,178,92,.9)', .5);
+      netLook(3.9, 3.6); break; }
+    // ------------------------------------------------------------- CONTACTS: the phone-data curve
+    case 'contacts': case 'contacts45': { A('AGE 20', '90', '1 YEAR OF CALLS · 3.2 MILLION PEOPLE', 'PEOPLE CONTACTED');
+      const gr = .05 + .95 * ease(prog(t, C.CLIMB - .3, C.AGAIN + 1.2)); walk(c0.userData.set(CONT, gr));
+      const U = a => (a - 20) / 70;
+      [[25, C.CLIMB + .3, 'PEAK ~25'], [45, C.FELL45 + .2, '45'], [55, C.HELD + .2, '55']].forEach(([a, tc, w], i) => { const kk = ease(prog(t, tc - .2, tc + .3)); if (kk <= 0) return;
+        vline(i, U(a), 0, CONTa(a), kk); tileAt(i, w, X(U(a)), Y(CONTa(a)) + .11, kk, '#deb25c', 'RB', 'rgba(10,14,26,.85)', i ? .3 : .55); });
+      overview(prog(t, C.S_CONTACTS, C.E_CONTACTS), 4.0, 3.8); break; }
+    // ------------------------------------------------------------- GENDER: men above below 39, then it flips
+    case 'gender': { A('AGE 20', '90', 'PHONE CONTACTS · SCHEMATIC', 'PEOPLE CONTACTED'); const gr = .05 + .95 * ease(prog(t, t0, C.FLIP + .3));
+      const hm = c1.userData.set(MEN, gr); c0.userData.set(WOMEN, gr); walk(hm, false);
+      tileAt(0, 'MEN', X(.08), Y(MEN(.08)) + .09, 1, '#9aa8d8', 'RB', null, .3); tileAt(1, 'WOMEN', X(.08), Y(WOMEN(.08)) - .09, 1, '#deb25c', 'RB', null, .4);
+      const kf = ease(prog(t, C.FLIP - .5, C.FLIP)); const u39 = (39 - 20) / 70; vline(0, u39, 0, .98, kf); tileAt(2, 'AGE 39: FLIP', X(u39) + .2, Y(1.02), kf, '#ffffff', 'RB', 'rgba(232,67,42,.9)', .6);
+      overview(k, 3.95, 3.75); break; }
+    // ------------------------------------------------------------- LONELY: the loneliness U
+    case 'map_world': case 'lonely': { A('AGE 18', '90', 'LONELINESS · 9 LONG-TERM STUDIES · SCHEMATIC', 'LONELINESS');
+      const gr = .05 + .95 * ease(prog(t, C.UCURVE, C.MIDLIFE + .5)); walk(c0.userData.set(LONE, gr));
+      tileAt(0, 'HIGHEST', X(.1), Y(LONE(.03)) + .1, ease(prog(t, C.HIGHEST - .2, C.HIGHEST + .2)), '#ffffff', 'RB', 'rgba(232,67,42,.9)', .45);
+      tileAt(1, 'LOWEST · MIDLIFE', X(.55), Y(LONE(.55)) - .14, ease(prog(t, C.MIDLIFE - .3, C.MIDLIFE + .2)), '#deb25c', 'RB', 'rgba(10,14,26,.85)', .7);
+      tileAt(2, 'AND IN OLD AGE', X(.86), Y(LONE(.97)) + .1, ease(prog(t, C.MIDLIFE - 1.2, C.MIDLIFE - .8)), '#ffffff', 'RB', 'rgba(232,67,42,.9)', .55);
+      overview(k, 3.95, 3.8); break; }
+    // ------------------------------------------------------------- FILTER: the edge goes, the core stays
+    case 'edge': case 'closestay': { hide(main); netAt(net, NC); const kd = ease(prog(t, C.CASUAL - .5, C.CLOSE));
+      net.userData.set(lerp(50, 5.2, kd), t, {drift: 1.2, closeK: name === 'closestay' ? 1 + ease(prog(t, C.CLOSE - .2, C.CLOSE + .4)) : 1});
+      tileAt(0, 'CASUAL CONTACTS: FADE', 0, 2.5, ease(prog(t, C.CASUAL - .3, C.CASUAL + .1)), '#c8cbe0', 'RB', 'rgba(60,64,84,.9)', .9);
+      if (name === 'closestay') tileAt(1, 'CLOSE FRIENDS: STAY', 0, 1.02, ease(prog(t, C.CLOSE - .2, C.CLOSE + .3)), '#ffffff', 'RB', 'rgba(222,140,40,.92)', .85);
+      netLook(3.8, 3.4); break; }
+    // ------------------------------------------------------------- ENOUGH: older: right size · younger: want more
+    case 'enough': case 'bigger': { hide(main); netAt(net, V(-.4, 1.9, 0), .52); netAt(net2, V(.4, 1.9, 0), .52);
+      net.userData.set(46, t, {}); net2.userData.set(9, t, {closeK: 1.7});
+      tileAt(0, 'OLDER: RIGHT SIZE', .4, 1.38, ease(prog(t, C.RIGHTSIZE - .3, C.RIGHTSIZE + .2)), '#ffffff', 'RB', 'rgba(222,140,40,.92)', .62);
+      tileAt(1, 'YOUNGER: WANT MORE', -.4, 1.38, ease(prog(t, C.BIGGER - .3, C.BIGGER + .2)), '#ffffff', 'RB', 'rgba(60,64,84,.92)', .66);
+      tileAt(2, 'YOUNGER', -.4, 2.36, 1, '#9aa8d8', 'RM', null, .35); tileAt(3, 'OLDER', .4, 2.36, 1, '#deb25c', 'RM', null, .3);
+      look(V(0, 1.78, 3.5 - .2 * ease(k)), V(0, 1.78, 0)); break; }
+    // ------------------------------------------------------------- HEALTH: stronger ties, 50 % higher chance of survival (key)
+    case 'survive': case 'survive50': { A('AGE 50', '95', '148 STUDIES · 308,849 PEOPLE · SCHEMATIC', 'STILL ALIVE');
+      const gr = .1 + .9 * ease(prog(t, C.S_HEALTH, C.FIFTY + .3)); c1.userData.set(u => SURV(u, 0), gr, true, .8); walk(c0.userData.set(u => SURV(u, 5), gr), false);
+      tileAt(0, 'WEAKER TIES', X(.22), Y(.62), 1, '#9aa8d8', 'RM', null, .55); tileAt(1, 'STRONGER TIES', X(.78), Y(.62), 1, '#deb25c', 'RM', null, .6);
+      if (name === 'survive50') look(V(.1, 1.55, 3.3 - .2 * k), V(.1, 1.55, 0)); else overview(k, 3.95, 3.8); break; }
+    // ------------------------------------------------------------- HOURS: 50 · 90 · 200 hours to the center
+    case 'hours': case 'hours200': case 'work': { hide(main); const c = V(0, 1.9, 0); rings.forEach((r, i) => { show(r); r.position.copy(c); });
+      const st = [[C.S_HOURS, .72], [C.H50, .48], [C.H90, .3], [C.H200, .14]]; let r = .72;
+      for (let i = 1; i < st.length; i++) r = lerp(r, st[i][1], ease(prog(t, st[i][0] - .2, st[i][0] + .5)));
+      show(mover); mover.position.set(c.x + r * Math.cos(1.1), c.y + r * Math.sin(1.1), .03);
+      show(net.userData.you); netAt(net, c); net.userData.set(0, t, {});
+      tileAt(0, 'STRANGER', 0, c.y - .8, 1, '#8a96c0', 'RM', null, .4);
+      tileAt(1, '50 H · CASUAL FRIEND', 0, c.y - .6, ease(prog(t, C.H50 - .2, C.H50 + .2)), '#c8d2f0', 'RB', 'rgba(10,14,26,.85)', .78);
+      tileAt(2, '90 H · FRIEND', 0, c.y - .38, ease(prog(t, C.H90 - .2, C.H90 + .2)), '#ffe6c4', 'RB', 'rgba(10,14,26,.85)', .55);
+      tileAt(3, '200+ H · CLOSE FRIEND', 0, c.y + .86, ease(prog(t, C.H200 - .2, C.H200 + .2)), '#ffffff', 'RB', 'rgba(222,140,40,.92)', .85);
+      if (name === 'work') tileAt(4, 'WORK HOURS COUNT LESS', 0, c.y - .98, ease(prog(t, C.WORK - .2, C.WORK + .2)), '#ffffff', 'RB', 'rgba(60,64,84,.92)', .85);
+      look(V(0, 1.85, 3.6 - .3 * ease(prog(t, C.S_HOURS, C.E_HOURS))), V(0, 1.85, 0)); break; }
+    // ------------------------------------------------------------- MYTH: every birthday = lonelier? No.
+    case 'myth': case 'mythdown': { A('AGE 18', '90', 'LONELINESS · SCHEMATIC', 'LONELINESS'); c1.userData.set(LONE, 1, true, .5);
+      const kd = ease(prog(t, C.GOESDOWN - .6, C.GOESDOWN + .6)); const h = c0.userData.set(LONE, .05 + .55 * kd); walk(h);
+      tileAt(0, 'EVERY BIRTHDAY = LONELIER?', 0, Y(1.08), ease(prog(t, C.BIRTHDAY - .4, C.BIRTHDAY)), '#ffffff', 'RB', 'rgba(10,14,26,.85)', 1.1);
+      if (name === 'mythdown' || t > C.MYTHW - .2) { show(stampT); const km = ease(prog(t, C.MYTHW - .2, C.MYTHW + .15)); stampT.position.set(.25, Y(.95), .1); stampT.scale.setScalar(.01 + .6 * km * (1.25 - .25 * km)); stampT.rotation.z = -.12; }
+      if (name === 'mythdown') tileAt(1, 'MOST OF ADULT LIFE: DOWN', X(.3), Y(.12), kd, '#ffffff', 'RB', 'rgba(30,120,80,.92)', .85);
+      overview(k, 3.95, 3.8); break; }
+    // ------------------------------------------------------------- WHY: the few you give 200 hours
+    case 'why': case 'why2': case 'stay': { hide(main); netAt(net, NC); const ks = ease(prog(t, C.S_WHY, C.FILTERW));
+      net.userData.set(lerp(30, 5.3, ks), t, {drift: 1.2, closeK: 1 + .8 * ease(prog(t, C.HOURS200 - .3, C.HOURS200 + .5)), gold: name === 'stay' ? .6 * ease(prog(t, C.STAY - .3, C.STAY + .4)) : 0});
+      if (name !== 'why') tileAt(0, 'NOT HOW MANY', 0, 2.48, ease(prog(t, C.HOWMANY - .2, C.HOWMANY + .2)), '#c8cbe0', 'RB', 'rgba(60,64,84,.9)', .6);
+      if (name === 'stay') { tileAt(1, '200 HOURS FOR THE FEW', 0, 1.02, ease(prog(t, C.HOURS200 - .2, C.HOURS200 + .3)), '#ffffff', 'RB', 'rgba(222,140,40,.92)', .9);
+        tileAt(2, 'YOUR CIRCLE', 0, 1.62, ease(prog(t, C.STAY - .2, C.STAY + .3)), '#ffffff', 'RB', 'rgba(232,67,42,.9)', .5); }
+      const kp = ease(prog(t, C.HOURS200 - .5, C.TOTAL)); look(V(0, 1.6, lerp(3.4, 4.3, kp)), V(0, 1.6, 0)); break; }
+  }
+  bill.forEach(o => o.quaternion.copy(cam.quaternion));
+  composer.render();
+};
+window.renderAt(0.5); window.isReady = true;
+</script></body></html>

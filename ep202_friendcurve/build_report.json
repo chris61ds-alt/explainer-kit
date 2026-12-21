@@ -1,0 +1,70 @@
+{
+ "episode": "ep202_friendcurve",
+ "tts": "cached",
+ "asr_voice": [
+  "contacts: 1/36 | In one year of calls from 3.2 million people, the number of people someone kept in touch with climbed until about 25 fell until 45, held for a decade, then fell again.",
+  "health: 1/28 | and the few who stay matter. A review of 148 studies found people with stronger social ties had a 50% higher chance of survival."
+ ],
+ "verify": "PASS",
+ "verify_detail": {
+  "video": "h264 1080x1920 yuv420p 30/1",
+  "audio": "aac 48000 Hz 2ch",
+  "duration_s": 90.03,
+  "size_MiB": 23.6,
+  "black_intervals": [],
+  "loudness_LUFS": -13.8,
+  "true_peak_dBTP": -2.5,
+  "sha256": "ea3cf7b76dae40291532e945717dfa89389355222280051e0c6efff8a5a85e56",
+  "checks": {
+   "spec": true,
+   "size<=95MiB": true,
+   "no_black": true,
+   "loudness -18..-13.5": true,
+   "true_peak<=-1": true
+  }
+ },
+ "asr_final_wer": "2/278 = 0.7%",
+ "asr_final_issues": [
+  "contacts: 1/36 | In one year of calls from 3.2 million people, the number of people someone kept in touch with climbed until about 25 fell until 45, held for a decade, then fell again.",
+  "health: 1/28 | and The Few Who Stay Matter. A review of 148 studies found people with stronger social ties had a 50% higher chance of survival."
+ ],
+ "duration_s": 90.02,
+ "longest_calm_s": 3.64,
+ "rules_detail": [
+  "ok   E kind · kind = 'dokulong' (standard/stand/cliche/riddle/pour/race/map/story/doku/dokulong/mystery/board/top3/data)",
+  "ok   1 sources · sources in script.json",
+  "ok   4 hook says you · hook: ",
+  "ok   7 pause after key · health: 1.00 s (≥ 0.8)",
+  "ok   7 key beat marked · one beat with \"key\": true",
+  "ok   9 end beat · last beat 'end' = Not just you.",
+  "ok   10 length · 90.0 s (allowed 90–135 s for dokulong)",
+  "ok   11 motion from frame 0 · max change in the first 0.5 s: 5.26",
+  "ok   13 nothing stands still · longest still stretch 0.3 s at 73.8 s (≤ 1.5 s)",
+  "ok   14 camera at the payoff · fx2.camera / stand.payoff_cam / doku EP.payoff in render.py",
+  "ok   16 look · light look + shadows (dark only for race, provisional, doku and the terminal / night-3D styles)",
+  "ok   18 caption · no hashtags · question + 👇 · Source:",
+  "ok   18 voice credit · caption ends with 'Voice: Kyutai Pocket TTS (alba), CC BY 4.0'",
+  "ok   V4 no answer early · the payoff line (last key beat) never starts in the first 10 s",
+  "ok   V5 real document · at least one real document: newspaper clipping, book/study title card or quote card",
+  "ok   D credits · every picture has a credit line (title · artist · licence)",
+  "ok   19 cold open first · first beat id 'cold' (the climax, not a question)",
+  "ok   20 stakes in 10 s · beat 'stakes' starts within 10 s",
+  "ok   22 but / so · at least one 'But' and one 'So' (German: Doch/Aber + also/Deshalb)",
+  "ok   23 plant & payoff · plant 'circle' in the first two beats and in 'why'",
+  "ok   X1 claims ledger · every beat with a number has a claim in script.json 'claims' (beat, say, src, url, accessed)",
+  "ok   X3 why adds a turn · why repeats 13% of cold/today (≤ 40 %): end on a new insight or irony, not a summary",
+  "ok   X3 no payoff on the title · frame-0 title asks, it never answers",
+  "ok   X4 beats · 12 spoken beats for 90 s (≤ 14: ≤ 9 per 60 s)",
+  "ok   X5 caption question · caption ends with a real choice: 'A) … B) … C) … 👇' plus a bonus fact instead of a copy of the script",
+  "ok   X6 doku says you · the stakes beat speaks to the viewer ('you')",
+  "ok   X9 no date first · first sentence is the hook, not a date",
+  "ok   X10a hook red flags · first 3 s: 'Your circle of people peaks at around twenty-five. After'",
+  "ok   X10b hook review · reviewer 4/5: Fresh reviewer agent, 21.12.2026, round 2 (round 1: 3 – 'right now' clashed with",
+  "ok   V6 variety · 5/6 kinds (photo, map, document, drawing, graphic); needs ≥ 5 incl. a drawing (Shot img 'name@sketch')",
+  "ok   V7 numbers shown · 3 number visuals; years / spans / amounts as pictures (year_strip, glass_grid …), not only spoken",
+  "ok   X8 licence · only PD / CC0 / CC BY (not 'no known restrictions')"
+ ],
+ "rules": "PASS",
+ "cover": "ep202_friendcurve_cover.png",
+ "caption": "ok"
+}
