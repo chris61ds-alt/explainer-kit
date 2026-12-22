@@ -115,7 +115,8 @@ def hook_spark(img, t):
     img.paste(lay, (0, 0), lay)
 
 def overlay(img, d, t):
-    year_strip(img, t, C["S_HAPPY"] + .2, C["RICH"] - .7, 2014, 2018, "GALLUP WORLD POLL · ~150 COUNTRIES", y=1160, tween=2.5)
+    glass_grid(img, t, [(C["S_NOISE"] + .2, 100, "100 people in EU cities · white = suffer from noise")] + [(C["S_NOISE"] + .2 + 1.3 * j, 100, "EU cities · about 1 in 4 suffer from noise") for j in range(1, 6) if C["S_NOISE"] + .2 + 1.3 * j < C["TEN"] - .5], C["TEN"] - .3, icon="dot", new_from=24)
+    glass_grid(img, t, [(C["TEN"] - .3, 100, "100 people in rural EU · white = suffer from noise"), (C["TEN"] + 1.0, 100, "rural areas · about 1 in 10"), (C["TEN"] + 2.3, 100, "rural areas · about 1 in 10 suffer from noise")], C["E_NOISE"] + .5, icon="dot", new_from=11)
     paper_card(img, t, C["PARADOXW"] - .6, C["E_PARADOX"] + .3, "SCANDINAVIAN JOURNAL OF ECONOMICS · 2008 · STUTZER & FREY",
                "Stress that Doesn't Pay: The Commuting Paradox", "Commuting Paradox", (C["PARADOXW"] - .2, C["ANYWAY"]),
                foot="GERMAN SOCIO-ECONOMIC PANEL", y=330)
@@ -123,8 +124,6 @@ def overlay(img, d, t):
     bignum(img, t, C["FORTY"] - .25, C["DOESNT"] - .3, "+40%", "PAY NEEDED · 1 HOUR COMMUTE EACH WAY", y=1120, size=200, col=GOLD)
     if C["HIGHER"] - .2 <= t < C["EAST"] - .4:
         compare(img, d, t, C["HIGHER"] - .2, (("NORTH-WEST EUROPE", "RURAL LIVES AS LONG OR LONGER", GOLD),), y=1080)
-    if C["TEN"] - .2 <= t < C["E_NOISE"] + .5:
-        compare(img, d, t, C["TEN"] - .2, (("NOISE · EU 2020", "CITIES 24% · RURAL 11%", WHITE),), y=1080)
 EP.overlay = overlay
 
 FX = [(0.05, whoosh(.5, .016), 0), (C["BETTER"] - .2, pop(.12), 0), (C["OTHER"] - .3, boom(.28), 0), (C["PAYS"] - .2, tick(.012), 0),
