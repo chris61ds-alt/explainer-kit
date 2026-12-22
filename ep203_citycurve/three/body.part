@@ -1,0 +1,235 @@
+
+
+// =====================================================================================================================
+// SETS (No. 201 – curves of life). The one object that carries the film: a chart of light + "YOU", a walker that draws
+// =====================================================================================================================
+const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({color: 0x07080f, roughness: .95})); floor.rotation.x = -Math.PI / 2;
+const BLUE2 = new THREE.Color(0x8fb0ff), WHITE = new THREE.Color(0xf3ece0);
+
+// chart space: u (0..1, left → right), v (0..1, bottom → top) → local position
+const X = u => -.64 + 1.3 * u, Y = v => 1.0 + 1.3 * v;
+
+// a text card whose canvas is redrawn on demand (labels, tiles, sheet)
+function card(w, h, px = 512, br = 1.3) {
+  const tex = canvasTex(px, Math.round(px * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(br, br, br)}));
+  m.userData.ctx = tex.userData.ctx; m.userData.cw = px; m.userData.ch = tex.userData.canvas.height; m.userData.tex = tex; m.userData.key = '';
+  m.userData.text = (txt, col = '#e9e2d2', font = 'RM', fs = .62, bg = null, align = 'center') => {
+    const key = [txt, col, font, fs, bg, align].join('|'); if (key === m.userData.key) return; m.userData.key = key;
+    const x = m.userData.ctx, cw = m.userData.cw, ch = m.userData.ch; x.clearRect(0, 0, cw, ch);
+    if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, ch * .25); x.fill(); }
+    x.fillStyle = col; let fpx = Math.round(ch * fs); x.font = `${fpx}px ${font}`; const tw = x.measureText(txt).width; if (tw > cw - ch * .3) { fpx = Math.floor(fpx * (cw - ch * .3) / tw); x.font = `${fpx}px ${font}`; } x.textAlign = align; x.textBaseline = 'middle';
+    x.fillText(txt, align === 'left' ? ch * .15 : align === 'right' ? cw - ch * .15 : cw / 2, ch * .54); tex.needsUpdate = true; };
+  return m;
+}
+
+// a curve of light: n points, drawn left → right (aGrow), positions recomputed from a function each frame
+function makeCurve(col, size = 3.4, n = 1100, thick = .011) {
+  const pts = [], gr = [], jit = [];
+  for (let i = 0; i < n; i++) { pts.push(V(0, 0, 0)); gr.push(i / n); jit.push([(rnd() - .5) * .004, (rnd() - .5) * thick, (rnd() - .5) * thick]); }
+  const c = cloud(pts, col, size, 1, gr); c.frustumCulled = false; reg(c);
+  c.userData.set = (fn, grow = 1, dashed = false, alpha = 1) => {
+    const pos = c.geometry.attributes.position;
+    for (let i = 0; i < n; i++) { const u = i / (n - 1); const j = jit[i];
+      if (dashed && Math.floor(i / (n / 46)) % 2) { pos.setXYZ(i, 0, -50, 0); continue; }
+      pos.setXYZ(i, X(u) + j[0], Y(clamp(fn(u), -.05, 1.05)) + j[1], j[2]); }
+    pos.needsUpdate = true; c.material.uniforms.uGrow.value = grow * 1.06; c.material.uniforms.uAlpha.value = alpha; c.visible = true;
+    const g = clamp(grow); return V(X(g), Y(clamp(fn(g), -.05, 1.05)), 0); };
+  return c;
+}
+
+// a chart: axes + labels + curves
+function makeChart(nc = 4) {
+  const g = new THREE.Group();
+  const ax = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([V(X(0) - .03, Y(0), 0), V(X(1) + .04, Y(0), 0), V(X(0), Y(0) - .03, 0), V(X(0), Y(1) + .06, 0)]), basic(new THREE.Color(0x8a96c0), 1.0));
+  g.add(ax);
+  const ticks = []; for (let i = 0; i < 5; i++) { const tk = new THREE.Mesh(new THREE.PlaneGeometry(.004, .03), basic(new THREE.Color(0x8a96c0), 1)); tk.position.set(X(i / 4), Y(0) - .015, 0); g.add(tk); ticks.push(tk); }
+  const xl = card(.4, .07), xr = card(.4, .07), xt = card(1.2, .07), yt = card(.9, .07);
+  xl.position.set(X(0) + .17, Y(0) - .08, 0); xr.position.set(X(1) - .17, Y(0) - .08, 0); xt.position.set(0, Y(0) - .17, 0); yt.position.set(X(0) + .42, Y(1) + .1, 0);
+  g.add(xl, xr, xt, yt);
+  const curves = []; const cols = [GOLD, BLUE2, WARM, WHITE];
+  for (let i = 0; i < nc; i++) { const c = makeCurve(cols[i % 4]); g.add(c); curves.push(c); }
+  g.userData = {ax, xl, xr, xt, yt, curves, ticks};
+  g.userData.axes = (l, r, title, ytitle) => { xl.userData.text(l, '#e9e2d2', 'RM', .62, null, 'left'); xr.userData.text(r, '#e9e2d2', 'RM', .62, null, 'right');
+    xt.userData.text(title, '#9aa8d8', 'RM', .6); yt.userData.text(ytitle, '#deb25c', 'RM', .62, null, 'left'); };
+  return g;
+}
+const main = makeChart(4);
+// the walker: "YOU", a light that draws the curve
+const walker = new THREE.Group(); { const s = glowSprite(GOLD, .32, .9); const core = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 16), basic(WARM, 2.4)); walker.add(s, core); }
+const youTag = card(.3, .1, 512, 1.0); youTag.userData.text('YOU', '#ffffff', 'RB', .74, '#e8432a');
+const walker2 = new THREE.Group(); { const s = glowSprite(BLUE2, .28, .8); const core = new THREE.Mesh(new THREE.SphereGeometry(.02, 16, 16), basic(BLUE2, 2.2)); walker2.add(s, core); }
+
+// pool of tiles
+const tiles = []; for (let i = 0; i < 6; i++) tiles.push(card(.9, .14, 512, 1.1));
+const big = card(.9, .3); const big2 = card(.9, .3);
+const vlines = []; for (let i = 0; i < 4; i++) vlines.push(threadLine(new THREE.Color(0x9aa8d8), 1.2));
+const brk = threadLine(GOLD, 2.0);
+const minis = [0, 1, 2, 3].map(() => makeChart(1));
+const miniLab = ['HAPPINESS', 'MONEY', 'HEALTH', 'COMMUTE'].map(w => { const c = card(1.1, .16); c.userData.text(w, '#deb25c', 'RB', .75); return c; });
+function bar(col, w = .34) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1, .06), basic(col, 1.2)); m.geometry.translate(0, .5, 0); return m; }
+const bars = [bar(BLUE2), bar(GOLD), bar(new THREE.Color(0xe8432a)), bar(new THREE.Color(0x6a7088))];
+
+// ---------- the landscape: contour lines, a city of light (left/back), a village (right/front), the commute path ----------
+const land = new THREE.Group();
+{ // contour lines (Höhenlinien) on the ground
+  for (let i = 0; i < 14; i++) { const pts = []; const r0 = .25 + i * .2;
+    for (let j = 0; j <= 160; j++) { const a = j / 160 * Math.PI * 2; const r = r0 * (1 + .12 * Math.sin(3 * a + i * .7) + .06 * Math.sin(5 * a - i)); pts.push(V(.2 + Math.cos(a) * r * 1.2, 0, .15 + Math.sin(a) * r)); }
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: new THREE.Color(0x3a4466), transparent: true, opacity: .55})); land.add(l); }
+}
+const city = new THREE.Group(); const towers = [];
+for (let i = 0; i < 42; i++) { const h = Math.sin(i * 91.7) * 43758.5; const f = h - Math.floor(h); const g = Math.sin(i * 12.3) * 9301.7; const f2 = g - Math.floor(g);
+  const x = -.62 + (i % 7) * .13 + (f2 - .5) * .04, z = -1.35 + Math.floor(i / 7) * .12 + (f - .5) * .04;
+  const d = Math.hypot(x + .23, z + 1.05); const ht = .08 + .5 * Math.max(0, 1 - d / .55) * (.5 + f);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.1, 1, .1), new THREE.MeshStandardMaterial({color: 0x141a2e, emissive: new THREE.Color(0xdeb25c), emissiveIntensity: .08 + .2 * f2, roughness: .6}));
+  m.geometry.translate(0, .5, 0); m.position.set(x, 0, z); m.scale.y = ht; m.userData.base = m.material.emissiveIntensity; city.add(m); towers.push(m); }
+const village = new THREE.Group(); const houses = [];
+[[.1, .55], [.35, .45], [.5, .75], [.17, .9], [.65, .6], [.55, 1.0]].forEach(([x, z], i) => { const hs = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.11, .08, .09), new THREE.MeshStandardMaterial({color: 0x2a2f45, emissive: new THREE.Color(0xffe6c4), emissiveIntensity: .35}));
+  b.position.y = .04; const r = new THREE.Mesh(new THREE.ConeGeometry(.09, .07, 4), new THREE.MeshStandardMaterial({color: 0x3a2f2a, emissive: new THREE.Color(0xdeb25c), emissiveIntensity: .2}));
+  r.position.y = .115; r.rotation.y = Math.PI / 4; hs.add(b, r); hs.position.set(x, 0, z); hs.rotation.y = i * .5; village.add(hs); houses.push(hs); });
+for (let i = 0; i < 16; i++) { const h = Math.sin(i * 33.3) * 4375.5; const f = h - Math.floor(h); const tr = new THREE.Mesh(new THREE.ConeGeometry(.035, .14, 6), new THREE.MeshStandardMaterial({color: 0x1c3a2a, emissive: new THREE.Color(0x3fa070), emissiveIntensity: .35}));
+  tr.position.set(-.05 + f * .8, .07, .35 + ((i * .37) % 1) * .85); village.add(tr); }
+land.add(city, village);
+// the commute path (village → city)
+const pathPts = []; for (let i = 0; i <= 120; i++) { const s = i / 120; pathPts.push(V(lerp(.3, -.22, s) + .22 * Math.sin(s * Math.PI), .01, lerp(.72, -.85, s))); }
+const pathCurve = new THREE.CatmullRomCurve3(pathPts);
+const pathLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pathCurve.getPoints(200)), new THREE.LineDashedMaterial({color: 0x9aa8d8, dashSize: .03, gapSize: .025, transparent: true}));
+pathLine.computeLineDistances(); land.add(pathLine);
+// the happiness ribbon above the path (height = happiness)
+const ribbon = makeCurve(WARM, 3.6, 900, .008); land.add(ribbon);
+function setRibbon(fn, grow, alpha = 1) { const pos = ribbon.geometry.attributes.position; const n = pos.count;
+  for (let i = 0; i < n; i++) { const s = i / (n - 1); const p = pathCurve.getPoint(s); pos.setXYZ(i, p.x, .25 + .5 * fn(s), p.z); }
+  pos.needsUpdate = true; ribbon.material.uniforms.uGrow.value = grow * 1.06; ribbon.material.uniforms.uAlpha.value = alpha; ribbon.visible = true;
+  const g = clamp(grow); const p = pathCurve.getPoint(g); return [V(p.x, .25 + .5 * fn(g), p.z), V(p.x, .02, p.z)]; }
+// dots for noise (1 in 4 vs 1 in 10)
+const dots = []; for (let i = 0; i < 14; i++) { const d = new THREE.Group(); const s = glowSprite(WARM, .2, .9); const c = new THREE.Mesh(new THREE.SphereGeometry(.03, 12, 12), new THREE.MeshBasicMaterial({color: WARM.clone(), toneMapped: false})); d.add(s, c); d.userData = {s, c}; dots.push(d); }
+const stampT = card(.95, .2); stampT.userData.text('MYTH', '#ffffff', 'RB', .7, '#e8432a');
+
+const world = set('world', floor, main, ...minis, ...miniLab, ...bars, land, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk, ...dots, stampT);
+const PROPS = [main, ...minis, ...miniLab, ...bars, land, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk, ...dots, stampT];
+// ---------- bloom ----------
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+
+// =====================================================================================================================
+// CURVES (schematic shapes after the published findings)
+// =====================================================================================================================
+const HAP = s => .62 + .08 * Math.sin(s * 3) - .38 * ease(clamp((s - .55) / .4));      // hook: happiness bends down as you enter the city
+const HAP0 = s => .62 + .08 * Math.sin(s * 3) + .12 * ease(clamp((s - .55) / .4));     // the expected curve: up in the city
+const GAP = u => .78 - .62 * ease(u) - .1 * Math.max(0, u - .8) * 4;                     // city minus rural happiness, poor → rich countries
+// TIMELINE
+// =====================================================================================================================
+const SH = C.SHOTS; const shotAt = t => { let i = 0; SH.forEach((s, j) => { if (t >= s[1]) i = j; }); return [SH[i][0], SH[i][1], i + 1 < SH.length ? SH[i + 1][1] : C.TOTAL]; };
+function look(p, at, up = V(0, 1, 0)) { cam.up.copy(up); cam.position.copy(p); cam.lookAt(at); }
+const hide = (...o) => o.forEach(x => x.visible = false), show = (...o) => o.forEach(x => x.visible = true);
+const OV = V(0, 1.62, 0);
+function overview(k, d0 = 4.15, d1 = 3.85, dx = 0) { look(V(dx, 1.62, lerp(d0, d1, ease(k))), OV); }
+function tileAt(i, txt, x, y, a = 1, col = '#e9e2d2', font = 'RB', bg = 'rgba(10,14,26,.85)', w = .9) { const c = tiles[i]; show(c); c.userData.text(txt, col, font, .6, bg);
+  c.scale.set(w / .9 * Math.max(.01, a), Math.max(.01, a), 1); c.position.set(x, y, .05); return c; }
+function vline(i, u, v0, v1, k = 1) { const l = vlines[i]; show(l); setThread(l, V(X(u), Y(v0), 0), V(X(u), Y(v1), 0), k, 0); }
+function walk(p, tag = true, s = 1) { show(walker); walker.position.copy(p).add(main.position); walker.scale.setScalar(s); if (tag) { show(youTag); youTag.position.copy(walker.position).add(V(0, .13, .02)); } }
+
+window.renderAt = function (t) {
+  const [name, t0, t1] = shotAt(t); const k = prog(t, t0, t1);
+  world.visible = true; hide(...PROPS); show(floor, main); ALLPTS.forEach(p => p.material.uniforms.uTime.value = t);
+  main.position.set(0, 0, 0); main.scale.setScalar(1); main.userData.curves.forEach(c => c.visible = false); main.userData.ax.visible = true;
+  rim.intensity = 6; rim.position.set(0, 2.6, 1.5); scene.fog.density = .03; bloom.strength = .55; const bill = [];
+  const [c0, c1, c2, c3] = main.userData.curves; const A = main.userData.axes;
+
+  land.position.set(0, .006, 0); ribbon.visible = false; towers.forEach(m => m.material.emissiveIntensity = m.userData.base);
+  function landLook(k0, p0, a0, p1, a1) { const kk = ease(k0); look(vl(p0, p1, kk), vl(a0, a1, kk)); }
+  const LV = [V(.15, 2.35, 2.55), V(.05, .1, -.25)];
+  const placeTag = () => { tileAt(4, 'CITY', -.55, 1.18, 1, '#deb25c', 'RB', 'rgba(10,14,26,.85)', .3); tileAt(5, 'COUNTRYSIDE', .9, .38, 1, '#9fe0b8', 'RB', 'rgba(10,14,26,.85)', .55); };
+  const tl = (i, txt, p, a, bg = 'rgba(10,14,26,.85)', w = .9, col = '#ffffff') => { const c = tileAt(i, txt, p.x, p.y, a, col, 'RB', bg, w); c.position.z = p.z; bill.push(c); return c; };
+
+  switch (name) {
+    // ------------------------------------------------------------- COLD: you move to the city – your curve bends down
+    case 'move': case 'bend': { hide(main); show(land); const gr = .08 + .92 * ease(prog(t, 0, C.E_COLD - .3));
+      if (t > C.BETTER) setRibbon(HAP0, gr, .35 * ease(prog(t, C.BETTER, C.BETTER + .4)));
+      const [h, gnd] = setRibbon(HAP, gr); walk(h, false, .7); show(walker2); walker2.position.copy(gnd); walker2.scale.setScalar(.6);
+      const kc = ease(prog(t, 0, C.E_COLD)); look(vl(V(.35, 1.55, 1.95), V(.02, 2.75, 2.75), kc), vl(V(.25, .2, .25), V(0, .08, -.28), kc)); break; }
+    // ------------------------------------------------------------- STAKES: but the city pays more
+    case 'pay': case 'whynot': { hide(main); show(land); const [h] = setRibbon(HAP, 1, .8); walk(h, false);
+      towers.forEach((m, i) => m.material.emissiveIntensity = m.userData.base + .25 * ease(prog(t, C.PAYS - .3 + i * .01, C.PAYS + .3 + i * .01)));
+      tl(0, 'CITY: HIGHER INCOMES', V(-.25, .85, -1.0), ease(prog(t, C.INCOMES - .4, C.INCOMES)), 'rgba(222,140,40,.92)', .75);
+      if (name === 'whynot') tl(1, 'WHY NOT HAPPIER?', V(-.2, .95, -.45), ease(prog(t, C.WHYS - .2, C.WHYS + .2)), 'rgba(232,67,42,.9)', .95);
+      landLook(prog(t, C.S_STAKES, C.E_STAKES), V(.02, 2.75, 2.75), V(0, .08, -.28), V(-.1, 2.2, 1.9), V(-.2, .2, -.75)); break; }
+    // ------------------------------------------------------------- QUESTION: four curves
+    case 'four': case 'four2': { hide(main); const on = [C.HAPPYW, C.MONEYW, C.HEALTHW, C.HOURW];
+      const fns = [u => .55 - .25 * u, u => .35 + .4 * u, u => .5 + .05 * Math.sin(u * 5), u => .7 - .5 * u];
+      minis.forEach((g, i) => { const a = Math.max(.65 * ease(prog(t, t0 + i * .1, t0 + .4 + i * .1)), ease(prog(t, on[i] - .4, on[i]))); if (a <= 0) return; show(g); const px = i % 2 ? .43 : -.43, py = i < 2 ? .62 : -.28;
+        g.position.set(px, py, 0); g.scale.setScalar(.52 * (.85 + .15 * a)); g.userData.axes('', '', '', '');
+        g.userData.curves[0].userData.set(fns[i], .25 + .75 * ease(prog(t, on[i], on[i] + 1.6)), false, a);
+        const lb = miniLab[i]; show(lb); lb.position.set(px, py + 1.72 * .52 + .03, .02); lb.scale.setScalar(.42 * a); });
+      look(V(0, 1.55, 4.0 - .3 * ease(prog(t, C.S_QUESTION, C.E_QUESTION))), V(0, 1.5, 0)); break; }
+    // ------------------------------------------------------------- HAPPY: the city advantage shrinks in rich countries
+    case 'happy': case 'happyrich': case 'happyend': { A('POORER COUNTRIES', 'RICHER', '~150 COUNTRIES · SCHEMATIC', 'CITY MINUS COUNTRYSIDE');
+      const gr = .05 + .95 * ease(prog(t, C.USUALLY - .5, C.NEGATIVE + .4)); walk(c0.userData.set(GAP, gr));
+      show(brk); setThread(brk, V(X(0), Y(.3), .01), V(X(1), Y(.3), .01), 1, 0); tileAt(0, 'NO DIFFERENCE', X(.16), Y(.3) - .06, 1, '#8a96c0', 'RM', null, .55);
+      tileAt(1, 'CITY HAPPIER', X(.25), Y(.95), ease(prog(t, C.USUALLY - .3, C.USUALLY + .2)), '#ffffff', 'RB', 'rgba(222,140,40,.92)', .55);
+      if (name !== 'happy') tileAt(2, 'RICHEST: IT FADES', X(.62), Y(.62), ease(prog(t, C.RICH - .2, C.RICH + .3)), '#ffffff', 'RB', 'rgba(232,67,42,.9)', .9);
+      overview(k, 3.95, 3.8); break; }
+    // ------------------------------------------------------------- MONEY: rural households happier with their finances (NW Europe)
+    case 'map_eu': case 'money': case 'rent': { hide(main); const kb = ease(prog(t, C.SATIS - .5, C.SATIS + .6));
+      show(bars[0], bars[1]); bars[0].position.set(-.3, 1.0, 0); bars[1].position.set(.3, 1.0, 0); bars[0].scale.y = .02 + .8 * kb; bars[1].scale.y = .02 + 1.0 * kb;
+      tileAt(0, 'CITY', -.3, .9, 1, '#9aa8d8', 'RB', null, .3); tileAt(1, 'RURAL', .3, .9, 1, '#deb25c', 'RB', null, .35);
+      tileAt(2, 'SATISFIED WITH FINANCES', 0, 2.25, 1, '#e9e2d2', 'RM', null, .95); tileAt(3, 'NW EUROPE · SCHEMATIC', 0, 2.12, 1, '#8a96c0', 'RM', null, .6);
+      if (name === 'rent') { const kr = ease(prog(t, C.HOUSING - .3, C.HOUSING + .4)); show(bars[2]); bars[2].position.set(-.3, 1.0 + .8 * kb * (1 - .35 * kr), .04); bars[2].scale.y = .02 + .28 * kr;
+        tileAt(4, 'HOUSING COSTS', -.3, 1.0 + .8 * kb + .1, kr, '#ffffff', 'RB', 'rgba(232,67,42,.9)', .6); bars[0].scale.y = .02 + .8 * kb; }
+      look(V(0, 1.55, 3.3 - .2 * k), V(0, 1.55, 0)); break; }
+    // ------------------------------------------------------------- COMMUTE: 1 hour each way ≈ 40 % more pay needed (key)
+    case 'hk1': case 'hk2': { hide(main); show(land); const kt = (t * .3 + .15) % 1; const pp = pathCurve.getPoint(.15 + .7 * (.5 - .5 * Math.cos(kt * Math.PI * 2)));
+      walk(V(pp.x, .05, pp.z), false); tl(0, '1 HOUR EACH WAY', V(.15, .6, .1), ease(prog(t, C.BETTER - .3, C.BETTER + .2)) * (1 - ease(prog(t, C.CURVE - .5, C.CURVE - .2))), 'rgba(10,14,26,.85)', .7);
+      tl(1, 'CITY', V(-.25, .75, -1.05), 1, 'rgba(10,14,26,.85)', .3, '#deb25c'); tl(2, 'HOME', V(.35, .3, 1.05), 1, 'rgba(10,14,26,.85)', .3, '#9fe0b8');
+      if (name === 'hk2') tl(3, '+40% PAY TO BREAK EVEN', V(.05, .95, -.2), ease(prog(t, C.CURVE - .3, C.CURVE + .2)), 'rgba(222,140,40,.92)', 1.05);
+      landLook(prog(t, 0, C.E_COLD), V(.2, 1.9, 1.9), V(.05, .1, .1), V(.02, 2.75, 2.75), V(0, .08, -.28)); break; }
+    case 'commute': case 'pay40': { hide(main); show(land); const kt = (t * .25) % 1; const pp = pathCurve.getPoint(.15 + .7 * (.5 - .5 * Math.cos(kt * Math.PI * 2)));
+      walk(V(pp.x, .05, pp.z), true); tl(0, '1 HOUR EACH WAY', V(.15, .6, .1), ease(prog(t, C.HOUR - .3, C.HOUR + .2)), 'rgba(10,14,26,.85)', .7);
+      tl(1, 'CITY', V(-.25, .75, -1.05), 1, 'rgba(10,14,26,.85)', .3, '#deb25c'); tl(2, 'HOME', V(.35, .3, 1.05), 1, 'rgba(10,14,26,.85)', .3, '#9fe0b8');
+      if (t > C.FORTY - .4) tl(3, '+40% PAY TO BREAK EVEN', V(.05, .95, -.2), ease(prog(t, C.FORTY - .3, C.FORTY + .2)), 'rgba(222,140,40,.92)', 1.05);
+      landLook(prog(t, C.S_COMMUTE, C.E_COMMUTE), V(.1, 2.5, 2.5), V(0, .08, -.2), V(.02, 2.75, 2.75), V(0, .08, -.28)); break; }
+    // ------------------------------------------------------------- PARADOX: the longer trip, lower well-being
+    case 'paradox': case 'paradox2': { hide(main); show(land); const gr = ease(prog(t, C.S_PARADOX, C.ANYWAY + .4));
+      const [h] = setRibbon(s => .6 - .35 * s, gr); walk(h, true);
+      tl(0, 'THE COMMUTING PARADOX', V(.05, 1.0, -.3), ease(prog(t, C.PARADOXW - .3, C.PARADOXW + .2)), 'rgba(10,14,26,.85)', 1.0);
+      tl(1, 'LONGER TRIP = LOWER WELL-BEING', V(.05, .7, .1), ease(prog(t, C.ANYWAY - .6, C.ANYWAY - .1)), 'rgba(232,67,42,.9)', 1.1);
+      landLook(k, V(.02, 2.75, 2.75), V(0, .08, -.28), V(.05, 2.5, 2.4), V(0, .1, -.2)); break; }
+    // ------------------------------------------------------------- NOISE: 1 in 4 vs 1 in 10
+    case 'noise': case 'noise2': { hide(main); const kc = ease(prog(t, C.FOUR - .3, C.FOUR + .3)), kr = ease(prog(t, C.TEN - .3, C.TEN + .3));
+      dots.forEach((d, i) => { show(d); const row = i < 4 ? 0 : 1; const j = row ? i - 4 : i; const n = row ? 10 : 4;
+        d.position.set((j - (n - 1) / 2) * (row ? .11 : .24), row ? 1.35 : 2.05, 0); const red = (row === 0 && j === 0 && kc > .5) || (row === 1 && j === 0 && kr > .5);
+        const col = red ? new THREE.Color(0xe8432a) : WARM; d.userData.s.material.color.copy(col); d.userData.c.material.color.copy(col);
+        const a = Math.max(.45 * ease(prog(t, t0, t0 + .4)), row ? kr : kc); d.scale.setScalar(Math.max(.01, a) * (red ? 1.3 + .2 * Math.sin(t * 8) : 1)); });
+      tileAt(0, 'CITY: 1 IN 4', 0, 2.3, kc, '#ffffff', 'RB', 'rgba(10,14,26,.85)', .55); tileAt(1, 'RURAL: 1 IN 10', 0, 1.6, kr, '#ffffff', 'RB', 'rgba(10,14,26,.85)', .6);
+      tileAt(2, 'SUFFER FROM NOISE · EU', 0, 2.55, 1, '#e9e2d2', 'RM', null, .8);
+      look(V(0, 1.85, 3.5 - .2 * k), V(0, 1.85, 0)); break; }
+    // ------------------------------------------------------------- HEALTH: NW Europe rural ≈ or higher; east rural lower
+    case 'health': case 'health2': case 'east': { hide(main); const kw = ease(prog(t, C.S_HEALTH + .3, C.HIGHER + .3)), ke = ease(prog(t, C.EAST - .3, C.LAG + .3));
+      show(bars[0], bars[1]); bars[0].position.set(-.45, 1.0, 0); bars[1].position.set(-.15, 1.0, 0); bars[0].scale.y = .02 + .95 * kw; bars[1].scale.y = .02 + 1.0 * kw;
+      tileAt(0, 'NORTH-WEST', -.3, 2.2, 1, '#e9e2d2', 'RB', null, .5); tileAt(1, 'CITY', -.45, .9, 1, '#9aa8d8', 'RM', null, .25); tileAt(2, 'RURAL', -.15, .9, 1, '#deb25c', 'RM', null, .28);
+      if (ke > 0) { show(bars[3], bars[2]); bars[3].position.set(.17, 1.0, 0); bars[2].position.set(.47, 1.0, 0); bars[3].scale.y = .02 + .85 * ke; bars[2].scale.y = .02 + .7 * ke;
+        tileAt(3, 'EAST', .32, 2.2, ke, '#e9e2d2', 'RB', null, .3); tileAt(4, 'CITY', .17, .9, ke, '#9aa8d8', 'RM', null, .25); tileAt(5, 'RURAL', .47, .9, ke, '#ff8a70', 'RM', null, .28); }
+      look(V(0, 1.6, 3.4 - .2 * k), V(0, 1.6, 0)); break; }
+    // ------------------------------------------------------------- MYTH: the lonely city? 89 vs 87 %
+    case 'myth': case 'myth1': case 'myth2': { hide(main); const kb = ease(prog(t, C.N89 - .5, C.N87 + .4));
+      show(bars[0], bars[1]); bars[0].position.set(-.3, 1.0, 0); bars[1].position.set(.3, 1.0, 0); bars[0].scale.y = .02 + .89 * kb; bars[1].scale.y = .02 + .87 * kb;
+      tileAt(0, 'LONELY CITY?', 0, 2.35, ease(prog(t, C.LONELYC - .3, C.LONELYC + .2)), '#ffffff', 'RB', 'rgba(10,14,26,.85)', .65);
+      tileAt(1, 'HAVE SOMEONE TO COUNT ON · RICH COUNTRIES', 0, 2.17, kb, '#e9e2d2', 'RM', null, 1.1);
+      tileAt(2, '89%', -.3, 1.0 + .89 * kb + .08, kb, '#9aa8d8', 'RB', null, .3); tileAt(3, '87%', .3, 1.0 + .87 * kb + .08, kb, '#deb25c', 'RB', null, .3);
+      tileAt(4, 'CITY', -.3, .9, 1, '#9aa8d8', 'RM', null, .25); tileAt(5, 'RURAL', .3, .9, 1, '#deb25c', 'RM', null, .28);
+      if (name === 'myth2') { show(stampT); const km = ease(prog(t, C.N87 - .1, C.N87 + .3)); stampT.position.set(.15, 2.5, .1); stampT.scale.setScalar(.01 + .55 * km * (1.25 - .25 * km)); stampT.rotation.z = -.12; }
+      look(V(0, 1.65, 3.3 - .2 * k), V(0, 1.65, 0)); break; }
+    // ------------------------------------------------------------- WHY: paycheck vanishes; your hours bend the curve
+    case 'why': case 'vanish': case 'hours': { hide(main); show(land); const gr = ease(prog(t, C.S_WHY, C.HOURS + .5));
+      const [h, gnd] = setRibbon(s => .45 + .12 * Math.sin(s * 7) + .1 * s, .03 + .97 * gr); walk(h, true);
+      if (name !== 'why') { tl(0, 'RENT', V(-.5, .45, -.6), ease(prog(t, C.RENTW - .2, C.RENTW + .2)), 'rgba(232,67,42,.9)', .3); tl(1, 'THE TRAIN', V(.35, .55, .2), ease(prog(t, C.TRAIN - .2, C.TRAIN + .2)), 'rgba(232,67,42,.9)', .5); }
+      if (name === 'hours') tl(2, 'YOUR HOURS', V(h.x + .3, h.y + .05, h.z), ease(prog(t, C.HOURS - .2, C.HOURS + .3)), 'rgba(222,140,40,.92)', .55);
+      const kp = ease(prog(t, C.HOURS - .6, C.TOTAL)); look(vl(V(.05, 2.5, 2.45), V(.02, 3.0, 3.05), kp), vl(V(0, .1, -.2), V(0, .05, -.28), kp)); break; }
+  }
+  bill.forEach(o => o.quaternion.copy(cam.quaternion));
+  composer.render();
+};
+window.renderAt(0.5); window.isReady = true;
+</script></body></html>

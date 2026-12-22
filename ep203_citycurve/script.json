@@ -1,0 +1,139 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "curve",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Commute an hour each way, and you'd need about forty percent more pay to feel as satisfied. That's compared with someone who doesn't commute."
+  },
+  {
+   "id": "stakes",
+   "text": "But wait, the city does pay more: city households earn more in almost every EU country. So why doesn't your happiness curve follow your paycheck?"
+  },
+  {
+   "id": "question",
+   "text": "Let's draw both curves, city and countryside: happiness, money, health. And the hour that quietly eats it."
+  },
+  {
+   "id": "happy",
+   "text": "Across about one hundred fifty countries, city people were usually happier. The poorer the country, the bigger that city advantage. In the richest ones, it fades, and sometimes flips."
+  },
+  {
+   "id": "money",
+   "text": "Money next. In north-western Europe, more rural households than city households said they were satisfied with their finances. High housing costs in cities may be why."
+  },
+  {
+   "id": "commute",
+   "text": "Back to that forty percent. Two Swiss economists found it in German panel data: people with longer commutes reported systematically lower life satisfaction.",
+   "key": true
+  },
+  {
+   "id": "paradox",
+   "text": "They called it the commuting paradox. People take the longer trip for a bigger home or salary, and the extra doesn't make up for it."
+  },
+  {
+   "id": "noise",
+   "text": "The city also sounds different. About one in four city dwellers in the EU said they suffered from noise. In rural areas, about one in ten."
+  },
+  {
+   "id": "health",
+   "text": "Health? In north-western Europe, life expectancy in rural regions is about the same as in cities, or higher. In the east, rural areas lag behind."
+  },
+  {
+   "id": "myth",
+   "text": "And the lonely city? In rich countries, city and village people were almost equally likely to say they had someone to count on: eighty-nine versus eighty-seven percent."
+  },
+  {
+   "id": "why",
+   "text": "So the city curve isn't a straight line up. A bigger paycheck can vanish into rent and the train. Your curve may bend more with how you spend your hours than with where you earn your money."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Burger, Morrison, Hendriks & Hoogerbrugge, 'Urban-Rural Happiness Differentials Across the World', World Happiness Report 2020, ch. 4 (Gallup World Poll, ~150 countries): city dwellers usually happier; the urban happiness advantage evaporates and sometimes turns negative in high-income countries (WHR press release, De Neve).",
+  "European Commission, 8th Cohesion Report (2022): household incomes higher in cities than in rural areas in almost all Member States; in the north-western EU more rural households are satisfied with their financial situation, possibly due to high housing costs in cities; rural life expectancy in the north-western EU much the same or higher than urban, particularly low in eastern rural regions.",
+  "Stutzer & Frey, 'Stress that Doesn't Pay: The Commuting Paradox', Scandinavian Journal of Economics 110(2) (2008), German SOEP: longer commutes → systematically lower subjective well-being; a one-hour one-way commuter would need ~40 % more income to be as satisfied as a non-commuter (authors, via press).",
+  "Eurostat, Urban-rural Europe – quality of life (2020 data): suffering from noise 23.9 % in cities, 16.3 % towns/suburbs, 10.5 % rural areas.",
+  "Dijkstra & Papadimitriou, WHR 2020 annex (degree of urbanisation): high-income countries: can count on family or friends 87 % rural vs 89 % cities.",
+  "All curves and the landscape on screen are schematic illustrations, not plotted study data. Averages, not destinies; correlational."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "1 h one way → ~40 % more pay to be as satisfied",
+   "src": "The American Prospect (Frey & Stutzer)",
+   "url": "https://prospect.org/article/commuting-paradox./",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "stakes",
+   "say": "incomes higher in cities in almost all member states",
+   "src": "8th Cohesion Report (eu.dk)",
+   "url": "https://eu.dk/samling/20221/kommissionsforslag/KOM(2022)0034/forslag/1852974/2524155.pdf",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "happy",
+   "say": "150 countries; urban advantage evaporates/turns negative in high-income countries",
+   "src": "WHR 2020 press release",
+   "url": "https://worldhappiness.report/blog/its-a-three-peat-finland-keeps-top-spot-as-happiest-country-in-world/",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "money",
+   "say": "NW EU: more rural households satisfied with finances; housing costs",
+   "src": "Council doc ST-5989-2022 (Cohesion Report)",
+   "url": "https://data.consilium.europa.eu/doc/document/ST-5989-2022-ADD-12/en/pdf",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "commute",
+   "say": "longer commuting → systematically lower SWB (SOEP)",
+   "src": "Stutzer & Frey 2008 (PDF)",
+   "url": "https://is.muni.cz/el/econ/podzim2022/MPE_TREN/um/text_papers/3B_2008_Commuting_Frey.pdf",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "paradox",
+   "say": "rewards don't fully compensate for longer commutes",
+   "src": "Stutzer & Frey via faircompanies/HuffPost",
+   "url": "https://lists.umanitoba.ca/hyperkitty/list/at-network@lists.umanitoba.ca/thread/Z6LWOXOVKBMNRNZBWULYNEDHWKI44PPH/",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "noise",
+   "say": "noise 23.9 % cities vs 10.5 % rural (2020)",
+   "src": "Eurostat Statistics Explained",
+   "url": "https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/112344.pdf",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "health",
+   "say": "NW EU rural life expectancy same or higher; eastern rural low",
+   "src": "Council doc ST-5989-2022 (Cohesion Report)",
+   "url": "https://data.consilium.europa.eu/doc/document/ST-5989-2022-ADD-12/en/pdf",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "myth",
+   "say": "count on family/friends 87 % rural vs 89 % cities (high-income)",
+   "src": "WHR 2020 annex",
+   "url": "https://worldhappiness.report/ed/2020/annex-using-a-new-global-urban-rural-definition-called-the-degree-of-urbanisation-to-assess-happiness/",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "why",
+   "say": "recap: income vs housing/commute",
+   "src": "Cohesion Report; Stutzer & Frey",
+   "url": "https://prospect.org/article/commuting-paradox./",
+   "accessed": "2026-12-21"
+  }
+ ]
+}
