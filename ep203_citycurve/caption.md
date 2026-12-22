@@ -1,7 +1,5 @@
 Commute an hour each way, and you'd need about 40% more pay to feel as satisfied with life as someone who doesn't commute. 🚆
 
-The city pays more. But in rich countries, the city's happiness advantage fades, and sometimes flips.
-
 City households earn more in almost every EU country. But across about 150 countries, the city happiness advantage shrinks in rich countries, and sometimes turns negative (World Happiness Report 2020).
 
 Money: in north-western Europe, more rural households than city households said they were satisfied with their finances. High city housing costs may be why.
