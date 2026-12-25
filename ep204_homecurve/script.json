@@ -1,0 +1,130 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "keys",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Your happiness rises before you even get the keys to your new home. A few years later, it's back where it started."
+  },
+  {
+   "id": "stakes",
+   "text": "But one curve doesn't come down. And one number decides whether buying pays off for you: your loan."
+  },
+  {
+   "id": "question",
+   "text": "So why does almost everyone still dream of buying? Let's draw three curves: your life, your home, and your money."
+  },
+  {
+   "id": "germany",
+   "text": "First, the odd one out. Germany is the only EU country where more people rent than own: about fifty-three percent are tenants."
+  },
+  {
+   "id": "happy",
+   "text": "A German study that followed households for years found life satisfaction climbing before the purchase, then adapting back. Long term, no significant gain."
+  },
+  {
+   "id": "home",
+   "text": "But one curve stayed up: how satisfied people were with the home itself. Another study found that barely faded, even after five years."
+  },
+  {
+   "id": "loan",
+   "text": "The catch is the loan. Owners with a mortgage were less satisfied with life than owners who bought without debt. Debt-free buyers showed no rise and fall at all."
+  },
+  {
+   "id": "money",
+   "text": "Money tells a louder story. In Germany, the median renter household had about eighteen thousand euros in net wealth. Owners with a mortgage: about three hundred eighty thousand.",
+   "key": true
+  },
+  {
+   "id": "caveat",
+   "text": "Careful, though. People who buy were often richer to begin with, so the home isn't the only reason for that gap."
+  },
+  {
+   "id": "predict",
+   "text": "And buyers guess wrong. Asked how satisfied they'd be in five years, people who moved to buy overestimated the gain, especially those chasing status."
+  },
+  {
+   "id": "status",
+   "text": "In British data, owners felt better when the people around them valued owning, and renters felt worse. Part of the dream is about the neighbours."
+  },
+  {
+   "id": "why",
+   "text": "So buying may not lift your whole curve. It can lift how you feel about your home, and your wealth. But your life may depend more on the loan you carry than on the keys you hold."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "Eurostat, Housing in Europe (2024/2025): home-ownership rate EU 68 %; Germany 47 %, the only EU country where renting is more common (53 % tenants).",
+  "Will & Renz, 'In Debt but Still Happy? – Examining the Relationship Between Homeownership and Life Satisfaction', SOEPpapers 1164 (2022), German SOEP: owning raises housing satisfaction; no significant long-term effect on life satisfaction; anticipation before and adaptation shortly after the purchase; a real-estate loan lowers owners' life satisfaction; debt-free buyers show no anticipation or adaptation effects.",
+  "Clark & Diaz-Serrano, 'The Long-run Effects of Housing on Well-Being' (SOEP): housing satisfaction shows very little adaptation even after five years.",
+  "Deutsche Bundesbank, PHF 2023 (Monthly Report April 2025; reported by heidelberg24/dpa): median net wealth renters €18,300; owners with mortgage €379,900; owners with paid-off property €450,200. Correlational.",
+  "Odermatt & Stutzer (Journal of Happiness Studies, 2022), SOEP: home buyers for whom buying is the main reason for moving systematically overestimate the long-term satisfaction gain; driven by extrinsically oriented life goals.",
+  "Foye, Clapham & Gabrieli, Urban Studies 55(6) (2018), British Household Panel: stronger home-ownership values among relevant others raise owners' and lower renters' subjective well-being.",
+  "Curves, the house and the sketch on screen are schematic illustrations, not plotted study data."
+ ],
+ "claims": [
+  {
+   "beat": "germany",
+   "say": "Germany only EU country renting more common, 53 % tenants",
+   "src": "Eurostat Housing in Europe",
+   "url": "https://ec.europa.eu/eurostat/web/interactive-publications/housing",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "happy",
+   "say": "anticipation then adaptation; no significant long-term effect",
+   "src": "Will & Renz 2022 (DIW SOEPpapers 1164)",
+   "url": "https://www.diw.de/de/diw_01.c.837453.de/publikationen/soeppapers/2022_1164/in_debt_but_still_happy______examining_the_relationship_between_homeownership_and_life_satisfaction.html",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "home",
+   "say": "housing satisfaction little adaptation after five years",
+   "src": "Clark & Diaz-Serrano (HAL WP)",
+   "url": "https://halshs.archives-ouvertes.fr/halshs-03230851v1/file/WP_202132_.pdf",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "loan",
+   "say": "real estate loan lowers life satisfaction; debt-free no anticipation/adaptation",
+   "src": "Will & Renz 2022 (RePEc)",
+   "url": "https://econpapers.repec.org/RePEc:diw:diwsop:diw_sp1164",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "money",
+   "say": "median net wealth renters 18,300 €, owners with mortgage 379,900 €",
+   "src": "heidelberg24 (Bundesbank PHF 2023)",
+   "url": "https://www.heidelberg24.de/politik-und-wirtschaft/vermoegen-in-deutschland-obere-zehn-prozent-besitzen-mehr-als-die-haelfte-zr-93889178.html",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "predict",
+   "say": "buyers overestimate long-term satisfaction gain; extrinsic goals",
+   "src": "Springer J Happiness Studies 2022",
+   "url": "https://rd.springer.com/article/10.1007/s10902-022-00571-w",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "status",
+   "say": "others' ownership values raise owners' / lower renters' SWB",
+   "src": "Foye et al. 2018 (UCL Discovery)",
+   "url": "https://discovery-pp.ucl.ac.uk/id/eprint/1553081",
+   "accessed": "2026-12-21"
+  },
+  {
+   "beat": "why",
+   "say": "recap: housing satisfaction up, life satisfaction adapts, loan lowers",
+   "src": "Will & Renz 2022",
+   "url": "https://econpapers.repec.org/RePEc:diw:diwsop:diw_sp1164",
+   "accessed": "2026-12-21"
+  }
+ ]
+}

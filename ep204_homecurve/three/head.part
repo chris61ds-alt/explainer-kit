@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- No. 204 "The home curve": fully animated three.js film (720x1280, upscaled to 1080x1920), rendered frame by
+     frame via renderAt(t). Everything is schematic: an invented house (sketch, then light), curves drawn after published findings (not plotted data),
+     simple bars. No brand logos. three.js: MIT (vendor/LICENSE-three.txt). -->
+<style>
+@font-face{font-family:RB;src:url(Roboto-Black.woff)}
+@font-face{font-family:RM;src:url(roboto-mono-latin-500.woff)}
+html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W = 720, H = 1280;
+const C = await (await fetch('cues.json')).json();
+await Promise.all([new FontFace('RB', 'url(Roboto-Black.woff)').load().then(f => document.fonts.add(f)),
+                   new FontFace('RM', 'url(roboto-mono-latin-500.woff)').load().then(f => document.fonts.add(f))]);
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060b); scene.fog = new THREE.FogExp2(0x05060b, .06);
+const cam = new THREE.PerspectiveCamera(42, W / H, .01, 200);
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0));
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const vl = (a, b, k) => a.clone().lerp(b, k);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GOLD = new THREE.Color(0xdeb25c), WARM = new THREE.Color(0xffe6c4), RED = new THREE.Color(0xe8432a), BLUE = new THREE.Color(0x7fa6ff);
+
+// ---------- glowing point clouds (soft round points, twinkle, alpha) ----------
+function pointsMat(color, size = 6, alpha = 1) {
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {uTime: {value: 0}, uSize: {value: size}, uAlpha: {value: alpha}, uColor: {value: color.clone()}, uGrow: {value: 1}, uBreath: {value: 0}},
+    vertexShader: `attribute float aRand; attribute float aGrow; attribute float aB; uniform float uTime,uSize,uGrow,uBreath; varying float vA;
+      void main(){ vec3 p=position; p.y+=aB*uBreath; p+=0.004*vec3(sin(uTime*1.7+aRand*40.),sin(uTime*1.3+aRand*30.),cos(uTime*1.1+aRand*20.));
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
+        float g=smoothstep(uGrow-.04,uGrow,aGrow); vA=(1.-g)*(.55+.45*sin(uTime*2.3+aRand*60.));
+        gl_PointSize=uSize*(.6+.8*aRand)*(1.-g)/max(.2,-mv.z)*4.2; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uAlpha; varying float vA;
+      void main(){ float d=length(gl_PointCoord-.5); if(d>.5)discard; float a=smoothstep(.5,0.,d); gl_FragColor=vec4(uColor*(.75+.6*a),a*vA*uAlpha*.8); }`});
+}
+function cloud(pts, color, size, alpha = 1, grow = null, breath = null) {
+  const g = new THREE.BufferGeometry(), r = [], gr = [], b = [];
+  pts.forEach((p, i) => { r.push(rnd()); gr.push(grow ? grow[i] : 0); b.push(breath ? breath[i] : 0); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(p => [p.x, p.y, p.z]), 3));
+  g.setAttribute('aRand', new THREE.Float32BufferAttribute(r, 1)); g.setAttribute('aGrow', new THREE.Float32BufferAttribute(gr, 1));
+  g.setAttribute('aB', new THREE.Float32BufferAttribute(b, 1));
+  return new THREE.Points(g, pointsMat(color, size, alpha));
+}
+const ALLPTS = []; function reg(o) { o.traverse(c => { if (c.isPoints) ALLPTS.push(c); }); return o; }
+function ellipsoidPts(n, c, r, shell = .85) {           // points in an ellipsoid shell (body parts)
+  const out = []; for (let i = 0; i < n; i++) { const u = V(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const s = shell + (1 - shell) * rnd();
+    out.push(V(c.x + u.x * r.x * s, c.y + u.y * r.y * s, c.z + u.z * r.z * s)); } return out;
+}
+function capsulePts(n, a, b, r, rr = r) {
+  const out = []; for (let i = 0; i < n; i++) { const k = rnd(); const c = vl(a, b, k); const ang = rnd() * Math.PI * 2, s = .85 + .15 * rnd();
+    out.push(V(c.x + Math.cos(ang) * r * s, c.y + Math.sin(ang) * rr * s, c.z)); } return out;
+}
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.ctx = x; t.userData.canvas = c; return t; }
+const glowTex = canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(.3, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+function glowSprite(color, s, a = 1) { const m = new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending});
+  const sp = new THREE.Sprite(m); sp.scale.setScalar(s); return sp; }
+const basic = (c, k = 1) => new THREE.MeshBasicMaterial({color: c.clone().multiplyScalar(k), toneMapped: false, transparent: true});
+
+// ---------- lights ----------
+scene.add(new THREE.AmbientLight(0x404a68, .5));
+const key = new THREE.DirectionalLight(0xffe2b8, 1.4); key.position.set(-2, 4, 2); scene.add(key);
+const rim = new THREE.PointLight(0xdeb25c, 6, 8, 1.6); scene.add(rim);
+const blueRim = new THREE.DirectionalLight(0x6f8cff, .9); blueRim.position.set(3, 1, -3); scene.add(blueRim);
+
+// ---------- dust in the air (always there, nothing ever stands still) ----------
+{ const p = []; for (let i = 0; i < 1800; i++) p.push(V((rnd() - .5) * 14, (rnd() - .5) * 8, (rnd() - .5) * 14)); scene.add(reg(cloud(p, new THREE.Color(0x8a96c0), 2.2, .45))); }
+
+// a word or "AD" as a glowing tile
+function tile(text, bg = '#e8432a', fg = '#ffffff', w = .5, h = .28, font = 'RB') {
+  const tex = canvasTex(512, Math.round(512 * h / w), (x, cw, ch) => { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, 40); x.fill();
+    x.fillStyle = fg; x.font = `${Math.round(ch * .62)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cw / 2, ch / 2 + ch * .04); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.35)}));
+  const g = new THREE.Group(); let gl = null; if (!bg.startsWith('rgba')) { gl = glowSprite(new THREE.Color(bg), w * 2.6, .45); gl.position.z = -.01; g.add(gl); } g.add(m); g.userData = {m, gl}; return g;
+}
+// ---- helpers shared with No. 198 ----
+const SETS = {};
+function set(name, ...objs) { const g = new THREE.Group(); objs.forEach(o => g.add(o)); g.visible = false; scene.add(g); SETS[name] = g; return g; }
+const PINK = new THREE.Color(0xff9a8a);
+function personPts(n = 1) {                     // a standing person of points, feet at y = 0, about 1.7 high
+  const p = [];
+  p.push(...ellipsoidPts(900 * n, V(0, 1.58, 0), V(.1, .12, .1)));
+  p.push(...ellipsoidPts(1500 * n, V(0, 1.15, 0), V(.19, .3, .11), .8));
+  p.push(...ellipsoidPts(700 * n, V(0, .84, 0), V(.16, .1, .1), .8));
+  for (const s of [-1, 1]) { p.push(...capsulePts(420 * n, V(.22 * s, 1.38, 0), V(.27 * s, .95, .04), .045));
+    p.push(...capsulePts(320 * n, V(.27 * s, .95, .04), V(.25 * s, .66, .1), .04));
+    p.push(...capsulePts(700 * n, V(.09 * s, .78, 0), V(.1 * s, .02, 0), .065)); }
+  return p; }
+function person(col) { const c = cloud(personPts(), col, 2.8, .95); return reg(c); }
+function numTile(w = .9, h = .42) { const tex = canvasTex(512, Math.round(512 * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(1.3, 1.3, 1.3)}));
+  m.userData.draw = (txt, col = '#deb25c', sub = '') => { const x = tex.userData.ctx, cw = 512, ch = tex.userData.canvas.height; x.clearRect(0, 0, cw, ch);
+    x.fillStyle = col; x.font = `${Math.round(ch * (sub ? .62 : .8))}px RB`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cw / 2, ch * (sub ? .42 : .52));
+    if (sub) { x.font = `${Math.round(ch * .18)}px RM`; x.fillStyle = '#e9e2d2'; x.fillText(sub, cw / 2, ch * .87); } tex.needsUpdate = true; };
+  return m; }
+function threadLine(col = GOLD, k = 1.8) { const l = new THREE.Line(new THREE.BufferGeometry(), basic(col, k)); return l; }
+function setThread(l, a, b, prog_ = 1, sag = .12, wob = 0, t = 0) { const pts = []; const n = 40, m = Math.max(1, Math.floor(n * prog_));
+  for (let i = 0; i <= m; i++) { const u = i / n; const p = vl(a, b, u); p.y -= Math.sin(Math.PI * u) * sag; p.y += Math.sin(u * 18 + t * 6) * wob; pts.push(p); }
+  l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(pts); }
+
