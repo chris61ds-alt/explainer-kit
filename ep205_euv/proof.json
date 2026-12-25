@@ -1,0 +1,13 @@
+{
+ "sources": [
+  "ASML, 'The hottest thing about ASML machines' (asml.com): molten tin droplets at 70 m/s; a low-intensity pulse flattens them into a pancake; a more powerful pulse (about 500,000 K, hotter than the surface of the sun) vaporizes them into plasma emitting EUV; 50,000 times every second; 13.5 nm.",
+  "World of Photonics / Messe M\u00fcnchen, 'EUV lithography \u2013 how does it work?': second pulse heats to 220,000 \u00b0C, 40 times hotter than the sun's surface; >170 wafers an hour; ten billion transistors on a fingernail-sized area; mirror scaled to Germany: largest deviation 0.1 mm (ZEISS).",
+  "ZEISS SMT: EUV light is absorbed by air and glass \u2013 optical system in vacuum, mirrors only; scaled to the size of Germany, maximum deviation 0.1 mm.",
+  "ASML, 'Lenses and mirrors': each mirror has over 100 layers; no lenses for EUV.",
+  "Reuters/Yahoo explainer: EUV wavelength 13 nm vs human hair 80,000\u2013100,000 nm.",
+  "ASML via igor'sLAB (2026): ~180 t, ~100,000 parts; delivery needs ~40 freight containers, 3 cargo aircraft, 20 trucks. Works in Progress (2026): roughly the size of a double-decker bus.",
+  "EUV masks are reflective (Mo/Si multilayers).",
+  "The machine on screen is an invented, schematic model (no real product design, no logos); proportions not to scale.",
+  "Deutscher Zukunftspreis 2020 (deutscher-zukunftspreis.de): 'EUV Lithography \u2013 New Light for the Digital Age', ZEISS/TRUMPF/Fraunhofer IOF team."
+ ]
+}

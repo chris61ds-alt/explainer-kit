@@ -1,0 +1,157 @@
+{
+ "voice": "pocket:alba",
+ "speed": 1.0,
+ "lang": "en-us",
+ "format": "v2",
+ "kind": "dokulong",
+ "plant": "tin",
+ "beats": [
+  {
+   "id": "cold",
+   "text": "Fifty thousand times a second, a laser hits a flying drop of tin inside this machine. And every hit makes it hotter than the surface of the sun."
+  },
+  {
+   "id": "stakes",
+   "text": "But why would anyone build a tiny sun? Because the chips in your phone need light far smaller than any lamp can make."
+  },
+  {
+   "id": "question",
+   "text": "So let's open the machine, part by part, and follow the light."
+  },
+  {
+   "id": "drop",
+   "text": "Step one: a generator shoots droplets of molten tin, far thinner than a human hair, at about seventy meters per second."
+  },
+  {
+   "id": "pulse",
+   "text": "A weak laser pulse flattens each droplet into a tiny pancake. A much stronger one turns it into plasma, at around two hundred twenty thousand degrees Celsius."
+  },
+  {
+   "id": "light",
+   "text": "That plasma glows with extreme ultraviolet light, thirteen point five nanometers long. A human hair is thousands of times wider."
+  },
+  {
+   "id": "vacuum",
+   "text": "The problem: air and glass swallow this light. So the whole path runs in a vacuum, and there are no lenses. Only mirrors."
+  },
+  {
+   "id": "mirror",
+   "text": "And those mirrors are absurd. Blown up to the size of Germany, the biggest bump would be a tenth of a millimeter.",
+   "key": true
+  },
+  {
+   "id": "layers",
+   "text": "Each mirror carries more than a hundred thin layers, tuned to bounce exactly this light."
+  },
+  {
+   "id": "mask",
+   "text": "Then the light hits the mask, the chip's blueprint. It's a mirror too, and it sends the pattern down onto a silicon wafer."
+  },
+  {
+   "id": "wafer",
+   "text": "More than one hundred seventy wafers an hour. This way, about ten billion transistors fit on an area the size of a fingernail."
+  },
+  {
+   "id": "size",
+   "text": "The whole machine is about the size of a bus, with around one hundred thousand parts. Shipping one takes forty containers, twenty trucks and three cargo planes."
+  },
+  {
+   "id": "why",
+   "text": "So the most precise mirrors on Earth exist to catch the light of an exploding drop of tin. Fifty thousand times a second, that drop may be behind the chip you're holding."
+  },
+  {
+   "id": "end",
+   "text": "Not just you."
+  }
+ ],
+ "sources": [
+  "ASML, 'The hottest thing about ASML machines' (asml.com): molten tin droplets at 70 m/s; a low-intensity pulse flattens them into a pancake; a more powerful pulse (about 500,000 K, hotter than the surface of the sun) vaporizes them into plasma emitting EUV; 50,000 times every second; 13.5 nm.",
+  "World of Photonics / Messe München, 'EUV lithography – how does it work?': second pulse heats to 220,000 °C, 40 times hotter than the sun's surface; >170 wafers an hour; ten billion transistors on a fingernail-sized area; mirror scaled to Germany: largest deviation 0.1 mm (ZEISS).",
+  "ZEISS SMT: EUV light is absorbed by air and glass – optical system in vacuum, mirrors only; scaled to the size of Germany, maximum deviation 0.1 mm.",
+  "ASML, 'Lenses and mirrors': each mirror has over 100 layers; no lenses for EUV.",
+  "Reuters/Yahoo explainer: EUV wavelength 13 nm vs human hair 80,000–100,000 nm.",
+  "ASML via igor'sLAB (2026): ~180 t, ~100,000 parts; delivery needs ~40 freight containers, 3 cargo aircraft, 20 trucks. Works in Progress (2026): roughly the size of a double-decker bus.",
+  "EUV masks are reflective (Mo/Si multilayers).",
+  "The machine on screen is an invented, schematic model (no real product design, no logos); proportions not to scale.",
+  "Deutscher Zukunftspreis 2020 (deutscher-zukunftspreis.de): 'EUV Lithography – New Light for the Digital Age', ZEISS/TRUMPF/Fraunhofer IOF team."
+ ],
+ "claims": [
+  {
+   "beat": "cold",
+   "say": "50,000 times a second; hotter than the sun's surface",
+   "src": "ASML hot machines",
+   "url": "https://www.asml.com/en/discover/hot-machines",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "drop",
+   "say": "molten tin droplets at 70 m/s; smaller than a hair",
+   "src": "ASML hot machines; HackerNoon",
+   "url": "https://www.asml.com/en/discover/hot-machines",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "pulse",
+   "say": "pre-pulse pancake, main pulse plasma 220,000 °C",
+   "src": "World of Photonics",
+   "url": "https://world-of-photonics.com/en/photonics-industry-portal/detail/euv-lithography.html",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "light",
+   "say": "13.5 nm; hair 80,000–100,000 nm",
+   "src": "Reuters via Yahoo Finance",
+   "url": "https://finance.yahoo.com/news/explainer-250-million-asml-printer-050227041.html",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "vacuum",
+   "say": "absorbed by air and glass; vacuum; mirrors only",
+   "src": "ZEISS SMT",
+   "url": "https://www.zeiss.com/semiconductor-manufacturing-technology/smt-magazine/so-does-euv-lithography-work.html",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "mirror",
+   "say": "scaled to Germany: max deviation 0.1 mm",
+   "src": "ZEISS careers / World of Photonics",
+   "url": "https://zeiss.com/corporate/int/careers/semiconductor-manufacturing-technology-at-zeiss/zeiss-stories-ondrej.html",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "layers",
+   "say": "over 100 layers per mirror",
+   "src": "ASML lenses and mirrors",
+   "url": "https://www.asml.com/technology/lithography-principles/lenses-and-mirrors",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "mask",
+   "say": "EUV masks reflect light (Mo/Si multilayer)",
+   "src": "Wikipedia EUVL",
+   "url": "https://Www.Wikipedia.org/wiki/EUVL",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "wafer",
+   "say": ">170 wafers/h; 10 billion transistors per fingernail",
+   "src": "World of Photonics",
+   "url": "https://world-of-photonics.com/en/photonics-industry-portal/detail/euv-lithography.html",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "size",
+   "say": "bus-sized, 100,000 parts, 40 containers, 20 trucks, 3 planes",
+   "src": "igor'sLAB (ASML)",
+   "url": "https://www.igorslab.de/en/asml-rejects-euv-allegation-no-lithography-system-or-special-components-delivered-to-china/",
+   "accessed": "2026-12-22"
+  },
+  {
+   "beat": "why",
+   "say": "recap",
+   "src": "ASML hot machines",
+   "url": "https://www.asml.com/en/discover/hot-machines",
+   "accessed": "2026-12-22"
+  }
+ ]
+}
