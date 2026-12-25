@@ -1,0 +1,322 @@
+
+
+// =====================================================================================================================
+// SETS (No. 201 – curves of life). The one object that carries the film: a chart of light + "YOU", a walker that draws
+// =====================================================================================================================
+const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({color: 0x07080f, roughness: .95})); floor.rotation.x = -Math.PI / 2;
+const BLUE2 = new THREE.Color(0x8fb0ff), WHITE = new THREE.Color(0xf3ece0);
+
+// chart space: u (0..1, left → right), v (0..1, bottom → top) → local position
+const X = u => -.64 + 1.3 * u, Y = v => 1.0 + 1.3 * v;
+
+// a text card whose canvas is redrawn on demand (labels, tiles, sheet)
+function card(w, h, px = 512, br = 1.3) {
+  const tex = canvasTex(px, Math.round(px * h / w), () => {});
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(br, br, br)}));
+  m.userData.ctx = tex.userData.ctx; m.userData.cw = px; m.userData.ch = tex.userData.canvas.height; m.userData.tex = tex; m.userData.key = '';
+  m.userData.text = (txt, col = '#e9e2d2', font = 'RM', fs = .62, bg = null, align = 'center') => {
+    const key = [txt, col, font, fs, bg, align].join('|'); if (key === m.userData.key) return; m.userData.key = key;
+    const x = m.userData.ctx, cw = m.userData.cw, ch = m.userData.ch; x.clearRect(0, 0, cw, ch);
+    if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, cw, ch, ch * .25); x.fill(); }
+    x.fillStyle = col; let fpx = Math.round(ch * fs); x.font = `${fpx}px ${font}`; const tw = x.measureText(txt).width; if (tw > cw - ch * .3) { fpx = Math.floor(fpx * (cw - ch * .3) / tw); x.font = `${fpx}px ${font}`; } x.textAlign = align; x.textBaseline = 'middle';
+    x.fillText(txt, align === 'left' ? ch * .15 : align === 'right' ? cw - ch * .15 : cw / 2, ch * .54); tex.needsUpdate = true; };
+  return m;
+}
+
+// a curve of light: n points, drawn left → right (aGrow), positions recomputed from a function each frame
+function makeCurve(col, size = 3.4, n = 1100, thick = .011) {
+  const pts = [], gr = [], jit = [];
+  for (let i = 0; i < n; i++) { pts.push(V(0, 0, 0)); gr.push(i / n); jit.push([(rnd() - .5) * .004, (rnd() - .5) * thick, (rnd() - .5) * thick]); }
+  const c = cloud(pts, col, size, 1, gr); c.frustumCulled = false; reg(c);
+  c.userData.set = (fn, grow = 1, dashed = false, alpha = 1) => {
+    const pos = c.geometry.attributes.position;
+    for (let i = 0; i < n; i++) { const u = i / (n - 1); const j = jit[i];
+      if (dashed && Math.floor(i / (n / 46)) % 2) { pos.setXYZ(i, 0, -50, 0); continue; }
+      pos.setXYZ(i, X(u) + j[0], Y(clamp(fn(u), -.05, 1.05)) + j[1], j[2]); }
+    pos.needsUpdate = true; c.material.uniforms.uGrow.value = grow * 1.06; c.material.uniforms.uAlpha.value = alpha; c.visible = true;
+    const g = clamp(grow); return V(X(g), Y(clamp(fn(g), -.05, 1.05)), 0); };
+  return c;
+}
+
+// a chart: axes + labels + curves
+function makeChart(nc = 4) {
+  const g = new THREE.Group();
+  const ax = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([V(X(0) - .03, Y(0), 0), V(X(1) + .04, Y(0), 0), V(X(0), Y(0) - .03, 0), V(X(0), Y(1) + .06, 0)]), basic(new THREE.Color(0x8a96c0), 1.0));
+  g.add(ax);
+  const ticks = []; for (let i = 0; i < 5; i++) { const tk = new THREE.Mesh(new THREE.PlaneGeometry(.004, .03), basic(new THREE.Color(0x8a96c0), 1)); tk.position.set(X(i / 4), Y(0) - .015, 0); g.add(tk); ticks.push(tk); }
+  const xl = card(.4, .07), xr = card(.4, .07), xt = card(1.2, .07), yt = card(.9, .07);
+  xl.position.set(X(0) + .17, Y(0) - .08, 0); xr.position.set(X(1) - .17, Y(0) - .08, 0); xt.position.set(0, Y(0) - .17, 0); yt.position.set(X(0) + .42, Y(1) + .1, 0);
+  g.add(xl, xr, xt, yt);
+  const curves = []; const cols = [GOLD, BLUE2, WARM, WHITE];
+  for (let i = 0; i < nc; i++) { const c = makeCurve(cols[i % 4]); g.add(c); curves.push(c); }
+  g.userData = {ax, xl, xr, xt, yt, curves, ticks};
+  g.userData.axes = (l, r, title, ytitle) => { xl.userData.text(l, '#e9e2d2', 'RM', .62, null, 'left'); xr.userData.text(r, '#e9e2d2', 'RM', .62, null, 'right');
+    xt.userData.text(title, '#9aa8d8', 'RM', .6); yt.userData.text(ytitle, '#deb25c', 'RM', .62, null, 'left'); };
+  return g;
+}
+const main = makeChart(4);
+// the walker: "YOU", a light that draws the curve
+const walker = new THREE.Group(); { const s = glowSprite(GOLD, .32, .9); const core = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 16), basic(WARM, 2.4)); walker.add(s, core); }
+const youTag = card(.3, .1, 512, 1.0); youTag.userData.text('YOU', '#ffffff', 'RB', .74, '#e8432a');
+const walker2 = new THREE.Group(); { const s = glowSprite(BLUE2, .28, .8); const core = new THREE.Mesh(new THREE.SphereGeometry(.02, 16, 16), basic(BLUE2, 2.2)); walker2.add(s, core); }
+
+// pool of tiles
+const tiles = []; for (let i = 0; i < 6; i++) tiles.push(card(.9, .14, 512, 1.1));
+const big = card(.9, .3); const big2 = card(.9, .3);
+const vlines = []; for (let i = 0; i < 4; i++) vlines.push(threadLine(new THREE.Color(0x9aa8d8), 1.2));
+const brk = threadLine(GOLD, 2.0);
+// ---------- the machine (invented, schematic, not to scale) ----------
+const VIO = new THREE.Color(0xb57cff), LRED = new THREE.Color(0xff4a3a), SILV = new THREE.Color(0xc8d2e8);
+const F = V(-.38, .95, 0);                                        // plasma focus inside the source vessel
+const PATH = [F, V(-.2, 1.5, 0), V(.35, 1.78, 0), V(-.25, 2.22, 0), V(.1, 2.74, 0), V(.45, 2.25, 0), V(.0, 1.78, 0), V(.35, 1.3, 0), V(.3, .6, 0)];
+const mach = new THREE.Group();
+const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.7, 1.0), new THREE.MeshStandardMaterial({color: 0x20263c, transparent: true, opacity: .5, roughness: .8, side: THREE.DoubleSide, depthWrite: false}));
+cab.position.set(0, 1.65, 0); const cabE = new THREE.LineSegments(new THREE.EdgesGeometry(cab.geometry), basic(new THREE.Color(0x8a96c0), 1)); cabE.position.copy(cab.position);
+mach.add(cab, cabE);
+const vessel = new THREE.Mesh(new THREE.SphereGeometry(.34, 32, 24), new THREE.MeshStandardMaterial({color: 0x2a3150, transparent: true, opacity: .28, roughness: .4, side: THREE.DoubleSide, depthWrite: false}));
+vessel.position.copy(F); const vesselE = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.SphereGeometry(.34, 12, 8)), basic(new THREE.Color(0x58607a), 1)); vesselE.position.copy(F); mach.add(vessel, vesselE);
+const collector = new THREE.Mesh(new THREE.SphereGeometry(.3, 32, 12, 0, Math.PI * 2, Math.PI * .72, Math.PI * .28), new THREE.MeshStandardMaterial({color: 0x9aa8d8, metalness: .9, roughness: .15, emissive: VIO, emissiveIntensity: .15, side: THREE.DoubleSide}));
+collector.position.copy(F).add(V(-.06, -.02, 0)); collector.rotation.z = -Math.PI / 2 - .5; mach.add(collector);
+const mirrors = [2, 3, 5, 6, 7].map(i => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .02, 40), new THREE.MeshStandardMaterial({color: 0xaab4d0, metalness: .95, roughness: .08, emissive: VIO, emissiveIntensity: .2}));
+  m.position.copy(PATH[i]); const a = PATH[i - 1].clone().sub(PATH[i]).normalize(), b = PATH[i + 1].clone().sub(PATH[i]).normalize(); const n = a.add(b).normalize();
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), n); mach.add(m); return m; });
+function texCanvas(w, h, draw) { const tex = canvasTex(w, h, draw); return tex; }
+const maskTex = texCanvas(512, 320, (x, w, h) => { x.fillStyle = '#1a1f33'; x.fillRect(0, 0, w, h); x.strokeStyle = '#deb25c'; x.lineWidth = 3;
+  for (let i = 0; i < 14; i++) { x.beginPath(); x.moveTo(20, 20 + i * 21); x.lineTo(w - 20 - (i % 3) * 60, 20 + i * 21); x.stroke(); } for (let i = 0; i < 8; i++) x.strokeRect(40 + i * 55, 60, 30, 200); });
+const mask = new THREE.Mesh(new THREE.BoxGeometry(.5, .025, .3), [0, 1, 2, 3, 4, 5].map(i => new THREE.MeshBasicMaterial({map: i === 2 ? maskTex : null, color: i === 2 ? new THREE.Color(1.2, 1.2, 1.2) : new THREE.Color(0x3a4466), toneMapped: false})));
+mask.position.copy(PATH[4]).add(V(0, .03, 0)); mach.add(mask);
+const waferTex = texCanvas(512, 512, (x, w, h) => { x.fillStyle = '#111'; x.fillRect(0, 0, w, h); x.save(); x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2); x.clip();
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#6a5a9a'); g.addColorStop(.5, '#3a8aa0'); g.addColorStop(1, '#a06a8a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.strokeStyle = 'rgba(20,20,30,.8)'; x.lineWidth = 3; for (let i = 0; i <= 16; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, h); x.stroke(); x.beginPath(); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); } x.restore(); });
+const wafer = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .02, 64), [new THREE.MeshStandardMaterial({color: 0x555a70}), new THREE.MeshBasicMaterial({map: waferTex, toneMapped: false, color: new THREE.Color(1.15, 1.15, 1.15)}), new THREE.MeshStandardMaterial({color: 0x333}),]);
+const stage = new THREE.Mesh(new THREE.BoxGeometry(.8, .1, .6), new THREE.MeshStandardMaterial({color: 0x1e2338, roughness: .6, emissive: new THREE.Color(0x3a4466), emissiveIntensity: .3}));
+const waferG = new THREE.Group(); wafer.position.y = .06; waferG.add(stage, wafer); waferG.position.copy(PATH[8]).add(V(0, -.08, 0)); mach.add(waferG);
+// droplets, laser, plasma
+const drops = []; for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.018, 16, 12), basic(new THREE.Color(.78, .8, .86), 1.0)); mach.add(d); drops.push(d); }
+const pan = new THREE.Mesh(new THREE.SphereGeometry(.03, 24, 16), basic(new THREE.Color(1.5, 1.4, 1.3), 1.5)); pan.position.copy(F); mach.add(pan);
+const laser = threadLine(LRED, 3.0); mach.add(laser);
+
+const beamA = V(F.x - .9, F.y - .55, .02), beamLen = beamA.distanceTo(F);
+const laserBeam = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, beamLen, 12), basic(new THREE.Color(2.2, .35, .25), 1)); laserBeam.position.copy(beamA).add(F).multiplyScalar(.5);
+laserBeam.quaternion.setFromUnitVectors(V(0, 1, 0), F.clone().sub(beamA).normalize()); mach.add(laserBeam);
+const plasma = glowSprite(new THREE.Color(1, .85, 1), 1.0, 1); plasma.position.copy(F); mach.add(plasma);
+const plasmaCore = new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 16), basic(new THREE.Color(2, 1.8, 2.2), 3)); plasmaCore.position.copy(F); mach.add(plasmaCore);
+const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(.03, .05, .22, 16), new THREE.MeshStandardMaterial({color: 0x8a96c0, metalness: .8, roughness: .3}));
+nozzle.rotation.z = Math.PI / 2; nozzle.position.copy(F).add(V(-.48, 0, 0)); mach.add(nozzle);
+// the light path as a cloud drawn on
+const beamPts = [], beamGr = []; { const segs = PATH.length - 1; let tot = 0; const L = []; for (let i = 0; i < segs; i++) { L.push(PATH[i].distanceTo(PATH[i + 1])); tot += L[i]; }
+  let acc = 0; for (let i = 0; i < segs; i++) { const n = Math.round(L[i] / tot * 2400); for (let j = 0; j < n; j++) { const s = j / n; const p = PATH[i].clone().lerp(PATH[i + 1], s);
+    beamPts.push(p.add(V((rnd() - .5) * .012, (rnd() - .5) * .012, (rnd() - .5) * .012))); beamGr.push((acc + L[i] * s) / tot); } acc += L[i]; } }
+const beam = cloud(beamPts, VIO, 3.6, 1, beamGr); reg(beam); mach.add(beam);
+const setBeam = (g, a = 1) => { beam.visible = g > 0; beam.material.uniforms.uGrow.value = g * 1.06; beam.material.uniforms.uAlpha.value = a; };
+// scale objects
+const hairM = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 3.0, 40), new THREE.MeshStandardMaterial({color: 0x6a4a2a, roughness: .7, emissive: new THREE.Color(0x3a2210), emissiveIntensity: .4}));
+const waveL = threadLine(VIO, 2.2);
+const airDots = []; for (let i = 0; i < 70; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 8), basic(new THREE.Color(0x9fb8d8), 1)); d.userData.p = V((rnd() - .5) * 1.4, 1.2 + rnd() * 1.4, (rnd() - .5) * .4); airDots.push(d); }
+const stack = new THREE.Group(); for (let i = 0; i < 26; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, .022, .5), new THREE.MeshStandardMaterial({color: i % 2 ? 0x8a96c0 : 0x2a3150, metalness: .6, roughness: .3, emissive: i % 2 ? VIO : new THREE.Color(0), emissiveIntensity: .15})); p.position.y = i * .032; stack.add(p); }
+const containers = []; for (let i = 0; i < 40; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.16, .07, .07), new THREE.MeshStandardMaterial({color: [0x7a2a24, 0x24507a, 0x7a6a24, 0x2a6a4a][i % 4], roughness: .7})); containers.push(b); }
+const bus = new THREE.Group(); { const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, .6, .5), new THREE.MeshStandardMaterial({color: 0x3a4466, roughness: .6, emissive: new THREE.Color(0x1a2038), emissiveIntensity: .4}));
+  body.position.y = .38; bus.add(body); for (let i = 0; i < 8; i++) { const w = new THREE.Mesh(new THREE.PlaneGeometry(.2, .16), basic(new THREE.Color(1.2, 1.1, .8), .9)); w.position.set(-1.0 + i * .28, .48, .251); bus.add(w); }
+  [-.8, .8].forEach(x => { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .52, 20), new THREE.MeshStandardMaterial({color: 0x111})); wh.rotation.x = Math.PI / 2; wh.position.set(x, .1, 0); bus.add(wh); }); }
+
+const world = set('world', floor, main, mach, hairM, waveL, ...airDots, stack, ...containers, bus, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk);
+const PROPS = [main, mach, hairM, waveL, ...airDots, stack, ...containers, bus, walker, youTag, walker2, ...tiles, big, big2, ...vlines, brk];
+
+// ---------- LIGHT LOOK (Chris 22.12.2026: hell, ruhig, keine Blitze, kein Glow, klare Hierarchie) ----------
+scene.background = new THREE.Color(0xeef1f5); scene.fog = new THREE.FogExp2(0xeef1f5, .03); renderer.toneMappingExposure = 1.0;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc4ccd8, 2.0)); key.color.set(0xffffff); key.intensity = 2.0; blueRim.intensity = .25;
+floor.material.color.set(0xdde2ea); tiles.forEach(c => { c.material.color.setScalar(1); c.material.fog = false; });
+const STD = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .55, metalness: .1}, o));
+cab.material = STD(0xb8c2d2, {transparent: true, opacity: .18, depthWrite: false, side: THREE.DoubleSide}); cabE.material = basic(new THREE.Color(0x7d8799), 1);
+vessel.material = STD(0x9aa6bb, {transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide}); vesselE.material = basic(new THREE.Color(0xa8b1c2), .9);
+collector.material = STD(0x8f7ae0, {metalness: .3, roughness: .35, side: THREE.DoubleSide});
+mirrors.forEach(m => m.material = STD(0x7c4dff, {metalness: .25, roughness: .3}));
+mask.material.forEach((m, i) => { if (i !== 2) m.color.set(0x5c6b8a); else m.color.setScalar(1); });
+stage.material = STD(0x5c6b8a); wafer.material[1].color.setScalar(1);
+drops.forEach(d => d.material = STD(0x6f7684, {metalness: .7, roughness: .25}));
+pan.material = STD(0x6f7684, {metalness: .7, roughness: .25});
+laserBeam.material = basic(new THREE.Color(0xe53935), 1); laser.visible = false; laser.material.opacity = 0;
+plasma.material.opacity = 0;
+plasmaCore.material = new THREE.MeshBasicMaterial({color: 0xff7a1a, toneMapped: false, transparent: true});
+const halo = new THREE.Mesh(new THREE.SphereGeometry(.09, 24, 16), new THREE.MeshBasicMaterial({color: 0xffc27a, transparent: true, opacity: .45, depthWrite: false, toneMapped: false})); halo.position.copy(F); mach.add(halo);
+nozzle.material = STD(0x5c6b8a, {metalness: .5});
+hairM.material = STD(0x6b4a2e, {roughness: .8}); waveL.material = basic(new THREE.Color(0x7c4dff), 1);
+airDots.forEach(d => d.material = basic(new THREE.Color(0x4f6c94), 1));
+stack.children.forEach((p, i) => p.material = STD(i % 2 ? 0x7c4dff : 0xc9cfdb, {metalness: .2}));
+containers.forEach((b, i) => b.material = STD([0xd84a3a, 0x2f6fb5, 0xe0a72a, 0x3a9a6a][i % 4]));
+bus.children[0].material = STD(0x8a96ad); bus.children.slice(1, 9).forEach(w => w.material = basic(new THREE.Color(0x34405a), 1));
+// light path = solid violet tubes, grown segment by segment (no particle cloud)
+mach.remove(beam); const bSegs = []; let bTot = 0; for (let i = 0; i < PATH.length - 1; i++) bTot += PATH[i].distanceTo(PATH[i + 1]);
+{ let acc = 0; for (let i = 0; i < PATH.length - 1; i++) { const a = PATH[i], b = PATH[i + 1], L = a.distanceTo(b);
+  const g = new THREE.CylinderGeometry(.009, .009, 1, 10); g.translate(0, .5, 0);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: 0x7c4dff, transparent: true, toneMapped: false}));
+  m.position.copy(a); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); m.userData = {L, s0: acc / bTot, s1: (acc + L) / bTot}; acc += L; mach.add(m); bSegs.push(m); } }
+const setBeamL = (g, a = 1) => bSegs.forEach(m => { const u = Math.min(1, Math.max(0, (g - m.userData.s0) / (m.userData.s1 - m.userData.s0)));
+  m.visible = u > .001; m.scale.set(1, Math.max(.001, u * m.userData.L), 1); m.material.opacity = a; });
+// focus: the part being explained stays solid, everything else fades back
+const FOCUSABLE = [cab, cabE, vessel, vesselE, collector, ...mirrors, mask, stage, wafer, nozzle, ...drops, pan, halo, plasmaCore, laserBeam];
+FOCUSABLE.forEach(o => { const ms = Array.isArray(o.material) ? o.material : [o.material]; o.userData.base = ms.map(m => m.opacity); });
+function focusOn(list) { const keep = new Set(list); FOCUSABLE.forEach(o => { const ms = Array.isArray(o.material) ? o.material : [o.material];
+  ms.forEach((m, j) => { const b = o.userData.base[j]; if (!keep.size || keep.has(o)) { m.opacity = b; } else { m.transparent = true; m.opacity = b * .22; } }); }); }
+
+// ---------- PRODUCT LOOK (test 25.12.2026: Studio-Licht, weiche Schatten, Umgebungsreflexe, Holztisch, abgerundete Kanten) ----------
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; }
+scene.environmentIntensity = .6; scene.background = new THREE.Color(0xefe9e0); scene.fog = new THREE.Fog(0xefe9e0, 7, 16);
+const woodTex = texCanvas(1024, 1024, (x, w, h) => { x.fillStyle = '#c9a27a'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { const y = Math.random() * h, a = .04 + Math.random() * .09; x.strokeStyle = Math.random() < .5 ? `rgba(120,80,45,${a})` : `rgba(240,215,180,${a})`;
+    x.lineWidth = 1 + Math.random() * 4; x.beginPath(); x.moveTo(0, y); for (let s = 0; s <= w; s += 32) x.lineTo(s, y + 6 * Math.sin(s * .006 + i) + 3 * Math.sin(s * .03 + i * 2)); x.stroke(); }
+  for (let p = 0; p < 6; p++) { x.fillStyle = 'rgba(90,60,35,.10)'; x.fillRect(0, p * h / 6, w, 2); } });
+woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(3, 3); woodTex.colorSpace = THREE.SRGBColorSpace; woodTex.anisotropy = 4;
+floor.material = new THREE.MeshStandardMaterial({map: woodTex, roughness: .62, metalness: 0}); floor.receiveShadow = true;
+key.intensity = 0; blueRim.intensity = 0; scene.children.filter(o => o.isHemisphereLight).forEach(o => o.intensity = .55);
+const sun = new THREE.DirectionalLight(0xfff0da, 2.8); sun.position.set(-3, 6.5, 3.2); sun.target.position.set(0, 1.2, 0); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+Object.assign(sun.shadow.camera, {left: -3.5, right: 3.5, top: 4.5, bottom: -1.5, near: .5, far: 15}); sun.shadow.camera.updateProjectionMatrix();
+// window light: a soft spot through a window frame, like late-morning sun on a desk
+const winTex = texCanvas(512, 512, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#000'; x.fillRect(w / 2 - 14, 0, 28, h); x.fillRect(0, h / 2 - 14, w, 28); x.fillRect(0, 0, 40, h); x.fillRect(w - 40, 0, 40, h); x.fillRect(0, 0, w, 40); x.fillRect(0, h - 40, w, 40); });
+const win = new THREE.SpotLight(0xffe7c4, 55, 14, .55, .7, 1.4); win.position.set(3.2, 5.5, 2.5); win.target.position.set(-.3, 0, -.2); win.map = winTex; scene.add(win, win.target);
+const P = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({color: c, roughness: .45, metalness: 0}, o));
+cab.geometry = new RoundedBoxGeometry(1.8, 2.7, 1.0, 6, .09); cab.material = P(0xece7de, {roughness: .5, clearcoat: .25, clearcoatRoughness: .4}); cabE.material = new THREE.LineBasicMaterial({transparent: true, opacity: 0});
+const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.95, .3, 1.12, 4, .05), P(0x3b404d, {roughness: .6})); plinth.position.set(0, .15, 0); mach.add(plinth);
+const strip = new THREE.Mesh(new RoundedBoxGeometry(.55, .045, .02, 2, .01), new THREE.MeshBasicMaterial({color: 0xff6a1f})); strip.position.set(-.45, 2.7, .505); cab.add(strip); strip.position.sub(cab.position).add(V(0, 0, 0));
+strip.position.set(-.45, 1.05, .505);
+mirrors.forEach(m => m.material = P(0xc8c0ff, {metalness: 1, roughness: .07}));
+collector.material = P(0xd4ccff, {metalness: 1, roughness: .1, side: THREE.DoubleSide});
+vessel.material = P(0xffffff, {transparent: true, opacity: .1, roughness: .05, depthWrite: false, side: THREE.DoubleSide}); vesselE.material.opacity = .25;
+stage.material = P(0x3b404d, {roughness: .5}); nozzle.material = P(0x8b93a3, {metalness: .9, roughness: .25});
+drops.forEach(d => d.material = P(0xb9bec8, {metalness: 1, roughness: .15})); pan.material = drops[0].material;
+mach.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } }); cab.castShadow = true; plinth.castShadow = true;
+FOCUSABLE.forEach(o => { const ms = Array.isArray(o.material) ? o.material : [o.material]; o.userData.base = ms.map(m => m.opacity); });
+sun.shadow.bias = -.001; sun.shadow.normalBias = .05;
+// inner structure: a back plate the parts are mounted on, plus short struts – so nothing floats
+const backPlate = new THREE.Mesh(new RoundedBoxGeometry(1.66, 2.5, .05, 3, .02), P(0xd9d4cb, {roughness: .7})); backPlate.position.set(0, 1.62, -.42); mach.add(backPlate);
+[...mirrors, mask, collector].forEach(m => { const p = m.getWorldPosition(new THREE.Vector3()); const L = Math.max(.05, p.z + .42);
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, L, 10), P(0x9aa1ae, {metalness: .8, roughness: .3})); r.rotation.x = Math.PI / 2; r.position.set(p.x, p.y, -.42 + L / 2 - .03); r.castShadow = true; mach.add(r); });
+backPlate.castShadow = backPlate.receiveShadow = true;
+// ---------- bloom ----------
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82); const gtao = new GTAOPass(scene, cam, W, H); gtao.updateGtaoMaterial({radius: .3, distanceExponent: 1, thickness: 1, scale: 1}); gtao.blendIntensity = .6; composer.addPass(gtao); composer.addPass(bloom); const bokeh = new BokehPass(scene, cam, {focus: 4.0, aperture: .0012, maxblur: .005}); composer.addPass(bokeh); composer.addPass(new OutputPass());
+
+
+// TIMELINE
+// =====================================================================================================================
+const SH = C.SHOTS; const shotAt = t => { let i = 0; SH.forEach((s, j) => { if (t >= s[1]) i = j; }); return [SH[i][0], SH[i][1], i + 1 < SH.length ? SH[i + 1][1] : C.TOTAL]; };
+function look(p, at, up = V(0, 1, 0)) { cam.up.copy(up); cam.position.copy(p); cam.lookAt(at); }
+const hide = (...o) => o.forEach(x => x.visible = false), show = (...o) => o.forEach(x => x.visible = true);
+const OV = V(0, 1.62, 0);
+function overview(k, d0 = 4.15, d1 = 3.85, dx = 0) { look(V(dx, 1.62, lerp(d0, d1, ease(k))), OV); }
+function tileAt(i, txt, x, y, a = 1, col = '#e9e2d2', font = 'RB', bg = 'rgba(10,14,26,.85)', w = .9) { const c = tiles[i]; show(c); c.userData.text(txt, col, font, .6, bg);
+  c.scale.set(w / .9 * Math.max(.01, a), Math.max(.01, a), 1); c.position.set(x, y, .05); return c; }
+function vline(i, u, v0, v1, k = 1) { const l = vlines[i]; show(l); setThread(l, V(X(u), Y(v0), 0), V(X(u), Y(v1), 0), k, 0); }
+function walk(p, tag = true, s = 1) { show(walker); walker.position.copy(p).add(main.position); walker.scale.setScalar(s); if (tag) { show(youTag); youTag.position.copy(walker.position).add(V(0, .13, .02)); } }
+
+window.renderAt = function (t) {
+  const [name, t0, t1] = shotAt(t); const k = prog(t, t0, t1);
+  world.visible = true; hide(...PROPS); show(floor, main); ALLPTS.forEach(p => p.material.uniforms.uTime.value = t);
+  main.position.set(0, 0, 0); main.scale.setScalar(1); main.userData.curves.forEach(c => c.visible = false); main.userData.ax.visible = true;
+  rim.intensity = 0; rim.position.set(0, 2.6, 1.5); scene.fog.density = .03; bloom.strength = 0; const bill = [];
+  const [c0, c1, c2, c3] = main.userData.curves; const A = main.userData.axes;
+
+  const MC = V(0, 1.65, 0);
+  // droplet stream + hits (slow motion: one hit every ~0.55 s)
+  function shoot(t, rate = 1.8, flash = 1, slow = true) {
+    drops.forEach((d, i) => { show(d); const s = ((t * rate * .5 + i / drops.length) % 1); d.position.set(F.x - .5 + s * .5, F.y, 0); d.visible = s < .98; });
+    show(laserBeam, plasmaCore, halo); const b = 1 + .06 * Math.sin(t * 2.2); plasmaCore.scale.setScalar(b); halo.scale.setScalar(b * flash); return 0; }
+  const mOn = () => { show(mach); [cab, cabE, vessel, vesselE, collector, mask, waferG, nozzle, ...mirrors].forEach(o => o.visible = true); setBeamL(0); hide(pan, plasma, plasmaCore, laser, laserBeam, halo, ...drops); focusOn([]); };
+  const tl3 = (i, txt, p, a, bg = 'rgba(10,14,26,.85)', w = .9, col = '#ffffff') => { const c = tileAt(i, txt, p.x, p.y, a, col, 'RB', bg, w); c.position.z = p.z; bill.push(c); return c; };
+
+  switch (name) {
+    // ------------------------------------------------------------- COLD: a laser hits a flying tin drop – hotter than the sun
+    case 'shot': case 'sun': { hide(main); mOn(); hide(cab, cabE, vessel, vesselE, collector); const h = shoot(t, 1.8, name === 'sun' ? 1.6 : 1); 
+      const kz = ease(prog(t, 0, C.E_COLD)); look(V(F.x + .05 + .05 * Math.sin(t * .4), F.y + .1, lerp(.95, 1.25, kz)), V(F.x - .02, F.y + .05, 0)); break; }
+    // ------------------------------------------------------------- STAKES: a tiny sun – for the chip in your phone
+    case 'tinysun': case 'phone': { hide(main); mOn(); shoot(t, 1.8); const kb = ease(prog(t, C.TINYSUN, C.LAMP + .4)); setBeamL(name === 'phone' ? kb : 0, .9);
+      tl3(0, 'A TINY SUN', V(F.x, F.y + .4, .1), ease(prog(t, C.TINYSUN - .3, C.TINYSUN + .1)), 'rgba(232,67,42,.92)', .4);
+      if (name === 'phone') tl3(1, 'FOR THE CHIP IN YOUR PHONE', V(PATH[8].x - .1, PATH[8].y - .22, .35), ease(prog(t, C.PHONE - .3, C.PHONE + .1)), 'rgba(222,140,40,.92)', .9);
+      const kz = ease(prog(t, t0, name === 'phone' ? C.E_STAKES : t1)); look(name === 'tinysun' ? V(F.x, F.y + .2, lerp(1.25, 2.0, kz)) : vl(V(F.x, F.y + .3, 2.0), V(.05, 1.6, 3.9), kz), name === 'tinysun' ? V(F.x, F.y + .1, 0) : vl(V(F.x, F.y + .1, 0), V(0, 1.6, 0), kz)); break; }
+    // ------------------------------------------------------------- QUESTION: open the machine, follow the light
+    case 'open': { hide(main); mOn(); shoot(t, 1.8); const ko = ease(prog(t, C.OPEN - .3, C.OPEN + .9)); cab.visible = true; cab.position.y = 1.65 + 3.4 * ko; plinth.visible = true;
+      setBeamL(ease(prog(t, C.FOLLOW - .3, C.E_QUESTION + .5)));
+      tl3(0, 'FOLLOW THE LIGHT', V(0, 3.15, .4), ease(prog(t, C.FOLLOW - .3, C.FOLLOW + .1)), 'rgba(222,140,40,.92)', .7);
+      look(V(2.9 - .9 * k, 2.2 + .2 * k, 5.4 - .4 * k), V(0, 1.45, 0)); break; }
+    // ------------------------------------------------------------- DROP: the tin droplet generator
+    case 'gen': case 'hair': { hide(main); mOn(); cab.visible = cabE.visible = false; shoot(t, 1.8, .5); show(nozzle);
+      tl3(0, 'MOLTEN TIN', V(F.x - .12, F.y + .15, .1), ease(prog(t, C.GEN - .3, C.GEN + .2)), 'rgba(10,14,26,.85)', .45);
+      tl3(1, '~70 M/S', V(F.x - .2, F.y - .14, .1), ease(prog(t, C.M70 - .3, C.M70 + .1)), 'rgba(222,140,40,.92)', .35);
+      if (name === 'hair') { show(hairM); hairM.rotation.z = Math.PI / 2; hairM.position.set(F.x - .15, F.y - .32, -.25); tl3(2, 'A HUMAN HAIR (SCALE)', V(F.x - .15, F.y - .58, -.1), ease(prog(t, C.HAIR - .3, C.HAIR + .2)), 'rgba(60,64,84,.85)', .7, '#e9e2d2');
+        hairM.scale.set(.3, .5, .3); }
+      look(V(F.x - .2, F.y + .05, 1.35), V(F.x - .2, F.y - .05, 0)); break; }
+    // ------------------------------------------------------------- PULSE: pancake, then plasma
+    case 'pancake': case 'plasma': { hide(main); mOn(); cab.visible = cabE.visible = false; hide(...drops); show(pan, laser, laserBeam); setThread(laser, V(F.x - .9, F.y - .55, .02), F, 1, 0);
+      const kp = ease(prog(t, C.WEAK - .1, C.PANCAKE + .2)), kx = name === 'plasma' ? ease(prog(t, C.STRONG, C.PLASMA)) : 0;
+      laser.material.opacity = name === 'pancake' ? .3 + .5 * (kp > 0 && kp < 1 ? 1 : 0) : .3 + .7 * (kx > 0 && kx < 1 ? 1 : 0);
+      pan.scale.set(1 + 2.2 * kp, 1 - .8 * kp, 1 + 2.2 * kp); pan.visible = kx < .6;
+      if (kx > 0) { show(plasmaCore, halo); plasmaCore.scale.setScalar(.3 + .7 * kx); halo.scale.setScalar(.3 + .9 * kx); }
+      tl3(0, 'PULSE 1: PANCAKE', V(F.x, F.y + .2, .1), ease(prog(t, C.PANCAKE - .3, C.PANCAKE + .1)) * (1 - kx), 'rgba(10,14,26,.85)', .55);
+      if (name === 'plasma') tl3(1, '~220,000 °C', V(F.x, F.y + .27, .1), ease(prog(t, C.DEG - .3, C.DEG + .1)), 'rgba(232,67,42,.92)', .45);
+      look(V(F.x + .03, F.y + .06, 1.0 + .15 * k), V(F.x, F.y + .03, 0)); break; }
+    // ------------------------------------------------------------- LIGHT: EUV, 13.5 nm vs a hair
+    case 'euv': { hide(main); mOn(); cab.visible = cabE.visible = false; shoot(t, 1.8); setBeamL(.12 + .2 * ease(k), .9);
+      tl3(0, 'EXTREME ULTRAVIOLET', V(F.x, F.y + .42, .1), ease(prog(t, C.GLOWS - .3, C.GLOWS + .2)), 'rgba(120,70,200,.92)', .65);
+      look(V(F.x + .1, F.y + .2, 1.5), V(F.x + .05, F.y + .15, 0)); break; }
+    case 'scale': { hide(main); show(hairM, waveL); hairM.rotation.z = 0; hairM.scale.set(1, 1, 1); hairM.position.set(.2, 1.6, 0); hairM.scale.set(.12, 1, .12);
+      const pts = []; const kw = ease(prog(t, C.NM - .2, C.NM + .8)); for (let i = 0; i <= 60; i++) { const x = -.55 + i / 60 * .4; pts.push(V(x, 1.6 + .012 * Math.sin(i * 1.3), .05)); }
+      waveL.geometry.setFromPoints(pts.slice(0, Math.max(2, Math.round(61 * kw)))); waveL.material.opacity = 1;
+      tl3(0, '13.5 NM', V(-.3, 1.72, .1), kw, 'rgba(120,70,200,.92)', .3); tl3(1, 'HAIR · ~80,000 NM WIDE', V(.05, 2.3, .1), ease(prog(t, C.HAIR2 - .3, C.HAIR2 + .2)), 'rgba(60,64,84,.85)', .75, '#e9e2d2');
+      tl3(2, 'NOT TO SCALE: FAR SMALLER', V(-.05, 1.38, .1), ease(prog(t, C.WIDER - .3, C.WIDER + .2)), 'rgba(232,67,42,.92)', .7);
+      look(V(0, 1.8, 2.7 - .2 * k), V(0, 1.75, 0)); break; }
+    // ------------------------------------------------------------- VACUUM: air swallows it – vacuum, mirrors only
+    case 'air': case 'vac': { hide(main); mOn(); shoot(t, 1.8, .7); const kv = name === 'vac' ? ease(prog(t, C.VAC - .3, C.VAC + .6)) : 0;
+      airDots.forEach((d, i) => { show(d); d.position.copy(d.userData.p).add(V(.02 * Math.sin(t * 2 + i), .02 * Math.cos(t * 1.7 + i), 0)); d.scale.setScalar(Math.max(.01, 1 - kv)); });
+      setBeamL(name === 'air' ? .1 + .05 * Math.sin(t * 6) : .1 + .9 * ease(prog(t, C.VAC, C.MIRRORS + .3)), .9);
+      tl3(0, 'AIR SWALLOWS IT', V(-.1, 1.62, .6), ease(prog(t, C.AIR - .3, C.AIR + .2)) * (1 - kv), 'rgba(232,67,42,.92)', .6);
+      if (name === 'vac') { tl3(1, 'VACUUM', V(-.1, 3.15, .5), kv, 'rgba(10,14,26,.85)', .4); tl3(2, 'NO LENSES · ONLY MIRRORS', V(.05, 2.95, .5), ease(prog(t, C.NOLENS - .3, C.NOLENS + .2)), 'rgba(222,140,40,.92)', .9);
+        mirrors.forEach(m => m.material.emissiveIntensity = .2 + .8 * ease(prog(t, C.MIRRORS - .4, C.MIRRORS + .2))); }
+      look(V(.2, 1.85, 4.0 - .2 * k), V(0, 1.75, 0)); break; }
+    // ------------------------------------------------------------- MIRROR: absurdly smooth (key)
+    case 'mirror': case 'map_de': { hide(main); mOn(); cab.visible = cabE.visible = false; setBeamL(1, .8); const m = mirrors[1]; m.material.emissiveIntensity = .5 + .3 * Math.sin(t * 2);
+      tl3(0, 'THE MOST PRECISE MIRRORS', V(m.position.x, m.position.y + .25, .1), ease(prog(t, C.ABSURD - .4, C.ABSURD)), 'rgba(10,14,26,.85)', .6);
+      look(V(m.position.x + .15, m.position.y + .1, .9 - .1 * k), m.position); break; }
+    // ------------------------------------------------------------- LAYERS: 100+ thin layers
+    case 'layers': { hide(main); show(stack); stack.position.set(0, 1.2 + .1 * (1 - ease(k)), 0); stack.children.forEach((p, i) => { p.position.y = i * .032 * (1 + 1.5 * ease(prog(t, C.HUNDRED - .4, C.HUNDRED + .8))); });
+      tl3(0, 'MORE THAN 100 LAYERS', V(0, 2.45, .3), ease(prog(t, C.HUNDRED - .3, C.HUNDRED + .1)), 'rgba(222,140,40,.92)', .6);
+      tl3(1, 'SCHEMATIC · 26 SHOWN', V(0, 1.05, .3), 1, 'rgba(60,64,84,.85)', .55, '#c8cbe0');
+      look(V(.6 * Math.cos(t * .3), 1.95, 2.6), V(0, 1.75, 0)); break; }
+    // ------------------------------------------------------------- MASK: the blueprint is a mirror too
+    case 'mask': case 'down': { hide(main); mOn(); cab.visible = cabE.visible = false; setBeamL(name === 'mask' ? .55 : .55 + .45 * ease(prog(t, C.MIRRORTOO, C.WAFERW + .5)), 1);
+      tl3(0, 'THE MASK · THE CHIP\'S BLUEPRINT', V(PATH[4].x + .08, PATH[4].y + .22, .2), ease(prog(t, C.MASKW - .3, C.BLUEPRINT + .1)), 'rgba(10,14,26,.85)', .7);
+      if (name === 'down') tl3(1, 'SILICON WAFER', V(PATH[8].x, PATH[8].y - .2, .35), ease(prog(t, C.WAFERW - .3, C.WAFERW + .1)), 'rgba(222,140,40,.92)', .55);
+      const kd = name === 'down' ? ease(prog(t, C.MIRRORTOO, C.E_MASK)) : 0;
+      look(vl(V(PATH[4].x + .2, PATH[4].y + .45, 1.2), V(.3, 1.6, 2.8), kd), vl(PATH[4], V(.25, 1.3, 0), kd)); break; }
+    // ------------------------------------------------------------- WAFER: 170+ an hour; billions of transistors
+    case 'wafer': case 'transistors': { hide(main); mOn(); cab.visible = cabE.visible = false; setBeamL(1, .9); waferG.position.x = PATH[8].x + .12 * Math.sin(t * 2.2);
+      wafer.rotation.y = 0; tl3(0, '170+ WAFERS AN HOUR', V(PATH[8].x, PATH[8].y + .35, .3), ease(prog(t, C.W170 - .3, C.W170 + .2)), 'rgba(10,14,26,.85)', .5);
+      if (name === 'transistors') tl3(1, '~10 BILLION TRANSISTORS / FINGERNAIL', V(PATH[8].x - .05, PATH[8].y - .24, .3), ease(prog(t, C.BILLION - .3, C.BILLION + .2)), 'rgba(222,140,40,.92)', 1.05);
+      const kz = name === 'transistors' ? ease(prog(t, C.BILLION - .3, C.E_WAFER)) : 0;
+      look(V(PATH[8].x, PATH[8].y + lerp(.8, .45, kz), lerp(1.4, .7, kz)), V(PATH[8].x, PATH[8].y, 0)); break; }
+    // ------------------------------------------------------------- SIZE: a bus; 40 containers
+    case 'bus': { hide(main); mOn(); setBeamL(1, .8); show(bus); bus.position.set(-.2, 0, 1.4);
+      tl3(0, 'ABOUT THE SIZE OF A BUS', V(0, 3.3, .3), ease(prog(t, C.BUS - .3, C.BUS + .2)), 'rgba(10,14,26,.85)', .85);
+      tl3(1, '~100,000 PARTS', V(0, 3.1, .3), ease(prog(t, C.PARTS - .3, C.PARTS + .2)), 'rgba(222,140,40,.92)', .55);
+      look(V(1.4, 2.2, 5.0 - .3 * k), V(0, 1.4, .4)); break; }
+    case 'ship': { hide(main); mOn(); setBeamL(1); look(V(-1.2 + .3 * k, 2.0, 4.6), V(0, 1.5, 0)); break; }
+    // ------------------------------------------------------------- WHY: from the drop to your chip
+    case 'why': case 'drop2': case 'final': { hide(main); mOn(); shoot(t, 1.8, 1.2); cab.material.opacity = .08;
+      setBeamL(name === 'final' ? ease(prog(t, t0, C.HOLDING + .3)) : 1, 1);
+      if (name === 'why') { mirrors.forEach(m => m.material.emissiveIntensity = .8); tl3(0, 'THE MOST PRECISE MIRRORS', V(0, 3.15, .4), ease(prog(t, C.PRECISE - .3, C.PRECISE + .1)), 'rgba(10,14,26,.85)', .85); }
+      if (name === 'drop2') tl3(1, 'AN EXPLODING DROP OF TIN', V(F.x, F.y + .35, .1), ease(prog(t, C.EXPLODE - .3, C.EXPLODE + .1)), 'rgba(232,67,42,.92)', .8);
+      if (name === 'final') tl3(2, 'YOUR CHIP?', V(PATH[8].x, PATH[8].y - .25, .35), ease(prog(t, C.HOLDING - .3, C.HOLDING + .2)), 'rgba(222,140,40,.92)', .4);
+      if (name === 'drop2') look(V(F.x + .05, F.y + .1, 1.1), V(F.x, F.y + .05, 0));
+      else if (name === 'final') { const kp = ease(prog(t, t0, C.TOTAL)); look(vl(V(F.x + .05, F.y + .1, 1.1), V(.2, 1.75, 4.6), kp), vl(V(F.x, F.y + .05, 0), MC, kp)); }
+      else look(V(.1, 1.75, 4.0), MC); break; }
+  }
+  { const FOC = {gen: [nozzle, ...drops], hair: [nozzle, ...drops], pancake: [pan, laserBeam, plasmaCore, halo], plasma: [pan, laserBeam, plasmaCore, halo],
+      euv: [plasmaCore, halo, collector, ...drops, laserBeam], air: [...mirrors, collector], vac: [...mirrors, collector], mirror: [mirrors[1]],
+      mask: [mask], down: [mask, stage, wafer], wafer: [stage, wafer], transistors: [stage, wafer]};
+    if (mach.visible) focusOn(FOC[name] || []); plasma.visible = false; laser.visible = false; }
+  bill.forEach(o => { o.quaternion.copy(cam.quaternion); const d = cam.position.distanceTo(o.position); const dd = Math.min(1.3, Math.max(.45, d / 2.2)); o.scale.x *= dd; o.scale.y *= dd; });
+  composer.render();
+};
+window.renderAt(0.5); window.isReady = true;
+</script></body></html>

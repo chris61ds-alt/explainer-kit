@@ -1,0 +1,36 @@
+
+// ---------- PRODUCT LOOK (test 25.12.2026: Studio-Licht, weiche Schatten, Umgebungsreflexe, Holztisch, abgerundete Kanten) ----------
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; }
+scene.environmentIntensity = .6; scene.background = new THREE.Color(0xefe9e0); scene.fog = new THREE.Fog(0xefe9e0, 7, 16);
+const woodTex = texCanvas(1024, 1024, (x, w, h) => { x.fillStyle = '#c9a27a'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { const y = Math.random() * h, a = .04 + Math.random() * .09; x.strokeStyle = Math.random() < .5 ? `rgba(120,80,45,${a})` : `rgba(240,215,180,${a})`;
+    x.lineWidth = 1 + Math.random() * 4; x.beginPath(); x.moveTo(0, y); for (let s = 0; s <= w; s += 32) x.lineTo(s, y + 6 * Math.sin(s * .006 + i) + 3 * Math.sin(s * .03 + i * 2)); x.stroke(); }
+  for (let p = 0; p < 6; p++) { x.fillStyle = 'rgba(90,60,35,.10)'; x.fillRect(0, p * h / 6, w, 2); } });
+woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(3, 3); woodTex.colorSpace = THREE.SRGBColorSpace; woodTex.anisotropy = 4;
+floor.material = new THREE.MeshStandardMaterial({map: woodTex, roughness: .62, metalness: 0}); floor.receiveShadow = true;
+key.intensity = 0; blueRim.intensity = 0; scene.children.filter(o => o.isHemisphereLight).forEach(o => o.intensity = .55);
+const sun = new THREE.DirectionalLight(0xfff0da, 2.8); sun.position.set(-3, 6.5, 3.2); sun.target.position.set(0, 1.2, 0); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+Object.assign(sun.shadow.camera, {left: -3.5, right: 3.5, top: 4.5, bottom: -1.5, near: .5, far: 15}); sun.shadow.camera.updateProjectionMatrix();
+// window light: a soft spot through a window frame, like late-morning sun on a desk
+const winTex = texCanvas(512, 512, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#000'; x.fillRect(w / 2 - 14, 0, 28, h); x.fillRect(0, h / 2 - 14, w, 28); x.fillRect(0, 0, 40, h); x.fillRect(w - 40, 0, 40, h); x.fillRect(0, 0, w, 40); x.fillRect(0, h - 40, w, 40); });
+const win = new THREE.SpotLight(0xffe7c4, 55, 14, .55, .7, 1.4); win.position.set(3.2, 5.5, 2.5); win.target.position.set(-.3, 0, -.2); win.map = winTex; scene.add(win, win.target);
+const P = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({color: c, roughness: .45, metalness: 0}, o));
+cab.geometry = new RoundedBoxGeometry(1.8, 2.7, 1.0, 6, .09); cab.material = P(0xece7de, {roughness: .5, clearcoat: .25, clearcoatRoughness: .4}); cabE.material = new THREE.LineBasicMaterial({transparent: true, opacity: 0});
+const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.95, .3, 1.12, 4, .05), P(0x3b404d, {roughness: .6})); plinth.position.set(0, .15, 0); mach.add(plinth);
+const strip = new THREE.Mesh(new RoundedBoxGeometry(.55, .045, .02, 2, .01), new THREE.MeshBasicMaterial({color: 0xff6a1f})); strip.position.set(-.45, 2.7, .505); cab.add(strip); strip.position.sub(cab.position).add(V(0, 0, 0));
+strip.position.set(-.45, 1.05, .505);
+mirrors.forEach(m => m.material = P(0xc8c0ff, {metalness: 1, roughness: .07}));
+collector.material = P(0xd4ccff, {metalness: 1, roughness: .1, side: THREE.DoubleSide});
+vessel.material = P(0xffffff, {transparent: true, opacity: .1, roughness: .05, depthWrite: false, side: THREE.DoubleSide}); vesselE.material.opacity = .25;
+stage.material = P(0x3b404d, {roughness: .5}); nozzle.material = P(0x8b93a3, {metalness: .9, roughness: .25});
+drops.forEach(d => d.material = P(0xb9bec8, {metalness: 1, roughness: .15})); pan.material = drops[0].material;
+mach.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } }); cab.castShadow = true; plinth.castShadow = true;
+FOCUSABLE.forEach(o => { const ms = Array.isArray(o.material) ? o.material : [o.material]; o.userData.base = ms.map(m => m.opacity); });
+sun.shadow.bias = -.001; sun.shadow.normalBias = .05;
+// inner structure: a back plate the parts are mounted on, plus short struts – so nothing floats
+const backPlate = new THREE.Mesh(new RoundedBoxGeometry(1.66, 2.5, .05, 3, .02), P(0xd9d4cb, {roughness: .7})); backPlate.position.set(0, 1.62, -.42); mach.add(backPlate);
+[...mirrors, mask, collector].forEach(m => { const p = m.getWorldPosition(new THREE.Vector3()); const L = Math.max(.05, p.z + .42);
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, L, 10), P(0x9aa1ae, {metalness: .8, roughness: .3})); r.rotation.x = Math.PI / 2; r.position.set(p.x, p.y, -.42 + L / 2 - .03); r.castShadow = true; mach.add(r); });
+backPlate.castShadow = backPlate.receiveShadow = true;
